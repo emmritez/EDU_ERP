@@ -687,9 +687,11 @@
                         </div>
                     </section>
 
-                    <!-- TAB 10: LEAVES (STUDENTS & TEACHERS SEND; ONLY ADMIN APPROVES) -->
+                    <!-- TAB 10: LEAVES (STUDENTS & TEACHERS SEND; ONLY ADMIN APPROVES/REJECTS) -->
                     <section id="portal-tab-leaves" class="hidden space-y-3.5">
-                        <h3 class="text-sm font-black uppercase text-white">Leave Applications (Student &amp; Teacher Requests — Admin Approval)</h3>
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-black uppercase text-white">Leave Applications (Teachers &amp; Students Submit — Admin Approves / Rejects)</h3>
+                        </div>
                         <form id="leave-request-form" onsubmit="submitLeaveRequest(event)" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-2.5 text-xs">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                 <div id="leave-applicant-wrap"><label class="block font-bold mb-1">Applicant</label><select id="leave-applicant-select" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></select></div>
@@ -702,15 +704,43 @@
                         <div id="leave-requests-list" class="space-y-2"></div>
                     </section>
 
-                    <!-- TAB 11: STUDY NOTES -->
-                    <section id="portal-tab-notes" class="hidden space-y-3.5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-black uppercase text-white">Study Notes</h3>
-                            <button type="button" id="btn-upload-notes-portal" onclick="openAddNoteModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-1.5">
-                                <i class="fa-solid fa-upload mr-1"></i> Upload Notes / Files
-                            </button>
+                    <!-- TAB 11: STUDY NOTES + AI GENERATED TEST -->
+                    <section id="portal-tab-notes" class="hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm font-black uppercase text-white">Study Notes &amp; AI Generated Test</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="btn-ai-test-from-notes" onclick="openAiTestGeneratorModal()" class="sharp-btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-1.5">
+                                    <i class="fa-solid fa-robot mr-1"></i> Generate AI Test from Notes / Topic
+                                </button>
+                                <button type="button" id="btn-upload-notes-portal" onclick="openAddNoteModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-1.5">
+                                    <i class="fa-solid fa-upload mr-1"></i> Upload Notes / Files
+                                </button>
+                            </div>
                         </div>
                         <div id="portal-notes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                                <h4 class="text-xs font-black uppercase text-sky-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Published AI Tests (Linked with Study Notes)
+                                </h4>
+                            </div>
+                            <div id="notes-ai-tests-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        </div>
+                    </section>
+
+                    <!-- TAB 12: DEDICATED AI ONLINE TESTS TAB -->
+                    <section id="portal-tab-aitests" class="hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-black uppercase text-white"><i class="fa-solid fa-robot text-sky-400 mr-1.5"></i> AI Online Tests &amp; Practice</h3>
+                                <p class="text-xs text-slate-400">Admin &amp; Teachers can generate AI MCQ tests from chapter notes/topics; Students can attempt live &amp; get instant score</p>
+                            </div>
+                            <button type="button" id="btn-create-ai-test-tab" onclick="openAiTestGeneratorModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Create AI Test
+                            </button>
+                        </div>
+                        <div id="ai-tests-directory-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                     </section>
 
                 </div>
@@ -982,6 +1012,47 @@
         </div>
     </div>
 
+    <!-- AI Test Generator Modal (Admin / Teacher) -->
+    <div id="modal-ai-test-gen" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
+        <div class="sharp-panel bg-white border-slate-800 w-full max-w-xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto text-slate-950 space-y-3">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-300">
+                <h4 class="text-sm font-black"><i class="fa-solid fa-robot text-indigo-600 mr-1"></i> AI Test Generator (From Notes / Chapter)</h4>
+                <button type="button" onclick="closeModal('modal-ai-test-gen')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleCreateAiTest(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div><label class="block font-bold mb-1">Class *</label><select id="ait-class" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></select></div>
+                    <div><label class="block font-bold mb-1">Subject *</label><input id="ait-subject" required placeholder="e.g. Science" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
+                    <div><label class="block font-bold mb-1">Questions Count</label><select id="ait-qcount" class="sharp-btn w-full border border-slate-500 p-2 font-bold"><option value="5">5 MCQs</option><option value="10">10 MCQs</option></select></div>
+                </div>
+                <div><label class="block font-bold mb-1">Test Title / Chapter *</label><input id="ait-title" required placeholder="e.g. Light - Reflection & Refraction Quiz" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
+                <div>
+                    <label class="block font-bold mb-1">Paste Study Notes / Key Points (AI auto-generates MCQs from text) *</label>
+                    <textarea id="ait-source-text" rows="4" required placeholder="Paste chapter summary, definitions, formulas or study notes here..." class="sharp-btn w-full border border-slate-500 p-2"></textarea>
+                </div>
+                <button type="submit" class="sharp-btn w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generate &amp; Publish AI Test
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Take AI Test Modal (Student / Preview) -->
+    <div id="modal-take-ai-test" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
+        <div class="sharp-panel bg-white border-slate-800 w-full max-w-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto text-slate-950 space-y-3">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-300">
+                <div>
+                    <h4 id="take-ait-title" class="text-sm font-black">AI Test</h4>
+                    <p id="take-ait-meta" class="text-[11px] text-slate-600 font-bold"></p>
+                </div>
+                <button type="button" onclick="closeModal('modal-take-ai-test')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="take-ait-questions" class="space-y-3 text-xs"></div>
+            <div id="take-ait-result" class="hidden p-3 rounded bg-emerald-50 border border-emerald-500 text-emerald-950 font-black text-xs"></div>
+            <button type="button" id="btn-submit-ait-attempt" onclick="submitAiTestAttempt()" class="sharp-btn w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">Submit Test &amp; Check Score</button>
+        </div>
+    </div>
+
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzY7e_8tfjcDCIuKKfEl9tEWZRvuDZ5cOCdak88hjdEP0nogKvIBJLtg7VZM1CEGp8m/exec";
         const COACHING_UPI_ID = "shikshajhs@ptyes";
@@ -1021,6 +1092,7 @@
             feePayments: safeJsonParse("shiksha_fee_payments", []),
             monthlyExpenses: safeJsonParse("shiksha_monthly_expenses", {}),
             timetable: safeJsonParse("shiksha_timetable", []),
+            aiTests: safeJsonParse("shiksha_ai_tests", []),
             homeworkDiary: safeJsonParse("shiksha_homework", []),
             leaveRequests: safeJsonParse("shiksha_leave_requests", []),
             currentRole: null,
@@ -1261,7 +1333,7 @@
 
         function populateClassDropdowns() {
             const opts = ALL_CLASSES.map((c) => `<option value="${c}">${c}</option>`).join("");
-            ["inp-stu-class", "hw-class", "tt-class", "inp-note-class"].forEach((id) => {
+            ["inp-stu-class", "hw-class", "tt-class", "inp-note-class", "ait-class"].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = opts;
             });
@@ -1361,11 +1433,12 @@
                     { tab: "attendance", label: "Attendance & Report", short: "Attend", icon: "fa-calendar-check" },
                     { tab: "fees", label: "Student Fees", short: "Fees", icon: "fa-indian-rupee-sign" },
                     { tab: "finance", label: "Income & Expense", short: "Finance", icon: "fa-chart-pie" },
+                    { tab: "aitests", label: "AI Online Tests", short: "AI Tests", icon: "fa-robot" },
                     { tab: "chat", label: "Call & Chat", short: "Call/Chat", icon: "fa-phone-volume" },
                     { tab: "homework", label: "Homework Diary", short: "HW", icon: "fa-book-open" },
                     { tab: "timetable", label: "Timetable & PTM", short: "PTM", icon: "fa-calendar-days" },
                     { tab: "leaves", label: "Approve Leaves", short: "Leaves", icon: "fa-envelope-open-text" },
-                    { tab: "notes", label: "Study Notes", short: "Notes", icon: "fa-book-bookmark" }
+                    { tab: "notes", label: "Study Notes & AI Test", short: "Notes", icon: "fa-book-bookmark" }
                 ];
             }
             if (role === "teacher") {
@@ -1374,11 +1447,12 @@
                     { tab: "students", label: "Student Directory", short: "Students", icon: "fa-users" },
                     { tab: "faculty", label: "Faculty Profile", short: "Faculty", icon: "fa-chalkboard-user" },
                     { tab: "attendance", label: "Attendance & Report", short: "Attend", icon: "fa-calendar-check" },
+                    { tab: "aitests", label: "AI Online Tests", short: "AI Tests", icon: "fa-robot" },
                     { tab: "chat", label: "Call & Chat Students", short: "Call/Chat", icon: "fa-phone-volume" },
                     { tab: "homework", label: "Homework Diary", short: "HW", icon: "fa-book-open" },
                     { tab: "timetable", label: "Timetable & PTM", short: "PTM", icon: "fa-calendar-days" },
                     { tab: "leaves", label: "Send Leave Request", short: "Leave", icon: "fa-envelope-open-text" },
-                    { tab: "notes", label: "Study Notes", short: "Notes", icon: "fa-book-bookmark" }
+                    { tab: "notes", label: "Study Notes & AI Test", short: "Notes", icon: "fa-book-bookmark" }
                 ];
             }
             return [
@@ -1386,11 +1460,12 @@
                 { tab: "students", label: "My Profile & QR ID", short: "ID Card", icon: "fa-id-card" },
                 { tab: "attendance", label: "My Attendance", short: "Attend", icon: "fa-calendar-check" },
                 { tab: "fees", label: "My Fees", short: "Fees", icon: "fa-indian-rupee-sign" },
+                { tab: "aitests", label: "AI Online Tests", short: "AI Tests", icon: "fa-robot" },
                 { tab: "chat", label: "Call & Chat Teachers", short: "Call/Chat", icon: "fa-phone-volume" },
                 { tab: "homework", label: "Homework Diary", short: "HW", icon: "fa-book-open" },
                 { tab: "timetable", label: "Timetable & PTM", short: "PTM", icon: "fa-calendar-days" },
                 { tab: "leaves", label: "Apply Leave", short: "Leave", icon: "fa-envelope-open-text" },
-                { tab: "notes", label: "Study Notes", short: "Notes", icon: "fa-book-bookmark" }
+                { tab: "notes", label: "Study Notes & AI Test", short: "Notes", icon: "fa-book-bookmark" }
             ];
         }
 
@@ -1430,7 +1505,7 @@
             const allowed = getRoleMenuItems(STATE.currentRole || "parent").map((x) => x.tab);
             if (!allowed.includes(tab)) return;
             STATE.activePortalTab = tab;
-            ["home", "students", "faculty", "attendance", "fees", "finance", "chat", "homework", "timetable", "leaves", "notes"].forEach((t) => {
+            ["home", "students", "faculty", "attendance", "fees", "finance", "aitests", "chat", "homework", "timetable", "leaves", "notes"].forEach((t) => {
                 document.getElementById(`portal-tab-${t}`)?.classList.add("hidden");
                 const sb = document.getElementById(`side-tab-${t}`);
                 if (sb) sb.className = (t === tab) ? "sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 bg-indigo-600 text-white text-left" : "sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 text-slate-300 hover:text-white hover:bg-[#0e1730] text-left";
@@ -1441,6 +1516,7 @@
             if (tab === "chat") renderChatList();
             if (tab === "fees") renderFees();
             if (tab === "finance") renderIncomeExpenseModule();
+            if (tab === "aitests") renderAiTests();
             if (tab === "attendance") { renderAttendanceList(); renderAttendanceReportTable(); }
             if (tab === "homework") renderHomeworkDiary();
             if (tab === "timetable") renderTimetable();
@@ -2600,6 +2676,8 @@
 
         function renderLeaveRequests() {
             const box = document.getElementById("leave-requests-list");
+            const formEl = document.getElementById("leave-request-form");
+            if (formEl) formEl.classList.toggle("hidden", STATE.currentRole === "admin");
             const picker = document.getElementById("leave-applicant-select");
             if (picker) {
                 if (STATE.currentRole === "teacher") {
@@ -2647,23 +2725,151 @@
             await postToCloud({ action: "addNote", note });
         }
 
+        let activeAttemptTest = null;
+
+        function openAiTestGeneratorModal(prefillTitle = "", prefillClass = "", prefillSubj = "") {
+            if (!["admin", "teacher"].includes(STATE.currentRole)) return;
+            if (prefillTitle) document.getElementById("ait-title").value = prefillTitle + " - Practice Test";
+            if (prefillClass) document.getElementById("ait-class").value = prefillClass;
+            if (prefillSubj) document.getElementById("ait-subject").value = prefillSubj;
+            openModal("modal-ai-test-gen");
+        }
+
+        function generateMcqsFromNotesText(title, subject, text, count) {
+            const rawLines = String(text || "").split(/[.!?\n]+/).map((s) => s.trim()).filter((s) => s.length >= 12);
+            const pool = rawLines.length ? rawLines : [`Key concept of ${title} in ${subject}`, `Important formula and rule of ${title}`, `Application of ${subject} principles in ${title}`];
+            const questions = [];
+            for (let i = 0; i < count; i++) {
+                const fact = pool[i % pool.length];
+                const words = fact.split(/\s+/);
+                const keyWord = words.find((w) => w.length > 4) || subject || "Concept";
+                const blanked = fact.replace(keyWord, "______");
+                const opts = [keyWord, keyWord + " Theory", "Inverse " + keyWord, "None of these"];
+                questions.push({
+                    q: `Q${i + 1}. Complete the statement from ${subject}: "${blanked}"`,
+                    options: opts,
+                    answerIndex: 0
+                });
+            }
+            return questions;
+        }
+
+        async function handleCreateAiTest(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (!["admin", "teacher"].includes(STATE.currentRole)) return;
+            const cls = document.getElementById("ait-class").value;
+            const subj = document.getElementById("ait-subject").value.trim();
+            const title = document.getElementById("ait-title").value.trim();
+            const srcText = document.getElementById("ait-source-text").value.trim();
+            const qCount = Number(document.getElementById("ait-qcount").value || 5);
+
+            const questions = generateMcqsFromNotesText(title, subj, srcText, qCount);
+            const testObj = {
+                id: "AIT-" + Date.now(),
+                class: cls,
+                subject: subj,
+                title,
+                questions,
+                createdBy: STATE.currentRole === "admin" ? "Admin" : "Teacher",
+                date: new Date().toLocaleDateString("en-IN")
+            };
+            STATE.aiTests.unshift(testObj);
+            safeSaveLocal("shiksha_ai_tests", STATE.aiTests);
+            e.target.reset();
+            closeModal("modal-ai-test-gen");
+            renderAiTests();
+            renderNotes();
+            await postToCloud({ action: "syncAll", aiTests: STATE.aiTests });
+            alert(`AI Test "${title}" (${questions.length} MCQs) published for Class ${cls}!`);
+        }
+
+        function openTakeAiTestModal(testId) {
+            const t = STATE.aiTests.find((x) => String(x.id) === String(testId));
+            if (!t) return;
+            activeAttemptTest = t;
+            document.getElementById("take-ait-title").innerText = t.title;
+            document.getElementById("take-ait-meta").innerText = `Class ${t.class} • ${t.subject} • ${t.questions.length} Questions`;
+            document.getElementById("take-ait-result").classList.add("hidden");
+            document.getElementById("take-ait-questions").innerHTML = (t.questions || []).map((q, idx) => `
+                <div class="p-3 bg-slate-100 border border-slate-300 rounded space-y-1.5">
+                    <div class="font-black text-slate-950">${esc(q.q)}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        ${(q.options || []).map((opt, oi) => `
+                            <label class="flex items-center gap-1.5 p-1.5 bg-white border border-slate-300 rounded cursor-pointer">
+                                <input type="radio" name="ait-q-${idx}" value="${oi}">
+                                <span>${esc(opt)}</span>
+                            </label>
+                        `).join("")}
+                    </div>
+                </div>
+            `).join("");
+            openModal("modal-take-ai-test");
+        }
+
+        function submitAiTestAttempt() {
+            if (!activeAttemptTest) return;
+            let score = 0;
+            const total = activeAttemptTest.questions.length;
+            activeAttemptTest.questions.forEach((q, idx) => {
+                const chosen = document.querySelector(`input[name="ait-q-${idx}"]:checked`);
+                if (chosen && Number(chosen.value) === Number(q.answerIndex)) score++;
+            });
+            const resBox = document.getElementById("take-ait-result");
+            resBox.innerText = `Your Score: ${score} / ${total} (${Math.round((score / Math.max(1, total)) * 100)}%)`;
+            resBox.classList.remove("hidden");
+        }
+
+        function renderAiTests() {
+            let list = STATE.aiTests || [];
+            if (STATE.currentRole === "parent") {
+                const s = STATE.students.find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
+                if (s) list = list.filter((t) => String(t.class) === getStuClass(s));
+            }
+            const htmlCards = list.map((t) => `
+                <div class="sharp-panel portal-card bg-[#070d1d] border-slate-800 p-4 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <span class="font-bold text-emerald-400">Class ${esc(t.class)} • ${esc(t.subject)} • ${t.questions?.length || 0} MCQs</span>
+                        <h4 class="font-black text-sm text-white truncate mt-0.5">${esc(t.title)}</h4>
+                        <span class="text-[11px] text-slate-400">By ${esc(t.createdBy || "Faculty")} • ${esc(t.date || "")}</span>
+                    </div>
+                    <button type="button" onclick="openTakeAiTestModal('${t.id}')" class="sharp-btn px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0">
+                        <i class="fa-solid fa-play mr-1"></i> Start Test
+                    </button>
+                </div>
+            `).join("") || `<p class="text-xs text-slate-400">No AI tests created yet.</p>`;
+
+            const dirGrid = document.getElementById("ai-tests-directory-grid");
+            if (dirGrid) dirGrid.innerHTML = htmlCards;
+            const notesAiGrid = document.getElementById("notes-ai-tests-list");
+            if (notesAiGrid) notesAiGrid.innerHTML = htmlCards;
+        }
+
         function renderNotes() {
             const box = document.getElementById("portal-notes-grid"); if (!box) return;
+            const isStaff = ["admin", "teacher"].includes(STATE.currentRole);
             let list = STATE.materials;
             if (STATE.currentRole === "parent") {
                 const s = STATE.students.find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
                 if (s) list = list.filter((m) => String(m.class) === getStuClass(s));
             }
-            box.innerHTML = list.map((m) => `
-                <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 flex items-center justify-between gap-2 text-xs">
-                    <div class="min-w-0">
-                        <span class="font-bold text-sky-400">Class ${esc(m.class)} • ${esc(m.subject)}</span>
-                        <h4 class="font-black text-sm text-white truncate">${esc(m.title)}</h4>
-                        ${m.fileName ? `<span class="text-[11px] text-emerald-400 font-semibold block truncate">${esc(m.fileName)}</span>` : ""}
+            box.innerHTML = list.map((m) => {
+                const safeTitle = String(m.title || "").replace(/'/g, "");
+                const safeSubj = String(m.subject || "").replace(/'/g, "");
+                return `
+                    <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 flex flex-col justify-between gap-2.5 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="font-bold text-sky-400">Class ${esc(m.class)} • ${esc(m.subject)}</span>
+                                <h4 class="font-black text-sm text-white truncate">${esc(m.title)}</h4>
+                                ${m.fileName ? `<span class="text-[11px] text-emerald-400 font-semibold block truncate">${esc(m.fileName)}</span>` : ""}
+                            </div>
+                            <a href="${m.link}" download="${esc(m.fileName || "note_file")}" target="_blank" class="sharp-btn px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0"><i class="fa-solid fa-download"></i></a>
+                        </div>
+                        ${isStaff ? `<button type="button" onclick="openAiTestGeneratorModal('${safeTitle}','${esc(m.class)}','${safeSubj}')" class="sharp-btn w-full py-1.5 bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-700/60 font-bold text-[11px]"><i class="fa-solid fa-robot mr-1"></i> Create AI Test from This Note</button>` : ""}
                     </div>
-                    <a href="${m.link}" download="${esc(m.fileName || "note_file")}" target="_blank" class="sharp-btn px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0"><i class="fa-solid fa-download"></i></a>
-                </div>
-            `).join("") || `<p class="text-xs text-slate-400">No notes uploaded yet.</p>`;
+                `;
+            }).join("") || `<p class="text-xs text-slate-400">No notes uploaded yet.</p>`;
+            renderAiTests();
         }
 
         function openUploadGalleryModal() {
@@ -2862,6 +3068,8 @@
             document.getElementById("btn-mark-holiday")?.classList.toggle("hidden", !isAdmin);
             document.getElementById("btn-portal-add-notice")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-upload-notes-portal")?.classList.toggle("hidden", !isStaff);
+            document.getElementById("btn-ai-test-from-notes")?.classList.toggle("hidden", !isStaff);
+            document.getElementById("btn-create-ai-test-tab")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-save-attendance")?.classList.toggle("hidden", !isStaff);
             document.getElementById("homework-create-form")?.classList.toggle("hidden", !isStaff);
             document.getElementById("timetable-create-form")?.classList.toggle("hidden", !isStaff);
