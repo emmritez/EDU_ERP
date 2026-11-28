@@ -44,8 +44,8 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button type="button" onclick="fetchCloudDatabase(true)" id="global-sync-badge" class="sharp-btn text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 bg-emerald-950/80 px-2.5 py-1.5 border border-emerald-700">
-                    <i class="fa-solid fa-rotate text-[10px]"></i> <span>Sync</span>
+                <button type="button" onclick="syncAllUnified(true)" id="global-sync-badge" class="sharp-btn text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 bg-emerald-950/80 px-2.5 py-1.5 border border-emerald-700">
+                    <i class="fa-solid fa-rotate text-[10px]"></i> <span>Sync All</span>
                 </button>
                 <button type="button" onclick="toggleWebTheme()" title="Dark / Light Theme" class="sharp-btn w-8 h-8 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 flex items-center justify-center">
                     <i id="web-theme-ico" class="fa-solid fa-moon text-xs"></i>
@@ -266,7 +266,7 @@
                         <div class="sharp-panel bg-gradient-to-r from-blue-700 to-blue-800 border-blue-950 text-white p-5 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 id="portal-welcome-title" class="text-xl font-black">Welcome to SHIKSHA COACHING INSTITUTE</h2>
-                                <p class="text-xs text-blue-100 mt-0.5">Classes 1st to 12th • Live Cloud Sync &amp; App-to-App Communication</p>
+                                <p class="text-xs text-blue-100 mt-0.5">Classes 1st to 12th • View &amp; Modify Profiles + Full Cloud Sync</p>
                             </div>
                             <button type="button" onclick="openPdfReportModal()" class="sharp-btn text-xs bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 border border-slate-700">
                                 <i class="fa-solid fa-file-pdf mr-1 text-rose-400"></i> Progress PDF
@@ -372,7 +372,7 @@
                                         <div class="text-[11px] font-black leading-tight">SHIKSHA COACHING INSTITUTE</div>
                                         <div class="text-[9px] text-blue-100">Session 2026-27 • Panchwati, Jhansi</div>
                                     </div>
-                                    <span id="wid-reg" class="text-[9px] font-mono font-black bg-white text-blue-800 px-1.5 py-0.5 rounded">SCI-0001</span>
+                                    <span id="wid-reg" class="text-[9px] font-mono font-black bg-white text-blue-800 px-1.5 py-0.5 rounded">SCI-001</span>
                                 </div>
                                 <div class="p-3 flex items-center gap-2.5 text-[11px]">
                                     <div id="wid-photo-box" class="sharp-btn w-14 h-16 border-2 border-dashed border-slate-400 flex items-center justify-center text-[9px] text-slate-500 shrink-0 overflow-hidden bg-slate-50">PHOTO</div>
@@ -386,7 +386,7 @@
                                 </div>
                                 <div class="px-3 py-1 bg-slate-100 border-t border-slate-300 flex items-center justify-between text-[9px] font-bold text-slate-600">
                                     <span>Authorized Student ID</span>
-                                    <span id="wid-qr-txt" class="truncate max-w-[155px]">SCI-0001</span>
+                                    <span id="wid-qr-txt" class="truncate max-w-[155px]">SCI-001</span>
                                 </div>
                             </div>
                         </div>
@@ -635,7 +635,7 @@
     <div id="modal-student" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
         <div class="sharp-panel bg-white border-slate-800 w-full max-w-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto text-slate-950 space-y-3">
             <div class="flex justify-between items-center pb-2 border-b border-slate-300">
-                <h4 class="text-sm font-black">Student Registration / Edit Profile (Classes 1st – 12th)</h4>
+                <h4 id="stu-modal-heading" class="text-sm font-black">Student Profile (Classes 1st – 12th)</h4>
                 <button type="button" onclick="closeModal('modal-student')" class="text-slate-700"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="handleSaveStudent(event)" class="space-y-3 text-xs">
@@ -667,7 +667,7 @@
                     <div><label class="block font-bold mb-1">Student Photo</label><input type="file" id="inp-stu-photo" accept="image/*" class="w-full text-[11px]"></div>
                 </div>
                 <div class="flex gap-2 pt-2">
-                    <button type="submit" id="btn-save-student-submit" class="sharp-btn flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold">Save Student</button>
+                    <button type="submit" id="btn-save-student-submit" class="sharp-btn flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold">Save / Modify Student</button>
                     <button type="button" id="btn-delete-student-modal" class="hidden sharp-btn px-4 py-2.5 bg-rose-600 text-white font-bold">Permanent Delete</button>
                 </div>
             </form>
@@ -677,7 +677,7 @@
     <div id="modal-teacher" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
         <div class="sharp-panel bg-white border-slate-800 w-full max-w-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto text-slate-950 space-y-3">
             <div class="flex justify-between items-center pb-2 border-b border-slate-300">
-                <h4 class="text-sm font-black">Faculty Profile (Full Details)</h4>
+                <h4 id="teach-modal-heading" class="text-sm font-black">Faculty Profile (Full Details)</h4>
                 <button type="button" onclick="closeModal('modal-teacher')" class="text-slate-700"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="handleSaveTeacher(event)" class="space-y-3 text-xs">
@@ -708,7 +708,7 @@
                     <div><label class="block font-bold mb-1">Upload Docs (.doc, .docx, .pdf, .jpg, .png)</label><input type="file" id="inp-teach-docs" multiple accept=".doc,.docx,.pdf,.png,.jpg,.jpeg" class="w-full text-[11px]"></div>
                 </div>
                 <div class="flex gap-2 pt-2">
-                    <button type="submit" class="sharp-btn flex-1 py-2.5 bg-blue-600 text-white font-bold">Save Faculty</button>
+                    <button type="submit" id="btn-save-teacher-submit" class="sharp-btn flex-1 py-2.5 bg-blue-600 text-white font-bold">Save / Modify Faculty</button>
                     <button type="button" id="btn-delete-teacher-modal" class="hidden sharp-btn px-4 py-2.5 bg-rose-600 text-white font-bold">Permanent Delete</button>
                 </div>
             </form>
@@ -826,7 +826,8 @@
             </div>
         </div>
     </div>
-<script>
+
+    <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzY7e_8tfjcDCIuKKfEl9tEWZRvuDZ5cOCdak88hjdEP0nogKvIBJLtg7VZM1CEGp8m/exec";
         const COACHING_UPI_ID = "shikshajhs@ptyes";
         const ALL_CLASSES = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"];
@@ -1132,6 +1133,32 @@
             }
         }
 
+        async function syncAllUnified(manual = false) {
+            if (!SCRIPT_URL) return;
+            const badge = document.getElementById("global-sync-badge");
+            if (badge && manual) badge.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i> <span>Syncing</span>`;
+            try {
+                await postToCloud({
+                    action: "syncAll",
+                    students: (STATE.students || []).map((s) => ({ ...s, photo: "", photo_data: "" })),
+                    faculty: (STATE.registeredTeachers || []).map((t) => ({ ...t, photo: "", photo_data: "" })),
+                    teachers: (STATE.registeredTeachers || []).map((t) => ({ ...t, photo: "", photo_data: "" })),
+                    behavior_logs: STATE.behaviorLogs || [],
+                    feePayments: STATE.feePayments || [],
+                    attendanceLogs: STATE.attendanceLogs || {},
+                    notices: STATE.notices || [],
+                    materials: STATE.materials || [],
+                    gallery: STATE.gallery || [],
+                    homeworkDiary: STATE.homeworkDiary || [],
+                    timetable: STATE.timetable || [],
+                    leaveRequests: STATE.leaveRequests || []
+                });
+                await fetchCloudDatabase(manual);
+            } catch (_) {
+                await fetchCloudDatabase(manual);
+            }
+        }
+
         async function fetchCloudDatabase(manual = false) {
             if (!SCRIPT_URL) return;
             const badge = document.getElementById("global-sync-badge");
@@ -1190,9 +1217,9 @@
                 }
                 if (badge) badge.innerHTML = `<i class="fa-solid fa-circle-check text-[9px]"></i> <span>Synced</span>`;
                 renderAllViews();
-                if (manual) alert("Synced with Cloud!");
+                if (manual) alert("All modules synced with Cloud!");
             } catch (_) {
-                if (badge) badge.innerHTML = `<i class="fa-solid fa-rotate text-[10px] text-amber-400"></i> <span>Sync</span>`;
+                if (badge) badge.innerHTML = `<i class="fa-solid fa-rotate text-[10px] text-amber-400"></i> <span>Sync All</span>`;
                 renderAllViews();
             }
         }
@@ -1263,7 +1290,22 @@
 
         function setStudentStatusFilter(f) { STATE.studentStatusFilter = f; renderStudents(); }
 
+        function setModalReadOnly(modalId, readOnly, submitBtnId, headingId, viewTitle, editTitle) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.querySelectorAll("input, select, textarea").forEach((el) => {
+                if (el.type === "hidden") return;
+                el.disabled = readOnly;
+            });
+            const subBtn = document.getElementById(submitBtnId);
+            if (subBtn) subBtn.classList.toggle("hidden", readOnly);
+            const hEl = document.getElementById(headingId);
+            if (hEl) hEl.innerText = readOnly ? viewTitle : editTitle;
+        }
+
         function openAddStudentModal() {
+            if (!["admin", "teacher"].includes(STATE.currentRole)) return;
+            setModalReadOnly("modal-student", false, "btn-save-student-submit", "stu-modal-heading", "View Student Profile", "Add / Modify Student Profile");
             document.getElementById("edit-stu-id").value = "";
             document.getElementById("inp-stu-name").value = "";
             document.getElementById("inp-stu-dob").value = "";
@@ -1285,11 +1327,21 @@
             openModal("modal-student");
         }
 
-        function openMasterStudentForm(stuId) {
+        function openMasterStudentForm(stuId, forceViewOnly = false) {
             const s = STATE.students.find((x) => String(getStuId(x)) === String(stuId));
             if (!s) return;
             renderWebIdCard(s);
-            if (STATE.currentRole !== "admin") return;
+
+            const canModify = !forceViewOnly && ["admin", "teacher"].includes(STATE.currentRole);
+            setModalReadOnly(
+                "modal-student",
+                !canModify,
+                "btn-save-student-submit",
+                "stu-modal-heading",
+                `View Student Profile (${getStuId(s)})`,
+                `Modify Student Profile (${getStuId(s)})`
+            );
+
             document.getElementById("edit-stu-id").value = getStuId(s);
             document.getElementById("inp-stu-name").value = getStuName(s);
             document.getElementById("inp-stu-gender").value = s.gender || "Male";
@@ -1310,15 +1362,19 @@
             document.getElementById("inp-stu-leave-date").value = s.leavingDate || s.leaving_date || "";
 
             const delBtn = document.getElementById("btn-delete-student-modal");
-            delBtn.classList.remove("hidden");
-            delBtn.onclick = () => deleteStudentPermanent(getStuId(s));
+            if (STATE.currentRole === "admin" && !forceViewOnly) {
+                delBtn.classList.remove("hidden");
+                delBtn.onclick = () => deleteStudentPermanent(getStuId(s));
+            } else {
+                delBtn.classList.add("hidden");
+            }
             openModal("modal-student");
         }
 
         async function handleSaveStudent(e) {
             if (e && e.preventDefault) e.preventDefault();
-            if (STATE.currentRole !== "admin") {
-                alert("Pehle Admin login karein.");
+            if (!["admin", "teacher"].includes(STATE.currentRole)) {
+                alert("Pehle Admin ya Teacher login karein.");
                 return;
             }
             const nameVal = (document.getElementById("inp-stu-name")?.value || "").trim();
@@ -1366,8 +1422,8 @@
             closeModal("modal-student");
             renderWebIdCard(obj);
             renderAllViews();
-            await postToCloud({ action: "addStudent", student: obj });
-            alert(`${nameVal} (${id}) saved!`);
+            await postToCloud({ action: "addStudent", student: { ...obj, photo: "", photo_data: "" } });
+            alert(`${nameVal} (${id}) saved & synced!`);
         }
 
         async function deleteStudentPermanent(id) {
@@ -1441,13 +1497,17 @@
                 const due = Number(s.feePending || 0);
                 return `
                     <div class="sharp-panel bg-white border-slate-500 p-4 flex flex-col justify-between gap-2.5 shadow-sm">
-                        <div onclick="openMasterStudentForm('${sid}')" class="flex items-start justify-between gap-2 cursor-pointer">
+                        <div onclick="openMasterStudentForm('${sid}', ${isStaff ? "false" : "true"})" class="flex items-start justify-between gap-2 cursor-pointer">
                             <div class="min-w-0">
                                 <span class="text-[10px] font-mono font-extrabold bg-slate-200 text-slate-950 px-1.5 py-0.5 rounded">${esc(sid)}</span>
                                 <h4 class="text-sm font-black text-slate-950 mt-1 truncate">${esc(sname)}</h4>
                                 <p class="text-xs font-semibold text-slate-700">Class ${esc(scls)} (${esc(sbrd)})</p>
                             </div>
                             <span class="text-[10px] font-black px-2 py-0.5 rounded ${due <= 0 ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-900"}">${due <= 0 ? "Paid" : "₹" + due}</span>
+                        </div>
+                        <div class="flex gap-1.5 text-[11px] font-bold">
+                            <button type="button" onclick="openMasterStudentForm('${sid}', true)" class="sharp-btn px-2 py-1 bg-slate-100 text-slate-800 border border-slate-400">View</button>
+                            ${isStaff ? `<button type="button" onclick="openMasterStudentForm('${sid}', false)" class="sharp-btn px-2 py-1 bg-blue-100 text-blue-800 border border-blue-400">Modify</button>` : ""}
                         </div>
                         <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
                             <span class="font-extrabold">Behavior: <b class="text-emerald-700">${gCnt}G</b> / <b class="text-rose-700">${rCnt}R</b></span>
@@ -1477,7 +1537,8 @@
         }
 
         function openAddTeacherModal() {
-            if (STATE.currentRole !== "admin") return;
+            if (!["admin", "teacher"].includes(STATE.currentRole)) return;
+            setModalReadOnly("modal-teacher", false, "btn-save-teacher-submit", "teach-modal-heading", "View Faculty Profile", "Add / Modify Faculty Profile");
             document.getElementById("inp-teach-name").value = "";
             document.getElementById("inp-teach-qual").value = "";
             document.getElementById("inp-teach-subj-text").value = "";
@@ -1488,13 +1549,23 @@
             openModal("modal-teacher");
         }
 
-        function openMasterTeacherForm(phoneOrName) {
-            if (STATE.currentRole !== "admin") return;
+        function openMasterTeacherForm(phoneOrName, forceViewOnly = false) {
             const p = cleanPhone(phoneOrName);
             const t = getUniqueTeachers().find((x) =>
                 (p && cleanPhone(x.phone) === p) || getFacName(x).toLowerCase() === String(phoneOrName || "").toLowerCase()
             );
             if (!t) return;
+
+            const canModify = !forceViewOnly && ["admin", "teacher"].includes(STATE.currentRole);
+            setModalReadOnly(
+                "modal-teacher",
+                !canModify,
+                "btn-save-teacher-submit",
+                "teach-modal-heading",
+                `View Faculty Profile (${getFacName(t)})`,
+                `Modify Faculty Profile (${getFacName(t)})`
+            );
+
             document.getElementById("inp-teach-name").value = getFacName(t);
             document.getElementById("inp-teach-gender").value = t.gender || "Male";
             document.getElementById("inp-teach-qual").value = t.qualifications || t.qualification || "";
@@ -1511,15 +1582,20 @@
             document.getElementById("inp-teach-pwd").value = t.password || "1234";
             document.getElementById("inp-teach-join").value = t.joining_date || "";
             document.getElementById("inp-teach-salary").value = t.salary || 0;
+
             const delBtn = document.getElementById("btn-delete-teacher-modal");
-            delBtn.classList.remove("hidden");
-            delBtn.onclick = () => deleteTeacherPermanent(t.phone || getFacName(t));
+            if (STATE.currentRole === "admin" && !forceViewOnly) {
+                delBtn.classList.remove("hidden");
+                delBtn.onclick = () => deleteTeacherPermanent(t.phone || getFacName(t));
+            } else {
+                delBtn.classList.add("hidden");
+            }
             openModal("modal-teacher");
         }
 
         async function handleSaveTeacher(e) {
             if (e && e.preventDefault) e.preventDefault();
-            if (STATE.currentRole !== "admin") return;
+            if (!["admin", "teacher"].includes(STATE.currentRole)) return;
             const fName = document.getElementById("inp-teach-name").value.trim();
             const phone = cleanPhone(document.getElementById("inp-teach-phone").value);
             const photoFile = document.getElementById("inp-teach-photo").files[0];
@@ -1553,7 +1629,8 @@
             safeSaveLocal("shiksha_teachers", STATE.registeredTeachers);
             closeModal("modal-teacher");
             renderAllViews();
-            await postToCloud({ action: "addTeacher", teacher: obj });
+            await postToCloud({ action: "addTeacher", teacher: { ...obj, photo: "", photo_data: "" } });
+            alert(`${fName} saved & synced!`);
         }
 
         async function deleteTeacherPermanent(phoneOrName) {
@@ -1574,23 +1651,23 @@
             if (!card || !box) return;
             if (STATE.currentRole === "parent") return card.classList.add("hidden");
             card.classList.remove("hidden");
-            const list = STATE.currentRole === "teacher"
-                ? getUniqueTeachers().filter((t) => cleanPhone(t.phone) === cleanPhone(STATE.currentUserPhone))
-                : getUniqueTeachers();
+            const isStaff = ["admin", "teacher"].includes(STATE.currentRole);
+            const list = getUniqueTeachers();
             box.innerHTML = list.map((t) => {
                 const fName = getFacName(t);
                 const safeName = fName.replace(/'/g, "\\'");
                 const keyArg = (t.phone || fName).replace(/'/g, "\\'");
                 return `
                     <div class="sharp-btn p-3 bg-slate-100 border border-slate-400 flex items-center justify-between gap-2">
-                        <div onclick="openMasterTeacherForm('${keyArg}')" class="cursor-pointer min-w-0">
+                        <div onclick="openMasterTeacherForm('${keyArg}', ${isStaff ? "false" : "true"})" class="cursor-pointer min-w-0">
                             <b class="text-xs sm:text-sm font-black text-slate-950 truncate block">${esc(fName)} (${esc(t.gender || "")})</b>
                             <span class="text-[11px] text-slate-700 block truncate">${esc(t.subjects || t.qualifications || "Faculty")}</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            ${STATE.currentRole === "admin" ? `
+                            <button type="button" onclick="openMasterTeacherForm('${keyArg}', true)" class="sharp-btn px-2 py-1 bg-slate-200 text-slate-900 border border-slate-400 text-xs font-bold">View</button>
+                            ${isStaff ? `
                                 <button type="button" onclick="startAppCall('${safeName}', 'Faculty')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-phone"></i> Call</button>
-                                <button type="button" onclick="openMasterTeacherForm('${keyArg}')" class="sharp-btn px-2.5 py-1 bg-blue-600 text-white text-xs font-bold">Edit</button>
+                                <button type="button" onclick="openMasterTeacherForm('${keyArg}', false)" class="sharp-btn px-2.5 py-1 bg-blue-600 text-white text-xs font-bold">Modify</button>
                             ` : ""}
                         </div>
                     </div>
@@ -1984,7 +2061,7 @@
 
         async function saveTimetableEntry(e) {
             if (e && e.preventDefault) e.preventDefault();
-            if (STATE.currentRole !== "admin") return;
+            if (!["admin", "teacher"].includes(STATE.currentRole)) return;
             const t = {
                 id: "TT-" + Date.now(),
                 class: document.getElementById("tt-class").value,
@@ -2293,14 +2370,14 @@
             document.getElementById("kpi-due-fees-card")?.classList.toggle("hidden", !isAdmin);
             document.getElementById("admin-fee-summary-banner")?.classList.toggle("hidden", !isAdmin);
             document.getElementById("admin-fee-chart-panel")?.classList.toggle("hidden", !isAdmin);
-            document.getElementById("btn-add-teacher-top")?.classList.toggle("hidden", !isAdmin);
-            document.getElementById("btn-add-student-top")?.classList.toggle("hidden", !isAdmin);
+            document.getElementById("btn-add-teacher-top")?.classList.toggle("hidden", !isStaff);
+            document.getElementById("btn-add-student-top")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-mark-holiday")?.classList.toggle("hidden", !isAdmin);
             document.getElementById("btn-portal-add-notice")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-upload-notes-portal")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-save-attendance")?.classList.toggle("hidden", !isStaff);
             document.getElementById("homework-create-form")?.classList.toggle("hidden", !isStaff);
-            document.getElementById("timetable-create-form")?.classList.toggle("hidden", !isAdmin);
+            document.getElementById("timetable-create-form")?.classList.toggle("hidden", !isStaff);
 
             openPortalView();
             switchPortalTab("home");
@@ -2393,3 +2470,5 @@
             fetchCloudDatabase(false);
         });
     </script>
+</body>
+</html>
