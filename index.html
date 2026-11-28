@@ -11,6 +11,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow-x: hidden; }
         .sharp-panel { border-radius: 10px; border-width: 1.5px; }
@@ -1012,32 +1014,51 @@
         </div>
     </div>
 
-    <!-- AI Test Generator Modal (Admin / Teacher) -->
+    <!-- AI Test Generator Modal (Admin / Teacher — Max 50 in multiples of 5 + PDF/JPEG/JPG/BMP/PNG OCR) -->
     <div id="modal-ai-test-gen" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
         <div class="sharp-panel bg-white border-slate-800 w-full max-w-xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto text-slate-950 space-y-3">
             <div class="flex justify-between items-center pb-2 border-b border-slate-300">
-                <h4 class="text-sm font-black"><i class="fa-solid fa-robot text-indigo-600 mr-1"></i> AI Test Generator (From Notes / Chapter)</h4>
+                <h4 class="text-sm font-black"><i class="fa-solid fa-robot text-indigo-600 mr-1"></i> AI Paper Generator (Max 50 MCQs • PDF / Image / Notes)</h4>
                 <button type="button" onclick="closeModal('modal-ai-test-gen')"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="handleCreateAiTest(event)" class="space-y-3 text-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div><label class="block font-bold mb-1">Class *</label><select id="ait-class" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></select></div>
                     <div><label class="block font-bold mb-1">Subject *</label><input id="ait-subject" required placeholder="e.g. Science" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
-                    <div><label class="block font-bold mb-1">Questions Count</label><select id="ait-qcount" class="sharp-btn w-full border border-slate-500 p-2 font-bold"><option value="5">5 MCQs</option><option value="10">10 MCQs</option></select></div>
+                    <div>
+                        <label class="block font-bold mb-1">Questions (5 to 50)</label>
+                        <select id="ait-qcount" class="sharp-btn w-full border border-slate-500 p-2 font-bold">
+                            <option value="5">5 Questions</option>
+                            <option value="10">10 Questions</option>
+                            <option value="15">15 Questions</option>
+                            <option value="20">20 Questions</option>
+                            <option value="25">25 Questions</option>
+                            <option value="30">30 Questions</option>
+                            <option value="35">35 Questions</option>
+                            <option value="40">40 Questions</option>
+                            <option value="45">45 Questions</option>
+                            <option value="50">50 Questions</option>
+                        </select>
+                    </div>
                 </div>
                 <div><label class="block font-bold mb-1">Test Title / Chapter *</label><input id="ait-title" required placeholder="e.g. Light - Reflection & Refraction Quiz" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
-                <div>
-                    <label class="block font-bold mb-1">Paste Study Notes / Key Points (AI auto-generates MCQs from text) *</label>
-                    <textarea id="ait-source-text" rows="4" required placeholder="Paste chapter summary, definitions, formulas or study notes here..." class="sharp-btn w-full border border-slate-500 p-2"></textarea>
+                <div class="p-2.5 bg-slate-100 border border-slate-400 rounded space-y-1.5">
+                    <label class="block font-bold text-slate-900">Upload Paper / Study File (.pdf, .jpeg, .jpg, .bmp, .png, .webp)</label>
+                    <input type="file" id="ait-source-file" accept=".pdf,.jpeg,.jpg,.bmp,.png,.webp,image/*,application/pdf" onchange="extractTextFromAiFile(event)" class="w-full text-[11px]">
+                    <p id="ait-file-status" class="text-[11px] font-bold text-indigo-700"></p>
                 </div>
-                <button type="submit" class="sharp-btn w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
-                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generate &amp; Publish AI Test
+                <div>
+                    <label class="block font-bold mb-1">Study Notes / Extracted Paper Text (AI auto-creates MCQs, Options &amp; Correct Answers) *</label>
+                    <textarea id="ait-source-text" rows="4" required placeholder="Paste notes or upload PDF/JPG/PNG/BMP above to auto-fill text..." class="sharp-btn w-full border border-slate-500 p-2"></textarea>
+                </div>
+                <button type="submit" id="btn-generate-ait-submit" class="sharp-btn w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generate &amp; Publish AI Test (Auto Options + Answers)
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Take AI Test Modal (Student / Preview) -->
+    <!-- Take AI Test Modal (Student Multiple Retests + Auto Academic Graph & Score Update) -->
     <div id="modal-take-ai-test" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
         <div class="sharp-panel bg-white border-slate-800 w-full max-w-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto text-slate-950 space-y-3">
             <div class="flex justify-between items-center pb-2 border-b border-slate-300">
@@ -1048,8 +1069,11 @@
                 <button type="button" onclick="closeModal('modal-take-ai-test')"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="take-ait-questions" class="space-y-3 text-xs"></div>
-            <div id="take-ait-result" class="hidden p-3 rounded bg-emerald-50 border border-emerald-500 text-emerald-950 font-black text-xs"></div>
-            <button type="button" id="btn-submit-ait-attempt" onclick="submitAiTestAttempt()" class="sharp-btn w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">Submit Test &amp; Check Score</button>
+            <div id="take-ait-result" class="hidden p-3 rounded bg-emerald-50 border border-emerald-500 text-emerald-950 font-black text-xs space-y-1"></div>
+            <div class="flex gap-2">
+                <button type="button" id="btn-submit-ait-attempt" onclick="submitAiTestAttempt()" class="sharp-btn flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">Submit Test &amp; Update Profile Score</button>
+                <button type="button" id="btn-retest-ait-attempt" onclick="retestCurrentAiTest()" class="hidden sharp-btn px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs"><i class="fa-solid fa-rotate-right mr-1"></i> Retest Again</button>
+            </div>
         </div>
     </div>
 
@@ -1093,6 +1117,7 @@
             monthlyExpenses: safeJsonParse("shiksha_monthly_expenses", {}),
             timetable: safeJsonParse("shiksha_timetable", []),
             aiTests: safeJsonParse("shiksha_ai_tests", []),
+            testResults: safeJsonParse("shiksha_test_results", []),
             homeworkDiary: safeJsonParse("shiksha_homework", []),
             leaveRequests: safeJsonParse("shiksha_leave_requests", []),
             currentRole: null,
@@ -1259,6 +1284,8 @@
             const rCnt = gLogs.filter((b) => b.flag === "red").length;
             const pays = STATE.feePayments.filter((p) => String(p.studentId).toLowerCase() === sid.toLowerCase());
             const totalPaid = pays.reduce((acc, p) => acc + Number(p.amount || 0), 0);
+            const stuTests = (STATE.testResults || []).filter((tr) => String(tr.studentId).toLowerCase() === sid.toLowerCase());
+            const avgAcademicPct = stuTests.length ? Math.round(stuTests.reduce((a, b) => a + Number(b.percent || 0), 0) / stuTests.length) : Number(s.latestTestScore || 0);
 
             body.innerHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-[#070d1d] border border-slate-800 rounded-lg text-xs">
@@ -1274,7 +1301,7 @@
                         <div><span class="text-slate-400 block">Father's Name</span><b class="text-white">${esc(s.fatherName || "-")}</b></div>
                         <div><span class="text-slate-400 block">Mother's Name</span><b class="text-white">${esc(s.motherName || "-")}</b></div>
                         <div><span class="text-slate-400 block">Admission Date</span><b class="text-white">${esc(s.admissionDate || "-")}</b></div>
-                        <div><span class="text-slate-400 block">School &amp; Subjects</span><b class="text-white">${esc(s.school_name || "-")} • ${esc(s.subjects_ix_x || "-")}</b></div>
+                        <div><span class="text-slate-400 block">Academic Test Score</span><b class="text-amber-300">${avgAcademicPct}% (${stuTests.length} Attempts)</b></div>
                         <div><span class="text-slate-400 block">Fees Paid / Pending</span><b class="text-emerald-400">Paid: ₹${totalPaid}</b> • <b class="text-rose-400">Due: ₹${Number(s.feePending || 0)}</b></div>
                         <div><span class="text-slate-400 block">Behavior Marks</span><b class="text-emerald-400">${gCnt} Green</b> / <b class="text-rose-400">${rCnt} Red</b></div>
                     </div>
@@ -1287,6 +1314,7 @@
             if (s.admissionDate && s.admissionDate.length >= 7) monthSet.add(s.admissionDate.slice(0, 7));
             Object.keys(daily).forEach((d) => monthSet.add(d.slice(0, 7)));
             gLogs.forEach((b) => { if (b.dateKey) monthSet.add(b.dateKey.slice(0, 7)); });
+            stuTests.forEach((tr) => { if (tr.dateKey) monthSet.add(tr.dateKey.slice(0, 7)); });
             monthSet.add(getMonthKey());
             const months = Array.from(monthSet).sort();
 
@@ -1294,6 +1322,10 @@
                 let p = 0, tot = 0;
                 Object.entries(daily).forEach(([d, st]) => { if (d.startsWith(ym)) { tot++; if (st === "P") p++; } });
                 return tot ? Math.round((p / tot) * 100) : 0;
+            });
+            const academicSeries = months.map((ym) => {
+                const mTests = stuTests.filter((tr) => (tr.dateKey || "").startsWith(ym));
+                return mTests.length ? Math.round(mTests.reduce((a, b) => a + Number(b.percent || 0), 0) / mTests.length) : 0;
             });
             const greenSeries = months.map((ym) => gLogs.filter((b) => (b.dateKey || "").startsWith(ym) && b.flag === "green").length);
             const redSeries = months.map((ym) => gLogs.filter((b) => (b.dateKey || "").startsWith(ym) && b.flag === "red").length);
@@ -1306,6 +1338,7 @@
                     data: {
                         labels: months,
                         datasets: [
+                            { label: "Academic Score %", data: academicSeries, backgroundColor: "#f59e0b" },
                             { label: "Attendance %", data: attSeries, backgroundColor: "#3b82f6" },
                             { label: "Green Marks", data: greenSeries, backgroundColor: "#10b981" },
                             { label: "Red Marks", data: redSeries, backgroundColor: "#f43f5e" }
@@ -1882,7 +1915,7 @@
                             ${isStaff ? `<button type="button" onclick="openMasterStudentForm('${sid}', false)" class="sharp-btn px-2.5 py-1 bg-indigo-950 hover:bg-indigo-900 text-indigo-300 border border-indigo-700">Modify</button>` : ""}
                         </div>
                         <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
-                            <span class="font-extrabold text-slate-300">Behavior: <b class="text-emerald-400">${gCnt}G</b> / <b class="text-rose-400">${rCnt}R</b></span>
+                            <span class="font-extrabold text-slate-300">Behavior: <b class="text-emerald-400">${gCnt}G</b>/<b class="text-rose-400">${rCnt}R</b> • Score: <b class="text-amber-300">${Number(s.latestTestScore || 0)}%</b></span>
                             ${isStaff ? `
                                 <div class="flex gap-1.5">
                                     <button type="button" onclick="openBehaviorModal('${sid}', '${safeName}', 'red')" class="sharp-btn px-2 py-1 bg-rose-950/70 text-rose-300 border border-rose-800 font-bold">Red</button>
@@ -2729,26 +2762,111 @@
 
         function openAiTestGeneratorModal(prefillTitle = "", prefillClass = "", prefillSubj = "") {
             if (!["admin", "teacher"].includes(STATE.currentRole)) return;
+            document.getElementById("ait-file-status").innerText = "";
             if (prefillTitle) document.getElementById("ait-title").value = prefillTitle + " - Practice Test";
             if (prefillClass) document.getElementById("ait-class").value = prefillClass;
             if (prefillSubj) document.getElementById("ait-subject").value = prefillSubj;
             openModal("modal-ai-test-gen");
         }
 
+        async function extractTextFromAiFile(e) {
+            const file = e.target?.files?.[0];
+            if (!file) return;
+            const statusEl = document.getElementById("ait-file-status");
+            const txtBox = document.getElementById("ait-source-text");
+            const fname = (file.name || "").toLowerCase();
+
+            if (!document.getElementById("ait-title").value.trim()) {
+                document.getElementById("ait-title").value = file.name.replace(/\.[^.]+$/, "") + " Test";
+            }
+
+            try {
+                if (fname.endsWith(".pdf") || file.type === "application/pdf") {
+                    statusEl.innerText = "Reading PDF pages...";
+                    if (typeof pdfjsLib !== "undefined") {
+                        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+                        const buf = await file.arrayBuffer();
+                        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                        let fullTxt = "";
+                        for (let p = 1; p <= Math.min(pdf.numPages, 15); p++) {
+                            const page = await pdf.getPage(p);
+                            const content = await page.getTextContent();
+                            fullTxt += content.items.map((it) => it.str).join(" ") + "\n";
+                        }
+                        if (fullTxt.trim().length > 10) {
+                            txtBox.value = fullTxt.trim();
+                            statusEl.innerText = `Extracted text from ${pdf.numPages} PDF page(s). Ready to generate MCQs!`;
+                            return;
+                        }
+                    }
+                    statusEl.innerText = "Scanned PDF detected — paste key points or upload clean image (JPG/PNG/BMP).";
+                } else if (file.type.startsWith("image/") || /\.(jpe?g|png|bmp|webp)$/i.test(fname)) {
+                    statusEl.innerText = "Scanning image (JPEG/JPG/BMP/PNG) with OCR... please wait...";
+                    if (typeof Tesseract !== "undefined") {
+                        const res = await Tesseract.recognize(file, "eng");
+                        const extracted = (res?.data?.text || "").trim();
+                        if (extracted.length > 5) {
+                            txtBox.value = extracted;
+                            statusEl.innerText = "Image OCR complete! MCQs, options & correct answers will be auto-generated.";
+                            return;
+                        }
+                    }
+                    statusEl.innerText = "Could not read clear text from image — please upload a sharper image or paste text.";
+                } else {
+                    const plain = await file.text();
+                    txtBox.value = plain.trim();
+                    statusEl.innerText = "Text loaded successfully.";
+                }
+            } catch (err) {
+                statusEl.innerText = "File read note: " + (err?.message || "Please paste text if needed.");
+            }
+        }
+
         function generateMcqsFromNotesText(title, subject, text, count) {
-            const rawLines = String(text || "").split(/[.!?\n]+/).map((s) => s.trim()).filter((s) => s.length >= 12);
-            const pool = rawLines.length ? rawLines : [`Key concept of ${title} in ${subject}`, `Important formula and rule of ${title}`, `Application of ${subject} principles in ${title}`];
+            const safeCount = Math.min(50, Math.max(5, Math.round(Number(count || 5) / 5) * 5));
+            const rawLines = String(text || "")
+                .split(/[.!?\n]+/)
+                .map((s) => s.replace(/\s+/g, " ").trim())
+                .filter((s) => s.length >= 12);
+
+            const pool = rawLines.length
+                ? rawLines
+                : [
+                    `${title} is a core concept studied in ${subject}`,
+                    `Standard rules and definitions of ${title} apply in ${subject}`,
+                    `Practical examples of ${title} help solve ${subject} problems`
+                ];
+
+            const distractorPool = [];
+            pool.forEach((line) => {
+                line.split(/\s+/).forEach((w) => {
+                    const cleanW = w.replace(/[^a-zA-Z0-9-]/g, "");
+                    if (cleanW.length >= 4 && !distractorPool.includes(cleanW)) distractorPool.push(cleanW);
+                });
+            });
+
             const questions = [];
-            for (let i = 0; i < count; i++) {
+            for (let i = 0; i < safeCount; i++) {
                 const fact = pool[i % pool.length];
                 const words = fact.split(/\s+/);
-                const keyWord = words.find((w) => w.length > 4) || subject || "Concept";
-                const blanked = fact.replace(keyWord, "______");
-                const opts = [keyWord, keyWord + " Theory", "Inverse " + keyWord, "None of these"];
+                const candidates = words.filter((w) => w.replace(/[^a-zA-Z0-9-]/g, "").length >= 4);
+                const chosenRaw = candidates.length ? candidates[(i * 2) % candidates.length] : (words[words.length - 1] || subject || "Concept");
+                const correctAns = chosenRaw.replace(/[^a-zA-Z0-9-]/g, "") || chosenRaw;
+                const blanked = fact.replace(chosenRaw, "______");
+
+                const d1 = distractorPool[(i + 3) % Math.max(1, distractorPool.length)] || (correctAns + " Law");
+                const d2 = distractorPool[(i + 7) % Math.max(1, distractorPool.length)] || ("Non-" + correctAns);
+                const d3 = distractorPool[(i + 11) % Math.max(1, distractorPool.length)] || "None of the above";
+
+                const rawOpts = [correctAns, d1 === correctAns ? d1 + " II" : d1, d2 === correctAns ? "Reverse " + d2 : d2, d3 === correctAns ? "All of these" : d3];
+                const shift = i % 4;
+                const rotated = rawOpts.map((_, idx) => rawOpts[(idx + shift) % 4]);
+                const answerIndex = rotated.indexOf(correctAns);
+
                 questions.push({
-                    q: `Q${i + 1}. Complete the statement from ${subject}: "${blanked}"`,
-                    options: opts,
-                    answerIndex: 0
+                    q: `Q${i + 1}. (${subject}) Complete: "${blanked}"`,
+                    options: rotated,
+                    answerIndex: answerIndex >= 0 ? answerIndex : 0
                 });
             }
             return questions;
@@ -2761,7 +2879,7 @@
             const subj = document.getElementById("ait-subject").value.trim();
             const title = document.getElementById("ait-title").value.trim();
             const srcText = document.getElementById("ait-source-text").value.trim();
-            const qCount = Number(document.getElementById("ait-qcount").value || 5);
+            const qCount = Math.min(50, Math.max(5, Number(document.getElementById("ait-qcount").value || 5)));
 
             const questions = generateMcqsFromNotesText(title, subj, srcText, qCount);
             const testObj = {
@@ -2769,7 +2887,9 @@
                 class: cls,
                 subject: subj,
                 title,
+                sourceText: srcText,
                 questions,
+                publishCount: 1,
                 createdBy: STATE.currentRole === "admin" ? "Admin" : "Teacher",
                 date: new Date().toLocaleDateString("en-IN")
             };
@@ -2780,22 +2900,46 @@
             renderAiTests();
             renderNotes();
             await postToCloud({ action: "syncAll", aiTests: STATE.aiTests });
-            alert(`AI Test "${title}" (${questions.length} MCQs) published for Class ${cls}!`);
+            alert(`AI Test "${title}" (${questions.length} MCQs with auto options & answers) published for Class ${cls}!`);
+        }
+
+        async function republishAiTest(testId) {
+            if (!["admin", "teacher"].includes(STATE.currentRole)) return;
+            const orig = STATE.aiTests.find((x) => String(x.id) === String(testId));
+            if (!orig) return;
+            const nextVer = Number(orig.publishCount || 1) + 1;
+            const republished = {
+                ...orig,
+                id: "AIT-" + Date.now(),
+                title: orig.title.replace(/\s*\(Re-published.*\)$/i, "") + ` (Re-published #${nextVer})`,
+                publishCount: nextVer,
+                date: new Date().toLocaleDateString("en-IN")
+            };
+            STATE.aiTests.unshift(republished);
+            safeSaveLocal("shiksha_ai_tests", STATE.aiTests);
+            renderAiTests();
+            renderNotes();
+            await postToCloud({ action: "syncAll", aiTests: STATE.aiTests });
+            alert(`Test "${republished.title}" republished for Class ${republished.class}!`);
         }
 
         function openTakeAiTestModal(testId) {
             const t = STATE.aiTests.find((x) => String(x.id) === String(testId));
             if (!t) return;
             activeAttemptTest = t;
+            const prevAttempts = (STATE.testResults || []).filter(
+                (r) => String(r.testId) === String(t.id) && String(r.studentId) === String(STATE.currentStudentId || "PREVIEW")
+            );
             document.getElementById("take-ait-title").innerText = t.title;
-            document.getElementById("take-ait-meta").innerText = `Class ${t.class} • ${t.subject} • ${t.questions.length} Questions`;
+            document.getElementById("take-ait-meta").innerText = `Class ${t.class} • ${t.subject} • ${t.questions.length} Questions • Attempts so far: ${prevAttempts.length}`;
             document.getElementById("take-ait-result").classList.add("hidden");
+            document.getElementById("btn-retest-ait-attempt").classList.add("hidden");
             document.getElementById("take-ait-questions").innerHTML = (t.questions || []).map((q, idx) => `
                 <div class="p-3 bg-slate-100 border border-slate-300 rounded space-y-1.5">
                     <div class="font-black text-slate-950">${esc(q.q)}</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         ${(q.options || []).map((opt, oi) => `
-                            <label class="flex items-center gap-1.5 p-1.5 bg-white border border-slate-300 rounded cursor-pointer">
+                            <label id="ait-lbl-${idx}-${oi}" class="flex items-center gap-1.5 p-1.5 bg-white border border-slate-300 rounded cursor-pointer">
                                 <input type="radio" name="ait-q-${idx}" value="${oi}">
                                 <span>${esc(opt)}</span>
                             </label>
@@ -2806,37 +2950,104 @@
             openModal("modal-take-ai-test");
         }
 
-        function submitAiTestAttempt() {
+        function retestCurrentAiTest() {
+            if (!activeAttemptTest) return;
+            openTakeAiTestModal(activeAttemptTest.id);
+        }
+
+        async function submitAiTestAttempt() {
             if (!activeAttemptTest) return;
             let score = 0;
             const total = activeAttemptTest.questions.length;
             activeAttemptTest.questions.forEach((q, idx) => {
                 const chosen = document.querySelector(`input[name="ait-q-${idx}"]:checked`);
-                if (chosen && Number(chosen.value) === Number(q.answerIndex)) score++;
+                const ansIdx = Number(q.answerIndex);
+                const correctLbl = document.getElementById(`ait-lbl-${idx}-${ansIdx}`);
+                if (correctLbl) correctLbl.classList.add("border-emerald-600", "bg-emerald-50", "font-bold");
+                if (chosen) {
+                    if (Number(chosen.value) === ansIdx) {
+                        score++;
+                    } else {
+                        const wrongLbl = document.getElementById(`ait-lbl-${idx}-${chosen.value}`);
+                        if (wrongLbl) wrongLbl.classList.add("border-rose-600", "bg-rose-50");
+                    }
+                }
             });
+
+            const pct = Math.round((score / Math.max(1, total)) * 100);
+            const sid = STATE.currentStudentId || (STATE.students[0] ? getStuId(STATE.students[0]) : "SCI-001");
+            const stu = STATE.students.find((x) => getStuId(x) === sid);
+            const attemptNum = (STATE.testResults || []).filter((r) => String(r.testId) === String(activeAttemptTest.id) && String(r.studentId) === String(sid)).length + 1;
+
+            const resultRecord = {
+                id: "RES-" + Date.now(),
+                testId: activeAttemptTest.id,
+                testTitle: activeAttemptTest.title,
+                subject: activeAttemptTest.subject,
+                studentId: sid,
+                studentName: stu ? getStuName(stu) : "Student",
+                score,
+                total,
+                percent: pct,
+                attempt: attemptNum,
+                dateKey: getTodayKey()
+            };
+
+            STATE.testResults.unshift(resultRecord);
+            safeSaveLocal("shiksha_test_results", STATE.testResults);
+
+            if (stu) {
+                stu.latestTestScore = pct;
+                stu.totalTestsAttempted = (Number(stu.totalTestsAttempted || 0) + 1);
+                safeSaveLocal("shiksha_students", STATE.students);
+            }
+
             const resBox = document.getElementById("take-ait-result");
-            resBox.innerText = `Your Score: ${score} / ${total} (${Math.round((score / Math.max(1, total)) * 100)}%)`;
+            resBox.innerHTML = `
+                <div>Attempt #${attemptNum} Score: <b>${score} / ${total} (${pct}%)</b></div>
+                <div class="text-[11px] font-semibold text-emerald-800">Profile Score &amp; Academic Performance Graph updated automatically!</div>
+            `;
             resBox.classList.remove("hidden");
+            document.getElementById("btn-retest-ait-attempt").classList.remove("hidden");
+
+            renderAllViews();
+            await postToCloud({ action: "syncAll", testResults: STATE.testResults, students: (STATE.students || []).map((x) => ({ ...x, photo: "", photo_data: "" })) });
         }
 
         function renderAiTests() {
+            const isStaff = ["admin", "teacher"].includes(STATE.currentRole);
             let list = STATE.aiTests || [];
             if (STATE.currentRole === "parent") {
                 const s = STATE.students.find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
                 if (s) list = list.filter((t) => String(t.class) === getStuClass(s));
             }
-            const htmlCards = list.map((t) => `
-                <div class="sharp-panel portal-card bg-[#070d1d] border-slate-800 p-4 flex items-center justify-between gap-2 text-xs">
-                    <div class="min-w-0">
-                        <span class="font-bold text-emerald-400">Class ${esc(t.class)} • ${esc(t.subject)} • ${t.questions?.length || 0} MCQs</span>
-                        <h4 class="font-black text-sm text-white truncate mt-0.5">${esc(t.title)}</h4>
-                        <span class="text-[11px] text-slate-400">By ${esc(t.createdBy || "Faculty")} • ${esc(t.date || "")}</span>
+            const htmlCards = list.map((t) => {
+                const myAttempts = (STATE.testResults || []).filter(
+                    (r) => String(r.testId) === String(t.id) && (!STATE.currentStudentId || String(r.studentId) === String(STATE.currentStudentId))
+                );
+                const bestPct = myAttempts.length ? Math.max(...myAttempts.map((a) => Number(a.percent || 0))) : null;
+                return `
+                    <div class="sharp-panel portal-card bg-[#070d1d] border-slate-800 p-4 flex flex-col justify-between gap-2.5 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="font-bold text-emerald-400">Class ${esc(t.class)} • ${esc(t.subject)} • ${t.questions?.length || 0} MCQs</span>
+                                <h4 class="font-black text-sm text-white truncate mt-0.5">${esc(t.title)}</h4>
+                                <span class="text-[11px] text-slate-400 block">By ${esc(t.createdBy || "Faculty")} • ${esc(t.date || "")} ${bestPct !== null ? `• Best Score: <b class="text-amber-300">${bestPct}%</b> (${myAttempts.length}x)` : ""}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="button" onclick="openTakeAiTestModal('${t.id}')" class="sharp-btn flex-1 py-2 px-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+                                <i class="fa-solid fa-play mr-1"></i> ${myAttempts.length > 0 ? "Retest Again" : "Start Test"}
+                            </button>
+                            ${isStaff ? `
+                                <button type="button" onclick="republishAiTest('${t.id}')" class="sharp-btn py-2 px-3 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 font-bold">
+                                    <i class="fa-solid fa-rotate-right mr-1"></i> Republish
+                                </button>
+                            ` : ""}
+                        </div>
                     </div>
-                    <button type="button" onclick="openTakeAiTestModal('${t.id}')" class="sharp-btn px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0">
-                        <i class="fa-solid fa-play mr-1"></i> Start Test
-                    </button>
-                </div>
-            `).join("") || `<p class="text-xs text-slate-400">No AI tests created yet.</p>`;
+                `;
+            }).join("") || `<p class="text-xs text-slate-400">No AI tests created yet.</p>`;
 
             const dirGrid = document.getElementById("ai-tests-directory-grid");
             if (dirGrid) dirGrid.innerHTML = htmlCards;
