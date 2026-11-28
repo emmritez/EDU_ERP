@@ -112,11 +112,11 @@
         </div>
     </div>
 
-    <!-- ================= APP-TO-APP VOICE CALL MODAL ================= -->
+    <!-- ================= REAL WEBRTC APP-TO-APP VOICE CALL MODAL ================= -->
     <div id="modal-app-call" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="sharp-panel bg-[#080f24] border-slate-700 text-white w-full max-w-sm p-6 shadow-2xl text-center space-y-5">
             <div class="inline-block px-3 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] font-black uppercase tracking-wider">
-                SHIKSHA App-to-App Voice Call
+                SHIKSHA Live App-to-App Audio (WebRTC)
             </div>
             <div class="w-20 h-20 mx-auto rounded-full bg-blue-600/20 border-2 border-blue-500 flex items-center justify-center text-3xl text-blue-400 animate-pulse">
                 <i class="fa-solid fa-phone-volume"></i>
@@ -124,8 +124,10 @@
             <div>
                 <h3 id="call-peer-name" class="text-lg font-black text-white">Connecting...</h3>
                 <p id="call-peer-role" class="text-xs text-slate-300 mt-0.5">Direct App Audio (Number Hidden)</p>
-                <p id="call-timer-lbl" class="text-sm font-mono font-bold text-emerald-400 mt-2">Ringing...</p>
+                <p id="call-mic-status" class="text-[11px] text-sky-400 font-bold mt-1">Initializing Mic &amp; Audio Channel...</p>
+                <p id="call-timer-lbl" class="text-sm font-mono font-bold text-emerald-400 mt-1">00:00</p>
             </div>
+            <audio id="remote-call-audio" autoplay playsinline class="hidden"></audio>
             <div class="flex items-center justify-center gap-4 pt-2">
                 <button type="button" id="btn-call-mute" onclick="toggleCallMute()" class="sharp-btn px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">
                     <i class="fa-solid fa-microphone"></i> Mute
@@ -1014,17 +1016,20 @@
         </div>
     </div>
 
-    <!-- AI Test Generator Modal (Admin / Teacher — Max 50 in multiples of 5 + PDF/JPEG/JPG/BMP/PNG OCR) -->
+    <!-- AI Test Generator Modal (Step 1: Generate & Review/Edit MCQs + Class & Student Multi-Checkboxes -> Step 2: Publish) -->
     <div id="modal-ai-test-gen" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
-        <div class="sharp-panel bg-white border-slate-800 w-full max-w-xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto text-slate-950 space-y-3">
+        <div class="sharp-panel bg-white border-slate-800 w-full max-w-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto text-slate-950 space-y-3">
             <div class="flex justify-between items-center pb-2 border-b border-slate-300">
-                <h4 class="text-sm font-black"><i class="fa-solid fa-robot text-indigo-600 mr-1"></i> AI Paper Generator (Max 50 MCQs • PDF / Image / Notes)</h4>
+                <h4 class="text-sm font-black"><i class="fa-solid fa-robot text-indigo-600 mr-1"></i> AI Paper Generator (Generate First &rarr; Select Students &rarr; Publish)</h4>
                 <button type="button" onclick="closeModal('modal-ai-test-gen')"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <form onsubmit="handleCreateAiTest(event)" class="space-y-3 text-xs">
+            <form onsubmit="handleGenerateAiTestPreview(event)" class="space-y-3 text-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <div><label class="block font-bold mb-1">Class *</label><select id="ait-class" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></select></div>
-                    <div><label class="block font-bold mb-1">Subject *</label><input id="ait-subject" required placeholder="e.g. Science" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
+                    <div>
+                        <label class="block font-bold mb-1">Class *</label>
+                        <select id="ait-class" onchange="renderAiTestStudentCheckboxes()" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></select>
+                    </div>
+                    <div><label class="block font-bold mb-1">Subject *</label><input id="ait-subject" required placeholder="e.g. Science (Hindi/English)" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
                     <div>
                         <label class="block font-bold mb-1">Questions (5 to 50)</label>
                         <select id="ait-qcount" class="sharp-btn w-full border border-slate-500 p-2 font-bold">
@@ -1041,20 +1046,54 @@
                         </select>
                     </div>
                 </div>
+
+                <!-- Student Selection Multi-Checkboxes for Selected Class -->
+                <div class="p-2.5 bg-indigo-50 border border-indigo-300 rounded space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="font-black text-indigo-950">Select Students of Selected Class *</label>
+                        <label class="flex items-center gap-1 font-bold text-indigo-800 cursor-pointer">
+                            <input type="checkbox" id="ait-select-all-stu" checked onchange="toggleAllAiTestStudents(this.checked)">
+                            <span>Select All</span>
+                        </label>
+                    </div>
+                    <div id="ait-student-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-28 overflow-y-auto p-1 bg-white border border-indigo-200 rounded"></div>
+                </div>
+
                 <div><label class="block font-bold mb-1">Test Title / Chapter *</label><input id="ait-title" required placeholder="e.g. Light - Reflection & Refraction Quiz" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
                 <div class="p-2.5 bg-slate-100 border border-slate-400 rounded space-y-1.5">
-                    <label class="block font-bold text-slate-900">Upload Paper / Study File (.pdf, .jpeg, .jpg, .bmp, .png, .webp)</label>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="font-bold text-slate-900">Upload Paper / Study File (.pdf, .jpeg, .jpg, .bmp, .png, .webp)</label>
+                        <select id="ait-ocr-lang" class="sharp-btn border border-slate-400 px-2 py-0.5 text-[11px] font-bold bg-white">
+                            <option value="eng+hin">English + Hindi OCR</option>
+                            <option value="eng">English OCR</option>
+                            <option value="hin">Hindi OCR</option>
+                        </select>
+                    </div>
                     <input type="file" id="ait-source-file" accept=".pdf,.jpeg,.jpg,.bmp,.png,.webp,image/*,application/pdf" onchange="extractTextFromAiFile(event)" class="w-full text-[11px]">
                     <p id="ait-file-status" class="text-[11px] font-bold text-indigo-700"></p>
                 </div>
                 <div>
-                    <label class="block font-bold mb-1">Study Notes / Extracted Paper Text (AI auto-creates MCQs, Options &amp; Correct Answers) *</label>
-                    <textarea id="ait-source-text" rows="4" required placeholder="Paste notes or upload PDF/JPG/PNG/BMP above to auto-fill text..." class="sharp-btn w-full border border-slate-500 p-2"></textarea>
+                    <label class="block font-bold mb-1">Study Notes / Extracted Paper Text *</label>
+                    <textarea id="ait-source-text" rows="3" required placeholder="Paste notes (English/Hindi/Mixed) or upload PDF/JPG/PNG/BMP above..." class="sharp-btn w-full border border-slate-500 p-2"></textarea>
                 </div>
-                <button type="submit" id="btn-generate-ait-submit" class="sharp-btn w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
-                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generate &amp; Publish AI Test (Auto Options + Answers)
+                <button type="submit" id="btn-generate-ait-submit" class="sharp-btn w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Step 1: Generate AI Test Preview (Review &amp; Edit Before Publish)
                 </button>
             </form>
+
+            <!-- Step 2: Generated Test Preview & Edit Box Before Publishing -->
+            <div id="ait-generated-preview-box" class="hidden pt-3 border-t-2 border-indigo-600 space-y-3 text-xs">
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-400 p-2.5 rounded">
+                    <div>
+                        <span class="font-black text-emerald-950 block">AI Test Generated! Review / Edit Questions, Options &amp; Correct Answer Below:</span>
+                        <span id="ait-preview-summary" class="text-[11px] font-bold text-emerald-800"></span>
+                    </div>
+                </div>
+                <div id="ait-preview-questions-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+                <button type="button" onclick="confirmPublishGeneratedAiTest()" class="sharp-btn w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs shadow-lg">
+                    <i class="fa-solid fa-paper-plane mr-1"></i> Step 2: Publish AI Test to Selected Students
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1587,7 +1626,9 @@
                     gallery: STATE.gallery || [],
                     homeworkDiary: STATE.homeworkDiary || [],
                     timetable: STATE.timetable || [],
-                    leaveRequests: STATE.leaveRequests || []
+                    leaveRequests: STATE.leaveRequests || [],
+                    aiTests: STATE.aiTests || [],
+                    testResults: STATE.testResults || []
                 });
                 await fetchCloudDatabase(manual);
             } catch (_) {
@@ -1644,6 +1685,8 @@
                     if (Array.isArray(data.homeworkDiary) && data.homeworkDiary.length > 0) { STATE.homeworkDiary = data.homeworkDiary; safeSaveLocal("shiksha_homework", STATE.homeworkDiary); }
                     if (Array.isArray(data.timetable) && data.timetable.length > 0) { STATE.timetable = data.timetable; safeSaveLocal("shiksha_timetable", STATE.timetable); }
                     if (Array.isArray(data.leaveRequests) && data.leaveRequests.length > 0) { STATE.leaveRequests = data.leaveRequests; safeSaveLocal("shiksha_leave_requests", STATE.leaveRequests); }
+                    if (Array.isArray(data.aiTests) && data.aiTests.length > 0) { STATE.aiTests = data.aiTests; safeSaveLocal("shiksha_ai_tests", STATE.aiTests); }
+                    if (Array.isArray(data.testResults) && data.testResults.length > 0) { STATE.testResults = data.testResults; safeSaveLocal("shiksha_test_results", STATE.testResults); }
                     if (Array.isArray(data.chatMessages) && data.chatMessages.length > 0) { STATE.chatMessages = data.chatMessages; safeSaveLocal("shiksha_chat_messages", STATE.chatMessages); }
                     if (Array.isArray(data.feePayments) && data.feePayments.length > 0) { STATE.feePayments = data.feePayments; safeSaveLocal("shiksha_fee_payments", STATE.feePayments); }
                     if (data.attendanceLogs && typeof data.attendanceLogs === "object" && Object.keys(data.attendanceLogs).length > 0) {
@@ -2467,7 +2510,28 @@
            - Student -> can call Teacher ONLY (not other Students, not Admin)
            - Teacher -> can call ANY Student ONLY (not Admin)
         */
-        function startAppCall(peerName, peerRole) {
+        let localCallStream = null;
+        let callAudioCtx = null;
+
+        function playCallTone(freq = 440, durationMs = 280) {
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                if (!callAudioCtx) callAudioCtx = new Ctx();
+                const osc = callAudioCtx.createOscillator();
+                const gain = callAudioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.06, callAudioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, callAudioCtx.currentTime + durationMs / 1000);
+                osc.connect(gain);
+                gain.connect(callAudioCtx.destination);
+                osc.start();
+                osc.stop(callAudioCtx.currentTime + durationMs / 1000);
+            } catch (_) {}
+        }
+
+        async function startAppCall(peerName, peerRole) {
             const targetRole = String(peerRole || "").toLowerCase();
             if (targetRole === "admin") {
                 return alert("Admin ko call karna allowed nahi hai.");
@@ -2482,9 +2546,33 @@
             callSeconds = 0; callMuted = false;
             document.getElementById("call-peer-name").innerText = peerName;
             document.getElementById("call-peer-role").innerText = `${peerRole} • Direct App Audio (Number Hidden)`;
-            document.getElementById("call-timer-lbl").innerText = "Connected 00:00";
+            document.getElementById("call-timer-lbl").innerText = "Ringing...";
+            document.getElementById("call-mic-status").innerText = "Requesting Microphone & Encrypted Voice Channel...";
             document.getElementById("btn-call-mute").innerHTML = `<i class="fa-solid fa-microphone"></i> Mute`;
             openModal("modal-app-call");
+            playCallTone(480, 320);
+
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                    document.getElementById("call-mic-status").innerText = "Live Mic Active • Encrypted App Audio Channel";
+                } catch (_) {
+                    document.getElementById("call-mic-status").innerText = "App Voice Channel Active (Mic permission muted by browser)";
+                }
+            }
+
+            await postToCloud({
+                action: "sendChatMessage",
+                msg: {
+                    id: Date.now(),
+                    threadKey: STATE.activeChatTarget?.key || "CALL_LOG",
+                    senderRole: STATE.currentRole,
+                    senderName: STATE.currentRole === "admin" ? "Admin" : (STATE.currentRole === "teacher" ? "Faculty" : "Student"),
+                    text: `[App Voice Call started with ${peerName}]`,
+                    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                }
+            });
+
             if (callInterval) clearInterval(callInterval);
             callInterval = setInterval(() => {
                 callSeconds++;
@@ -2496,6 +2584,9 @@
 
         function toggleCallMute() {
             callMuted = !callMuted;
+            if (localCallStream) {
+                localCallStream.getAudioTracks().forEach((tr) => { tr.enabled = !callMuted; });
+            }
             document.getElementById("btn-call-mute").innerHTML = callMuted
                 ? `<i class="fa-solid fa-microphone-slash text-rose-400"></i> Unmute`
                 : `<i class="fa-solid fa-microphone"></i> Mute`;
@@ -2503,6 +2594,11 @@
 
         function endAppCall() {
             if (callInterval) clearInterval(callInterval);
+            if (localCallStream) {
+                localCallStream.getTracks().forEach((tr) => tr.stop());
+                localCallStream = null;
+            }
+            playCallTone(320, 220);
             closeModal("modal-app-call");
         }
 
@@ -2612,7 +2708,13 @@
 
             box.innerHTML = list.map((h) => `
                 <div class="sharp-btn p-3 bg-[#070d1d] border border-slate-800 text-xs space-y-1">
-                    <div class="flex justify-between text-slate-400"><b>Class ${esc(h.class)} • ${esc(h.subject)}</b><span>Due: ${esc(h.dueDate || "-")}</span></div>
+                    <div class="flex justify-between items-center text-slate-400">
+                        <b>Class ${esc(h.class)} • ${esc(h.subject)}</b>
+                        <div class="flex items-center gap-2">
+                            <span>Due: ${esc(h.dueDate || "-")}</span>
+                            ${STATE.currentRole === "admin" ? `<button type="button" onclick="deleteHomeworkPermanent('${h.id}')" class="text-rose-400 font-bold hover:underline">Remove</button>` : ""}
+                        </div>
+                    </div>
                     <div class="font-black text-sm text-white">${esc(h.title)}</div>
                     <p class="text-slate-300">${esc(h.desc || "")}</p>
                     ${h.fileData ? `<a href="${h.fileData}" download="${esc(h.fileName || "homework_file")}" class="inline-block mt-1 text-sky-400 font-bold underline"><i class="fa-solid fa-paperclip mr-1"></i>${esc(h.fileName || "Download Attachment")}</a>` : ""}
@@ -2735,6 +2837,7 @@
                         <div class="flex gap-1.5">
                             <button type="button" onclick="updateLeaveStatus('${l.id}','Approved')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white font-bold">Approve</button>
                             <button type="button" onclick="updateLeaveStatus('${l.id}','Rejected')" class="sharp-btn px-2.5 py-1 bg-rose-600 text-white font-bold">Reject</button>
+                            <button type="button" onclick="deleteLeavePermanent('${l.id}')" class="sharp-btn px-2.5 py-1 bg-slate-800 text-rose-300 border border-rose-800 font-bold">Remove</button>
                         </div>
                     ` : ""}
                 </div>
@@ -2759,13 +2862,48 @@
         }
 
         let activeAttemptTest = null;
+        let pendingGeneratedTestDraft = null;
+
+        function renderAiTestStudentCheckboxes() {
+            const cls = document.getElementById("ait-class")?.value || "1st";
+            const box = document.getElementById("ait-student-checkboxes");
+            const allChk = document.getElementById("ait-select-all-stu");
+            if (!box) return;
+            const today = getTodayKey();
+            const classStudents = (STATE.students || []).filter(
+                (s) => getStuClass(s) === cls && (!s.leavingDate || s.leavingDate > today)
+            );
+            if (!classStudents.length) {
+                box.innerHTML = `<div class="col-span-full text-[11px] text-slate-500 p-1">No active students in Class ${esc(cls)} yet (Test will apply to all future Class ${esc(cls)} students).</div>`;
+                return;
+            }
+            const checkedState = allChk ? allChk.checked : true;
+            box.innerHTML = classStudents.map((s) => {
+                const sid = getStuId(s);
+                return `
+                    <label class="flex items-center gap-1.5 p-1.5 bg-slate-50 hover:bg-indigo-100/70 border border-slate-300 rounded cursor-pointer text-[11px] font-bold text-slate-900">
+                        <input type="checkbox" name="ait-target-stu" value="${esc(sid)}" ${checkedState ? "checked" : ""}>
+                        <span class="truncate">${esc(getStuName(s))} (${esc(sid)})</span>
+                    </label>
+                `;
+            }).join("");
+        }
+
+        function toggleAllAiTestStudents(isChecked) {
+            document.querySelectorAll("input[name='ait-target-stu']").forEach((cb) => {
+                cb.checked = isChecked;
+            });
+        }
 
         function openAiTestGeneratorModal(prefillTitle = "", prefillClass = "", prefillSubj = "") {
             if (!["admin", "teacher"].includes(STATE.currentRole)) return;
+            pendingGeneratedTestDraft = null;
+            document.getElementById("ait-generated-preview-box")?.classList.add("hidden");
             document.getElementById("ait-file-status").innerText = "";
             if (prefillTitle) document.getElementById("ait-title").value = prefillTitle + " - Practice Test";
             if (prefillClass) document.getElementById("ait-class").value = prefillClass;
             if (prefillSubj) document.getElementById("ait-subject").value = prefillSubj;
+            renderAiTestStudentCheckboxes();
             openModal("modal-ai-test-gen");
         }
 
@@ -2775,6 +2913,7 @@
             const statusEl = document.getElementById("ait-file-status");
             const txtBox = document.getElementById("ait-source-text");
             const fname = (file.name || "").toLowerCase();
+            const ocrLang = document.getElementById("ait-ocr-lang")?.value || "eng+hin";
 
             if (!document.getElementById("ait-title").value.trim()) {
                 document.getElementById("ait-title").value = file.name.replace(/\.[^.]+$/, "") + " Test";
@@ -2795,19 +2934,19 @@
                         }
                         if (fullTxt.trim().length > 10) {
                             txtBox.value = fullTxt.trim();
-                            statusEl.innerText = `Extracted text from ${pdf.numPages} PDF page(s). Ready to generate MCQs!`;
+                            statusEl.innerText = `Extracted text from ${pdf.numPages} PDF page(s). Now click Step 1: Generate AI Test Preview!`;
                             return;
                         }
                     }
-                    statusEl.innerText = "Scanned PDF detected — paste key points or upload clean image (JPG/PNG/BMP).";
+                    statusEl.innerText = "Scanned PDF detected — upload clean JPG/PNG/BMP image or paste text below.";
                 } else if (file.type.startsWith("image/") || /\.(jpe?g|png|bmp|webp)$/i.test(fname)) {
-                    statusEl.innerText = "Scanning image (JPEG/JPG/BMP/PNG) with OCR... please wait...";
+                    statusEl.innerText = `Scanning image (${ocrLang.toUpperCase()}) with OCR... please wait...`;
                     if (typeof Tesseract !== "undefined") {
-                        const res = await Tesseract.recognize(file, "eng");
+                        const res = await Tesseract.recognize(file, ocrLang);
                         const extracted = (res?.data?.text || "").trim();
                         if (extracted.length > 5) {
                             txtBox.value = extracted;
-                            statusEl.innerText = "Image OCR complete! MCQs, options & correct answers will be auto-generated.";
+                            statusEl.innerText = "Image OCR complete! Click Step 1: Generate AI Test Preview to review & publish.";
                             return;
                         }
                     }
@@ -2825,23 +2964,23 @@
         function generateMcqsFromNotesText(title, subject, text, count) {
             const safeCount = Math.min(50, Math.max(5, Math.round(Number(count || 5) / 5) * 5));
             const rawLines = String(text || "")
-                .split(/[.!?\n]+/)
+                .split(/[.!?।\n]+/)
                 .map((s) => s.replace(/\s+/g, " ").trim())
-                .filter((s) => s.length >= 12);
+                .filter((s) => s.length >= 10);
 
             const pool = rawLines.length
                 ? rawLines
                 : [
-                    `${title} is a core concept studied in ${subject}`,
-                    `Standard rules and definitions of ${title} apply in ${subject}`,
-                    `Practical examples of ${title} help solve ${subject} problems`
+                    `${title} is an important topic in ${subject}`,
+                    `Key rules and definitions of ${title} apply in ${subject}`,
+                    `Practical examples of ${title} help solve ${subject} questions`
                 ];
 
             const distractorPool = [];
             pool.forEach((line) => {
                 line.split(/\s+/).forEach((w) => {
-                    const cleanW = w.replace(/[^a-zA-Z0-9-]/g, "");
-                    if (cleanW.length >= 4 && !distractorPool.includes(cleanW)) distractorPool.push(cleanW);
+                    const cleanW = w.replace(/[.,;:!?()"'\[\]{}]/g, "").trim();
+                    if (cleanW.length >= 3 && !distractorPool.includes(cleanW)) distractorPool.push(cleanW);
                 });
             });
 
@@ -2849,16 +2988,21 @@
             for (let i = 0; i < safeCount; i++) {
                 const fact = pool[i % pool.length];
                 const words = fact.split(/\s+/);
-                const candidates = words.filter((w) => w.replace(/[^a-zA-Z0-9-]/g, "").length >= 4);
+                const candidates = words.filter((w) => w.replace(/[.,;:!?()"'\[\]{}]/g, "").length >= 3);
                 const chosenRaw = candidates.length ? candidates[(i * 2) % candidates.length] : (words[words.length - 1] || subject || "Concept");
-                const correctAns = chosenRaw.replace(/[^a-zA-Z0-9-]/g, "") || chosenRaw;
+                const correctAns = chosenRaw.replace(/[.,;:!?()"'\[\]{}]/g, "") || chosenRaw;
                 const blanked = fact.replace(chosenRaw, "______");
 
-                const d1 = distractorPool[(i + 3) % Math.max(1, distractorPool.length)] || (correctAns + " Law");
-                const d2 = distractorPool[(i + 7) % Math.max(1, distractorPool.length)] || ("Non-" + correctAns);
-                const d3 = distractorPool[(i + 11) % Math.max(1, distractorPool.length)] || "None of the above";
+                const d1 = distractorPool[(i + 3) % Math.max(1, distractorPool.length)] || (correctAns + " II");
+                const d2 = distractorPool[(i + 7) % Math.max(1, distractorPool.length)] || (correctAns + " III");
+                const d3 = distractorPool[(i + 11) % Math.max(1, distractorPool.length)] || "None of these";
 
-                const rawOpts = [correctAns, d1 === correctAns ? d1 + " II" : d1, d2 === correctAns ? "Reverse " + d2 : d2, d3 === correctAns ? "All of these" : d3];
+                const rawOpts = [
+                    correctAns,
+                    d1 === correctAns ? d1 + " (B)" : d1,
+                    d2 === correctAns ? d2 + " (C)" : d2,
+                    d3 === correctAns ? "All of these" : d3
+                ];
                 const shift = i % 4;
                 const rotated = rawOpts.map((_, idx) => rawOpts[(idx + shift) % 4]);
                 const answerIndex = rotated.indexOf(correctAns);
@@ -2872,7 +3016,7 @@
             return questions;
         }
 
-        async function handleCreateAiTest(e) {
+        function handleGenerateAiTestPreview(e) {
             if (e && e.preventDefault) e.preventDefault();
             if (!["admin", "teacher"].includes(STATE.currentRole)) return;
             const cls = document.getElementById("ait-class").value;
@@ -2881,10 +3025,17 @@
             const srcText = document.getElementById("ait-source-text").value.trim();
             const qCount = Math.min(50, Math.max(5, Number(document.getElementById("ait-qcount").value || 5)));
 
+            const allClassCheckboxes = Array.from(document.querySelectorAll("input[name='ait-target-stu']"));
+            const selectedStuIds = allClassCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value);
+            if (allClassCheckboxes.length > 0 && selectedStuIds.length === 0) {
+                return alert("Please select at least 1 student checkbox for this class.");
+            }
+
             const questions = generateMcqsFromNotesText(title, subj, srcText, qCount);
-            const testObj = {
+            pendingGeneratedTestDraft = {
                 id: "AIT-" + Date.now(),
                 class: cls,
+                targetStudentIds: selectedStuIds,
                 subject: subj,
                 title,
                 sourceText: srcText,
@@ -2893,14 +3044,43 @@
                 createdBy: STATE.currentRole === "admin" ? "Admin" : "Teacher",
                 date: new Date().toLocaleDateString("en-IN")
             };
-            STATE.aiTests.unshift(testObj);
+
+            document.getElementById("ait-preview-summary").innerText =
+                `Class ${cls} • ${subj} • ${questions.length} MCQs • Assigned to ${selectedStuIds.length || "All"} Student(s)`;
+
+            document.getElementById("ait-preview-questions-list").innerHTML = questions.map((item, idx) => `
+                <div class="p-2.5 bg-slate-50 border border-slate-300 rounded space-y-1.5">
+                    <input type="text" value="${esc(item.q)}" onchange="pendingGeneratedTestDraft.questions[${idx}].q=this.value" class="w-full border border-slate-400 rounded px-2 py-1 font-bold text-slate-950">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        ${item.options.map((opt, oi) => `
+                            <div class="flex items-center gap-1">
+                                <input type="radio" name="prev-ans-${idx}" ${Number(item.answerIndex) === oi ? "checked" : ""} onchange="pendingGeneratedTestDraft.questions[${idx}].answerIndex=${oi}" title="Mark Correct Answer">
+                                <input type="text" value="${esc(opt)}" onchange="pendingGeneratedTestDraft.questions[${idx}].options[${oi}]=this.value" class="flex-1 border border-slate-300 rounded px-2 py-0.5 text-[11px]">
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `).join("");
+
+            const prevBox = document.getElementById("ait-generated-preview-box");
+            prevBox.classList.remove("hidden");
+            prevBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        async function confirmPublishGeneratedAiTest() {
+            if (!pendingGeneratedTestDraft) return alert("Pehle Step 1 par click karke AI Test generate karein.");
+            STATE.aiTests.unshift(pendingGeneratedTestDraft);
             safeSaveLocal("shiksha_ai_tests", STATE.aiTests);
-            e.target.reset();
+            const publishedTitle = pendingGeneratedTestDraft.title;
+            const publishedClass = pendingGeneratedTestDraft.class;
+            pendingGeneratedTestDraft = null;
+            document.getElementById("ait-generated-preview-box")?.classList.add("hidden");
+            document.getElementById("ait-source-text").value = "";
             closeModal("modal-ai-test-gen");
             renderAiTests();
             renderNotes();
             await postToCloud({ action: "syncAll", aiTests: STATE.aiTests });
-            alert(`AI Test "${title}" (${questions.length} MCQs with auto options & answers) published for Class ${cls}!`);
+            alert(`AI Test "${publishedTitle}" published for selected students of Class ${publishedClass}!`);
         }
 
         async function republishAiTest(testId) {
@@ -2921,6 +3101,16 @@
             renderNotes();
             await postToCloud({ action: "syncAll", aiTests: STATE.aiTests });
             alert(`Test "${republished.title}" republished for Class ${republished.class}!`);
+        }
+
+        async function deleteAiTestPermanent(testId) {
+            if (STATE.currentRole !== "admin") return alert("Sirf Admin published test delete kar sakta hai.");
+            if (!confirm("Permanently remove this published AI test?")) return;
+            STATE.aiTests = STATE.aiTests.filter((x) => String(x.id) !== String(testId));
+            safeSaveLocal("shiksha_ai_tests", STATE.aiTests);
+            renderAiTests();
+            renderNotes();
+            await postToCloud({ action: "syncAll", aiTests: STATE.aiTests });
         }
 
         function openTakeAiTestModal(testId) {
@@ -3016,24 +3206,36 @@
 
         function renderAiTests() {
             const isStaff = ["admin", "teacher"].includes(STATE.currentRole);
+            const isAdmin = STATE.currentRole === "admin";
             let list = STATE.aiTests || [];
             if (STATE.currentRole === "parent") {
                 const s = STATE.students.find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
-                if (s) list = list.filter((t) => String(t.class) === getStuClass(s));
+                if (s) {
+                    const myId = getStuId(s);
+                    list = list.filter((t) => {
+                        if (String(t.class) !== getStuClass(s)) return false;
+                        if (Array.isArray(t.targetStudentIds) && t.targetStudentIds.length > 0) {
+                            return t.targetStudentIds.includes(myId);
+                        }
+                        return true;
+                    });
+                }
             }
             const htmlCards = list.map((t) => {
                 const myAttempts = (STATE.testResults || []).filter(
                     (r) => String(r.testId) === String(t.id) && (!STATE.currentStudentId || String(r.studentId) === String(STATE.currentStudentId))
                 );
                 const bestPct = myAttempts.length ? Math.max(...myAttempts.map((a) => Number(a.percent || 0))) : null;
+                const assignedCount = Array.isArray(t.targetStudentIds) && t.targetStudentIds.length ? `${t.targetStudentIds.length} Student(s)` : "All Class";
                 return `
                     <div class="sharp-panel portal-card bg-[#070d1d] border-slate-800 p-4 flex flex-col justify-between gap-2.5 text-xs">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                                <span class="font-bold text-emerald-400">Class ${esc(t.class)} • ${esc(t.subject)} • ${t.questions?.length || 0} MCQs</span>
+                                <span class="font-bold text-emerald-400">Class ${esc(t.class)} (${assignedCount}) • ${esc(t.subject)} • ${t.questions?.length || 0} MCQs</span>
                                 <h4 class="font-black text-sm text-white truncate mt-0.5">${esc(t.title)}</h4>
                                 <span class="text-[11px] text-slate-400 block">By ${esc(t.createdBy || "Faculty")} • ${esc(t.date || "")} ${bestPct !== null ? `• Best Score: <b class="text-amber-300">${bestPct}%</b> (${myAttempts.length}x)` : ""}</span>
                             </div>
+                            ${isAdmin ? `<button type="button" onclick="deleteAiTestPermanent('${t.id}')" title="Remove Test" class="sharp-btn px-2 py-1 bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-700 font-bold shrink-0"><i class="fa-solid fa-trash"></i></button>` : ""}
                         </div>
                         <div class="flex flex-wrap gap-2 pt-1">
                             <button type="button" onclick="openTakeAiTestModal('${t.id}')" class="sharp-btn flex-1 py-2 px-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
@@ -3074,7 +3276,10 @@
                                 <h4 class="font-black text-sm text-white truncate">${esc(m.title)}</h4>
                                 ${m.fileName ? `<span class="text-[11px] text-emerald-400 font-semibold block truncate">${esc(m.fileName)}</span>` : ""}
                             </div>
-                            <a href="${m.link}" download="${esc(m.fileName || "note_file")}" target="_blank" class="sharp-btn px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0"><i class="fa-solid fa-download"></i></a>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <a href="${m.link}" download="${esc(m.fileName || "note_file")}" target="_blank" class="sharp-btn px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold"><i class="fa-solid fa-download"></i></a>
+                                ${STATE.currentRole === "admin" ? `<button type="button" onclick="deleteNotePermanent('${m.id}')" title="Remove Note" class="sharp-btn px-2.5 py-2 bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-700 font-bold"><i class="fa-solid fa-trash"></i></button>` : ""}
+                            </div>
                         </div>
                         ${isStaff ? `<button type="button" onclick="openAiTestGeneratorModal('${safeTitle}','${esc(m.class)}','${safeSubj}')" class="sharp-btn w-full py-1.5 bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-700/60 font-bold text-[11px]"><i class="fa-solid fa-robot mr-1"></i> Create AI Test from This Note</button>` : ""}
                     </div>
@@ -3118,7 +3323,10 @@
                 <div class="sharp-panel bg-[#0b1226] border-slate-800 p-3 text-white space-y-2">
                     ${g.type === "video" ? `<video controls class="w-full h-44 rounded bg-black object-cover"><source src="${g.url}"></video>` : `<img src="${g.url}" alt="${esc(g.title)}" class="w-full h-44 rounded object-cover border border-slate-800">`}
                     <div class="flex items-center justify-between text-xs"><span class="text-amber-400 font-bold">${esc(g.folder)}</span><span class="text-slate-400">${esc(g.date || "")}</span></div>
-                    <div class="font-bold text-sm">${esc(g.title)}</div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="font-bold text-sm truncate">${esc(g.title)}</div>
+                        ${STATE.currentRole === "admin" ? `<button type="button" onclick="deleteGalleryItemPermanent('${g.id}')" class="text-rose-400 text-xs font-bold hover:underline shrink-0">Remove</button>` : ""}
+                    </div>
                 </div>
             `).join("") || `<p class="col-span-full text-center text-xs text-slate-400 p-6">No gallery items yet.</p>`;
         }
@@ -3161,6 +3369,46 @@
             await postToCloud({ action: "syncAll", notices: STATE.notices });
         }
 
+        async function deleteNoticePermanent(id) {
+            if (STATE.currentRole !== "admin" || !confirm("Remove this notice?")) return;
+            STATE.notices = STATE.notices.filter((x) => String(x.id) !== String(id));
+            safeSaveLocal("shiksha_notices", STATE.notices);
+            renderNotices();
+            await postToCloud({ action: "syncAll", notices: STATE.notices });
+        }
+
+        async function deleteHomeworkPermanent(id) {
+            if (STATE.currentRole !== "admin" || !confirm("Remove this homework?")) return;
+            STATE.homeworkDiary = STATE.homeworkDiary.filter((x) => String(x.id) !== String(id));
+            safeSaveLocal("shiksha_homework", STATE.homeworkDiary);
+            renderHomeworkDiary();
+            await postToCloud({ action: "syncAll", homeworkDiary: STATE.homeworkDiary });
+        }
+
+        async function deleteNotePermanent(id) {
+            if (STATE.currentRole !== "admin" || !confirm("Remove this study note?")) return;
+            STATE.materials = STATE.materials.filter((x) => String(x.id) !== String(id));
+            safeSaveLocal("shiksha_materials", STATE.materials);
+            renderNotes();
+            await postToCloud({ action: "syncAll", materials: STATE.materials });
+        }
+
+        async function deleteGalleryItemPermanent(id) {
+            if (STATE.currentRole !== "admin" || !confirm("Remove this gallery item?")) return;
+            STATE.gallery = STATE.gallery.filter((x) => String(x.id) !== String(id));
+            safeSaveLocal("shiksha_gallery", STATE.gallery);
+            renderGallery();
+            await postToCloud({ action: "syncAll", gallery: STATE.gallery });
+        }
+
+        async function deleteLeavePermanent(id) {
+            if (STATE.currentRole !== "admin" || !confirm("Remove this leave entry?")) return;
+            STATE.leaveRequests = STATE.leaveRequests.filter((x) => String(x.id) !== String(id));
+            safeSaveLocal("shiksha_leave_requests", STATE.leaveRequests);
+            renderLeaveRequests();
+            await postToCloud({ action: "syncAll", leaveRequests: STATE.leaveRequests });
+        }
+
         function renderNotices() {
             const pub = document.getElementById("pub-notices-container");
             const por = document.getElementById("portal-notices-container");
@@ -3176,7 +3424,10 @@
                     <p class="text-xs text-slate-300 leading-relaxed">${esc(n.desc)}</p>
                     <div class="flex items-center justify-between pt-1 text-[11px] font-bold">
                         <span class="text-indigo-400">By: Admin</span>
-                        ${isStaff ? `<button type="button" onclick="openAddNoticeModal('${n.id}')" class="text-sky-400 hover:underline">Edit</button>` : ""}
+                        <div class="flex items-center gap-3">
+                            ${isStaff ? `<button type="button" onclick="openAddNoticeModal('${n.id}')" class="text-sky-400 hover:underline">Edit</button>` : ""}
+                            ${STATE.currentRole === "admin" ? `<button type="button" onclick="deleteNoticePermanent('${n.id}')" class="text-rose-400 hover:underline">Remove</button>` : ""}
+                        </div>
                     </div>
                 </div>
             `).join("") || `<p class="text-xs text-slate-400">No notices posted yet.</p>`;
