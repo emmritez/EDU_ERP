@@ -1,6 +1,0 @@
-const CACHE_NAME = "shiksha-aps-v1";
-const CORE_ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.json"
-]
