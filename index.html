@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow-x: hidden; }
         .sharp-panel { border-radius: 10px; border-width: 1.5px; }
@@ -18,7 +19,6 @@
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         body.light-portal { background: #eef2f6 !important; color: #0f172a !important; }
         body.light-portal .portal-card { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
-        body.light-portal .portal-muted { color: #475569 !important; }
         @media print {
             body * { visibility: hidden !important; }
             #web-id-card-box, #web-id-card-box * { visibility: visible !important; }
@@ -76,7 +76,7 @@
                     <button type="button" onclick="showPublicSection('gallery')" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
                         <i class="fa-solid fa-images text-emerald-400"></i> <span>Gallery</span>
                     </button>
-                    <button type="button" id="nav-btn-faculty-dir" onclick="showPublicSection('faculty')" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
+                    <button type="button" onclick="showPublicSection('faculty')" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
                         <i class="fa-solid fa-chalkboard-user text-amber-400"></i> <span>Faculty</span>
                     </button>
                     <button type="button" onclick="if(STATE.currentRole){ openPortalView(); switchPortalTab('notes'); } else { openLoginGateway(); }" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
@@ -90,7 +90,27 @@
         </div>
     </header>
 
-    <!-- ================= APP-TO-APP CALL OVERLAY MODAL ================= -->
+    <!-- ================= QR SCAN PUBLIC PROFILE SHEET (AUTO-UPDATED DAILY) ================= -->
+    <div id="view-qr-scan-sheet" class="hidden flex-1 bg-[#050914] py-6 px-4 w-full">
+        <div class="max-w-3xl mx-auto sharp-panel bg-[#0b1226] border-slate-700 p-6 shadow-2xl space-y-5 text-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                <div>
+                    <span id="qr-sheet-badge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700">Verified QR Profile</span>
+                    <h2 id="qr-sheet-title" class="text-xl font-black mt-1">SHIKSHA COACHING INSTITUTE</h2>
+                </div>
+                <button type="button" onclick="exitQrScanSheet()" class="sharp-btn px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-600">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Portal Home
+                </button>
+            </div>
+            <div id="qr-sheet-body" class="space-y-4"></div>
+            <div id="qr-sheet-chart-wrap" class="hidden bg-[#070d1d] border border-slate-800 rounded-lg p-4 space-y-2">
+                <h4 class="text-xs font-black uppercase text-sky-400">Monthly Behavior &amp; Performance Trend (Since Admission — Auto-Updated)</h4>
+                <canvas id="qrScanPerformanceChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= APP-TO-APP VOICE CALL MODAL ================= -->
     <div id="modal-app-call" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="sharp-panel bg-[#080f24] border-slate-700 text-white w-full max-w-sm p-6 shadow-2xl text-center space-y-5">
             <div class="inline-block px-3 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] font-black uppercase tracking-wider">
@@ -101,7 +121,7 @@
             </div>
             <div>
                 <h3 id="call-peer-name" class="text-lg font-black text-white">Connecting...</h3>
-                <p id="call-peer-role" class="text-xs text-slate-300 mt-0.5">Direct App Audio Channel (Number Hidden)</p>
+                <p id="call-peer-role" class="text-xs text-slate-300 mt-0.5">Direct App Audio (Number Hidden)</p>
                 <p id="call-timer-lbl" class="text-sm font-mono font-bold text-emerald-400 mt-2">Ringing...</p>
             </div>
             <div class="flex items-center justify-center gap-4 pt-2">
@@ -129,19 +149,13 @@
                 <button type="button" onclick="setLoginRole('parent')" id="m-role-btn-parent" class="sharp-btn py-2 text-slate-300">Student</button>
             </div>
             <form onsubmit="handleSecureLogin(event, 'mobile')" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-200 mb-1">Registered Mobile Number</label>
-                    <input type="tel" id="m-login-mobile" maxlength="10" placeholder="10-digit mobile" required class="sharp-btn w-full bg-[#050914] border border-slate-700 text-white px-3 py-2 text-sm font-semibold">
-                </div>
+                <input type="tel" id="m-login-mobile" maxlength="10" placeholder="Registered Mobile Number" required class="sharp-btn w-full bg-[#050914] border border-slate-700 text-white px-3 py-2 text-sm font-semibold">
                 <div id="m-student-picker-box" class="hidden space-y-1 p-2 bg-[#050914] rounded border border-blue-800">
                     <span class="text-[11px] font-bold text-sky-400 block">Select Student Account:</span>
                     <div id="m-student-picker-list" class="space-y-1 max-h-28 overflow-y-auto"></div>
                     <input type="hidden" id="m-selected-student-id">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-200 mb-1">Password</label>
-                    <input type="password" id="m-login-password" placeholder="••••••••" required class="sharp-btn w-full bg-[#050914] border border-slate-700 text-white px-3 py-2 text-sm font-semibold">
-                </div>
+                <input type="password" id="m-login-password" placeholder="Password" required class="sharp-btn w-full bg-[#050914] border border-slate-700 text-white px-3 py-2 text-sm font-semibold">
                 <div id="m-auth-error-box" class="hidden p-2 bg-rose-950 border border-rose-700 rounded text-xs text-rose-200 text-center font-bold">
                     <span id="m-auth-error-msg"></span>
                 </div>
@@ -164,7 +178,7 @@
                         SHIKSHA COACHING INSTITUTE
                     </h1>
                     <p class="mt-3 text-sm text-slate-300 leading-relaxed max-w-xl">
-                        Concept-based coaching for CBSE, ICSE, and UP Board (Classes 1st to 12th) with live attendance, behavior tracking, online tests, study notes, and direct teacher-parent app connectivity.
+                        Concept-based coaching for CBSE, ICSE, and UP Board (Classes 1st to 12th) with live attendance, real scannable QR ID cards, faculty attendance &amp; payroll, income-expense analytics, and direct teacher-parent voice calls.
                     </p>
                     <div class="mt-6 flex flex-wrap gap-3">
                         <button type="button" onclick="openLoginGateway()" class="sharp-btn px-5 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm border border-indigo-400 flex items-center gap-2">
@@ -271,9 +285,8 @@
             <div class="flex-1 flex flex-col min-w-0 w-full">
                 <div id="portal-scroll-body" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-5 w-full">
 
-                    <!-- TAB: HOME & NOTICES -->
+                    <!-- TAB 1: HOME & NOTICES -->
                     <section id="portal-tab-home" class="space-y-5">
-                        <!-- Social Channels Bar -->
                         <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-black uppercase tracking-wider text-sky-400">SHIKSHA OFFICIAL SOCIAL CHANNELS</span>
@@ -294,7 +307,6 @@
                             </div>
                         </div>
 
-                        <!-- Important Notices -->
                         <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-5 space-y-3">
                             <div class="flex items-center justify-between pb-2 border-b border-slate-800">
                                 <h3 class="text-sm font-black uppercase tracking-wide text-white flex items-center gap-2">
@@ -307,14 +319,13 @@
                             <div id="portal-notices-container" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
                         </div>
 
-                        <!-- Admin / Role Control Panel & KPIs -->
                         <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-5 space-y-4">
                             <div class="flex items-center justify-between">
-                                <span id="role-menu-heading" class="text-xs font-black uppercase tracking-wider text-slate-300">ADMIN CONTROL PANEL &amp; MODULES</span>
+                                <span class="text-xs font-black uppercase tracking-wider text-slate-300">CONTROL PANEL &amp; MODULES</span>
                                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700">Role-Isolated</span>
                             </div>
 
-                            <div id="portal-kpis-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div id="kpi-total-students-card" class="sharp-btn bg-[#070d1d] border border-slate-800 p-3.5 flex items-center justify-between">
                                     <div>
                                         <p class="text-[11px] text-slate-400 uppercase font-bold">Active Students</p>
@@ -324,7 +335,7 @@
                                 </div>
                                 <div class="sharp-btn bg-[#070d1d] border border-slate-800 p-3.5 flex items-center justify-between">
                                     <div>
-                                        <p id="kpi-present-label" class="text-[11px] text-slate-400 uppercase font-bold">Present Today</p>
+                                        <p class="text-[11px] text-slate-400 uppercase font-bold">Present Today</p>
                                         <p id="kpi-present-count" class="text-xl font-black text-emerald-400 mt-0.5">0</p>
                                     </div>
                                     <div class="w-9 h-9 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-800/60 flex items-center justify-center"><i class="fa-solid fa-user-check"></i></div>
@@ -341,34 +352,20 @@
                             <div id="role-quick-menu-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
                         </div>
 
-                        <!-- Student / Parent Behavior Report -->
                         <div id="parent-growth-analytics-section" class="hidden sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3">
                             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                                <h3 id="growth-student-title" class="text-sm font-black text-white">Student Progressive &amp; Behavior Report</h3>
+                                <h3 class="text-sm font-black text-white">Student Progressive &amp; Behavior Report</h3>
                                 <span id="behavior-badge-pill" class="sharp-btn text-xs font-black px-2.5 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-700">0 Green | 0 Red</span>
                             </div>
                             <p id="auto-remark-text" class="text-xs font-semibold text-slate-300"></p>
                             <div id="parent-behavior-remarks-list" class="space-y-1.5"></div>
                         </div>
-
-                        <!-- Faculty Directory Card -->
-                        <div id="admin-teachers-card" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-5 space-y-3">
-                            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
-                                <h3 id="faculty-card-heading" class="text-sm font-black uppercase text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-chalkboard-user text-sky-400"></i> <span>Faculty Directory</span>
-                                </h3>
-                                <button type="button" id="btn-add-teacher-top" onclick="openAddTeacherModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 font-bold border border-indigo-400/50">
-                                    <i class="fa-solid fa-user-plus mr-1"></i> Add Faculty
-                                </button>
-                            </div>
-                            <div id="teachers-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-                        </div>
                     </section>
 
-                    <!-- TAB: STUDENT DIRECTORY, BEHAVIOR & 86x54mm ID CARD -->
+                    <!-- TAB 2: STUDENT DIRECTORY & REAL QR ID CARD (86x54mm) -->
                     <section id="portal-tab-students" class="hidden space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 id="students-tab-heading" class="text-sm font-black uppercase text-white">Student Directory (Classes 1st – 12th)</h3>
+                            <h3 class="text-sm font-black uppercase text-white">Student Directory (Classes 1st – 12th)</h3>
                             <div class="flex flex-wrap items-center gap-2">
                                 <div id="student-status-filter-bar" class="flex bg-[#0b1329] border border-slate-700 p-1 rounded-lg text-xs font-bold">
                                     <button type="button" onclick="setStudentStatusFilter('active')" id="btn-filter-active" class="sharp-btn px-2.5 py-1 bg-indigo-600 text-white">Active</button>
@@ -386,15 +383,18 @@
                         <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <h4 class="text-xs font-black uppercase text-white">Student Smart ID Card (86×54 mm)</h4>
-                                    <p class="text-[11px] text-slate-400">Tap any student above to generate Live QR &amp; print/download ID card</p>
+                                    <h4 class="text-xs font-black uppercase text-white">Student Real Scannable QR ID Card (86×54 mm)</h4>
+                                    <p class="text-[11px] text-slate-400">Scan QR with phone camera to view live profile, photo, fees &amp; admission-to-date chart</p>
                                 </div>
                                 <div class="flex gap-2">
+                                    <button type="button" onclick="previewActiveQrSheet()" class="sharp-btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5">
+                                        <i class="fa-solid fa-qrcode mr-1"></i> Preview QR Scan Page
+                                    </button>
                                     <button type="button" onclick="window.print()" class="sharp-btn text-xs bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1.5 border border-slate-600">
                                         <i class="fa-solid fa-print mr-1"></i> Print Card
                                     </button>
                                     <button type="button" onclick="downloadWebIdCardPdf()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 border border-indigo-400/50">
-                                        <i class="fa-solid fa-file-pdf mr-1"></i> Card PDF
+                                        <i class="fa-solid fa-file-pdf mr-1"></i> Download ID Card PDF
                                     </button>
                                 </div>
                             </div>
@@ -415,28 +415,43 @@
                                         <div id="wid-father" class="text-[10px] text-slate-700 truncate">Father: -</div>
                                         <div id="wid-phone" class="text-[10px] text-slate-700 truncate">Mob: -</div>
                                     </div>
-                                    <canvas id="wid-qr-canvas" width="54" height="54" class="border border-slate-400 rounded shrink-0"></canvas>
+                                    <div id="wid-qr-box" class="w-[58px] h-[58px] p-0.5 bg-white border border-slate-400 rounded shrink-0 flex items-center justify-center"></div>
                                 </div>
                                 <div class="px-3 py-1 bg-slate-100 border-t border-slate-300 flex items-center justify-between text-[9px] font-bold text-slate-600">
-                                    <span>Authorized Student ID</span>
+                                    <span>Scan for Live Progress</span>
                                     <span id="wid-qr-txt" class="truncate max-w-[155px]">SCI-001</span>
                                 </div>
                             </div>
                         </div>
                     </section>
 
-                    <!-- TAB: ATTENDANCE & PDF -->
+                    <!-- TAB 3: DEDICATED FACULTY TAB (ATTENDANCE, 'LATE' IN/OUT TIME POPUP, SALARY CALCULATION & QR) -->
+                    <section id="portal-tab-faculty" class="hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-black uppercase text-white">Faculty Directory, Attendance &amp; Salary</h3>
+                                <p class="text-xs text-slate-400">Mark Present / Absent / Leave / Late (with In-Time &amp; Out-Time popup) + Attendance-based Salary</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input id="fac-att-date" type="date" onchange="renderTeachers()" class="sharp-btn border border-slate-700 bg-[#0b1329] text-white px-2.5 py-1.5 text-xs font-bold">
+                                <button type="button" id="btn-add-teacher-top" onclick="openAddTeacherModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 font-bold border border-indigo-400/50">
+                                    <i class="fa-solid fa-user-plus mr-1"></i> Add Faculty
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="teachers-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    </section>
+
+                    <!-- TAB 4: STUDENT ATTENDANCE (BACK-DATE + CUSTOM RANGE / MONTH-WISE SCREEN & PDF REPORT) -->
                     <section id="portal-tab-attendance" class="hidden space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-sm font-black uppercase text-white">Attendance Register (P / A / L)</h3>
+                                <h3 class="text-sm font-black uppercase text-white">Student Attendance (Back-Date &amp; Custom Reports)</h3>
                                 <p class="text-xs font-bold text-slate-400" id="att-date-display"></p>
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <input id="att-target-date" type="date" onchange="renderAttendanceList()" class="sharp-btn border border-slate-700 bg-[#0b1329] text-white px-2.5 py-1.5 text-xs font-bold">
-                                <button type="button" onclick="downloadMonthlyAttendancePdf()" class="sharp-btn text-xs bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 border border-rose-400/50">
-                                    <i class="fa-solid fa-file-pdf mr-1"></i> Month PDF
-                                </button>
                                 <button type="button" id="btn-mark-holiday" onclick="openHolidayModal()" class="sharp-btn text-xs bg-amber-950/70 text-amber-300 border border-amber-700/60 font-bold px-3 py-1.5">Holiday</button>
                                 <button type="button" id="btn-save-attendance" onclick="submitAndSaveAttendance()" class="sharp-btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-1.5 border border-emerald-400/50">
                                     <i class="fa-solid fa-check-double mr-1"></i> Submit &amp; Notify Absent
@@ -459,12 +474,48 @@
                                 <tbody id="attendance-list-container" class="divide-y divide-slate-800"></tbody>
                             </table>
                         </div>
+
+                        <!-- On-Screen & PDF Attendance Report Generator (Month-wise OR From-To Date Range, Individual OR Class) -->
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3 text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                                <h4 class="font-black uppercase text-white"><i class="fa-solid fa-table-list text-sky-400 mr-1.5"></i> Attendance Report (On-Screen &amp; PDF)</h4>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select id="att-rep-mode" onchange="toggleAttRepInputs()" class="sharp-btn bg-[#070d1d] border border-slate-700 text-white px-2.5 py-1.5 font-bold">
+                                        <option value="month">Month-Wise</option>
+                                        <option value="range">Custom Date Range (From – To)</option>
+                                    </select>
+                                    <input id="att-rep-month" type="month" onchange="renderAttendanceReportTable()" class="sharp-btn bg-[#070d1d] border border-slate-700 text-white px-2.5 py-1.5 font-bold">
+                                    <input id="att-rep-from" type="date" onchange="renderAttendanceReportTable()" class="hidden sharp-btn bg-[#070d1d] border border-slate-700 text-white px-2.5 py-1.5 font-bold">
+                                    <input id="att-rep-to" type="date" onchange="renderAttendanceReportTable()" class="hidden sharp-btn bg-[#070d1d] border border-slate-700 text-white px-2.5 py-1.5 font-bold">
+                                    <select id="att-rep-class" onchange="renderAttendanceReportTable()" class="sharp-btn bg-[#070d1d] border border-slate-700 text-white px-2.5 py-1.5 font-bold">
+                                        <option value="ALL">All Classes</option>
+                                    </select>
+                                    <select id="att-rep-stu" onchange="renderAttendanceReportTable()" class="sharp-btn bg-[#070d1d] border border-slate-700 text-white px-2.5 py-1.5 font-bold">
+                                        <option value="ALL">All Students</option>
+                                    </select>
+                                    <button type="button" onclick="downloadCustomAttendancePdf()" class="sharp-btn px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold">
+                                        <i class="fa-solid fa-file-pdf mr-1"></i> Export PDF
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                                            <th class="p-2">Reg No</th><th class="p-2">Student Name</th><th class="p-2">Class</th>
+                                            <th class="p-2 text-emerald-400">Present</th><th class="p-2 text-rose-400">Absent</th><th class="p-2 text-amber-400">Leave</th><th class="p-2">Attendance %</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="att-report-screen-body" class="divide-y divide-slate-800"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </section>
 
-                    <!-- TAB: FEES & ANALYTICS -->
+                    <!-- TAB 5: FEES & RECEIPTS -->
                     <section id="portal-tab-fees" class="hidden space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-sm font-black uppercase text-white">Fees, Receipts &amp; Analytics</h3>
+                            <h3 class="text-sm font-black uppercase text-white">Student Fees &amp; Receipts</h3>
                             <button type="button" onclick="openUpiQrModal()" class="sharp-btn text-xs bg-blue-950/70 text-sky-300 border border-blue-700/60 font-bold px-3 py-1.5">
                                 <i class="fa-solid fa-qrcode mr-1"></i> Pay UPI QR
                             </button>
@@ -479,40 +530,92 @@
                         </div>
 
                         <div id="fees-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                    </section>
 
-                        <div id="admin-fee-chart-panel" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h4 class="text-xs font-black uppercase text-white"><i class="fa-solid fa-chart-column text-sky-400 mr-1"></i> Fee Collection Bar &amp; Pie Analytics</h4>
-                                <div class="flex flex-wrap items-center gap-2 text-xs">
-                                    <select id="web-fa-stu" onchange="renderFeeAnalytics()" class="sharp-btn border border-slate-700 bg-[#070d1d] text-white px-2.5 py-1.5 font-bold">
-                                        <option value="ALL">All Students (Overall)</option>
-                                    </select>
-                                    <select id="web-fa-scope" onchange="renderFeeAnalytics()" class="sharp-btn border border-slate-700 bg-[#070d1d] text-white px-2.5 py-1.5 font-bold">
-                                        <option value="current_month">Current Month</option>
-                                        <option value="entire_year">Entire Year</option>
-                                    </select>
-                                    <button type="button" onclick="downloadWebFeeAnalyticsPdf()" class="sharp-btn px-3 py-1.5 bg-rose-600 text-white font-bold border border-rose-400/50">
-                                        <i class="fa-solid fa-file-pdf mr-1"></i> Fee PDF
-                                    </button>
+                    <!-- TAB 6: ADMIN INCOME & EXPENSE + AI TIPS + BAR & PIE CHARTS -->
+                    <section id="portal-tab-finance" class="hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-black uppercase text-white"><i class="fa-solid fa-chart-pie text-emerald-400 mr-1.5"></i> Monthly Income &amp; Expense + AI Financial Tips</h3>
+                                <p class="text-xs text-slate-400">Auto-links Student Fee Income &amp; Attendance-Calculated Faculty Salary with Rent, Electricity &amp; Misc Expenses</p>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs">
+                                <input id="fin-month-inp" type="month" onchange="renderIncomeExpenseModule()" class="sharp-btn bg-[#0b1329] border border-slate-700 text-white px-2.5 py-1.5 font-bold">
+                                <button type="button" onclick="downloadIncomeExpensePdf()" class="sharp-btn px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold">
+                                    <i class="fa-solid fa-file-pdf mr-1"></i> Finance PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sharp-panel portal-card bg-[#0b1329] border-emerald-800/70 p-4">
+                                <span class="text-[11px] uppercase font-bold text-emerald-400">Total Monthly Income (Fees)</span>
+                                <h4 id="fin-total-income" class="text-2xl font-black text-white mt-1">₹0</h4>
+                            </div>
+                            <div class="sharp-panel portal-card bg-[#0b1329] border-rose-800/70 p-4">
+                                <span class="text-[11px] uppercase font-bold text-rose-400">Total Monthly Expense</span>
+                                <h4 id="fin-total-expense" class="text-2xl font-black text-white mt-1">₹0</h4>
+                            </div>
+                            <div class="sharp-panel portal-card bg-[#0b1329] border-sky-800/70 p-4">
+                                <span class="text-[11px] uppercase font-bold text-sky-400">Net Profit / Savings</span>
+                                <h4 id="fin-net-profit" class="text-2xl font-black text-emerald-400 mt-1">₹0</h4>
+                            </div>
+                        </div>
+
+                        <form onsubmit="saveMonthlyExpenseEntry(event)" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3 text-xs">
+                            <div class="font-black uppercase text-slate-300">Feed Monthly Expenses (Auto Faculty Salary + Overhead Bills)</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                                <div>
+                                    <label class="block font-bold mb-1">Faculty Salary (Attendance Based ₹)</label>
+                                    <input type="number" id="fin-fac-salary" min="0" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-amber-300 p-2 font-black">
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">Monthly Rent (₹)</label>
+                                    <input type="number" id="fin-rent" min="0" value="0" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">Electricity Bill (₹)</label>
+                                    <input type="number" id="fin-electricity" min="0" value="0" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">Miscellaneous Expenses (₹)</label>
+                                    <input type="number" id="fin-misc" min="0" value="0" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold">
                                 </div>
                             </div>
-                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                <div class="bg-[#070d1d] border border-slate-800 rounded-lg p-3"><canvas id="feeMonthlyBarChart" height="150"></canvas></div>
-                                <div class="bg-[#070d1d] border border-slate-800 rounded-lg p-3"><canvas id="feeCollectionChart" height="150"></canvas></div>
+                            <button type="submit" class="sharp-btn px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> Save &amp; Generate Monthly Financial Report
+                            </button>
+                        </form>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-2">
+                                <h4 class="text-xs font-black uppercase text-white">Income vs Expense Breakdown (Bar Chart)</h4>
+                                <canvas id="finBarChart" height="160"></canvas>
                             </div>
+                            <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-2">
+                                <h4 class="text-xs font-black uppercase text-white">Expense &amp; Margin Distribution (Pie Chart)</h4>
+                                <canvas id="finPieChart" height="160"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="sharp-panel portal-card bg-gradient-to-r from-[#0d1930] to-[#0b1329] border-indigo-700/60 p-4 space-y-2 text-xs">
+                            <h4 class="font-black uppercase text-sky-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Financial Optimization &amp; Growth Tips
+                            </h4>
+                            <ul id="fin-ai-tips-list" class="list-disc pl-5 space-y-1 text-slate-200"></ul>
                         </div>
                     </section>
 
-                    <!-- TAB: AI ONLINE TESTS & CALL/CHAT -->
+                    <!-- TAB 7: ROLE-RESTRICTED VOICE CALL & DIRECT CHAT -->
                     <section id="portal-tab-chat" class="hidden space-y-3">
                         <div class="pb-2 border-b border-slate-800">
-                            <h3 class="text-sm font-black uppercase text-white"><i class="fa-solid fa-phone-volume text-emerald-400 mr-1.5"></i> AI Tests, App Call &amp; Direct Chat</h3>
-                            <p class="text-xs text-slate-400">Direct app-to-app call &amp; chat between Faculty, Students, and Admin.</p>
+                            <h3 class="text-sm font-black uppercase text-white"><i class="fa-solid fa-phone-volume text-emerald-400 mr-1.5"></i> Role-Protected App Call &amp; Chat</h3>
+                            <p id="chat-role-rule-banner" class="text-xs text-slate-400"></p>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 min-h-[380px]">
                             <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-3 flex flex-col space-y-2">
-                                <span id="chat-sidebar-heading" class="text-xs font-black uppercase text-slate-300 pb-1.5 border-b border-slate-800">Contacts</span>
+                                <span class="text-xs font-black uppercase text-slate-300 pb-1.5 border-b border-slate-800">Allowed Contacts</span>
                                 <div id="chat-threads-list" class="flex-1 overflow-y-auto space-y-2"></div>
                             </div>
 
@@ -527,7 +630,7 @@
                                     </button>
                                 </div>
                                 <div id="chat-messages-box" class="flex-1 p-3.5 overflow-y-auto space-y-2 bg-[#070d1d] min-h-[240px]">
-                                    <p class="text-center text-xs font-bold text-slate-400 mt-10">Select a contact from the left to call or chat.</p>
+                                    <p class="text-center text-xs font-bold text-slate-400 mt-10">Select an allowed contact from the left to call or chat.</p>
                                 </div>
                                 <form onsubmit="handleSendChatMessage(event)" class="p-2.5 bg-[#0b1329] border-t border-slate-800 flex gap-2">
                                     <input type="text" id="chat-message-input" placeholder="Type message..." required class="sharp-btn flex-1 bg-[#070d1d] border border-slate-700 text-white px-3 py-2 text-xs font-semibold">
@@ -537,7 +640,7 @@
                         </div>
                     </section>
 
-                    <!-- TAB: HOMEWORK DIARY -->
+                    <!-- TAB 8: HOMEWORK DIARY -->
                     <section id="portal-tab-homework" class="hidden space-y-3.5">
                         <h3 class="text-sm font-black uppercase text-white">Homework Diary</h3>
                         <form id="homework-create-form" onsubmit="saveHomeworkEntry(event)" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3 text-xs">
@@ -554,14 +657,12 @@
                             <button type="submit" class="sharp-btn bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 font-bold"><i class="fa-solid fa-paper-plane mr-1"></i> Publish Homework</button>
                         </form>
                         <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-3 space-y-2">
-                            <div class="flex gap-2 items-center">
-                                <select id="hw-filter-class" onchange="renderHomeworkDiary()" class="sharp-btn bg-[#070d1d] border border-slate-700 text-white p-2 text-xs font-bold"><option value="all">All Classes</option></select>
-                            </div>
+                            <select id="hw-filter-class" onchange="renderHomeworkDiary()" class="sharp-btn bg-[#070d1d] border border-slate-700 text-white p-2 text-xs font-bold"><option value="all">All Classes</option></select>
                             <div id="homework-list" class="space-y-2"></div>
                         </div>
                     </section>
 
-                    <!-- TAB: TIMETABLE & PTM -->
+                    <!-- TAB 9: TIMETABLE & PTM -->
                     <section id="portal-tab-timetable" class="hidden space-y-3.5">
                         <h3 class="text-sm font-black uppercase text-white">Timetable &amp; PTM (Classes 1st – 12th)</h3>
                         <form id="timetable-create-form" onsubmit="saveTimetableEntry(event)" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3 text-xs">
@@ -586,22 +687,22 @@
                         </div>
                     </section>
 
-                    <!-- TAB: APPROVE LEAVES -->
+                    <!-- TAB 10: LEAVES (STUDENTS & TEACHERS SEND; ONLY ADMIN APPROVES) -->
                     <section id="portal-tab-leaves" class="hidden space-y-3.5">
-                        <h3 class="text-sm font-black uppercase text-white">Approve Leaves</h3>
+                        <h3 class="text-sm font-black uppercase text-white">Leave Applications (Student &amp; Teacher Requests — Admin Approval)</h3>
                         <form id="leave-request-form" onsubmit="submitLeaveRequest(event)" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-2.5 text-xs">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <div id="leave-stu-picker-wrap"><label class="block font-bold mb-1">Student</label><select id="leave-stu-select" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></select></div>
+                                <div id="leave-applicant-wrap"><label class="block font-bold mb-1">Applicant</label><select id="leave-applicant-select" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></select></div>
                                 <div><label class="block font-bold mb-1">From Date *</label><input id="leave-from" type="date" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2"></div>
                                 <div><label class="block font-bold mb-1">To Date *</label><input id="leave-to" type="date" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2"></div>
                             </div>
                             <div><label class="block font-bold mb-1">Reason *</label><textarea id="leave-reason" required rows="2" placeholder="Reason for leave..." class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2"></textarea></div>
-                            <button type="submit" class="sharp-btn bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 font-bold">Submit Leave Request</button>
+                            <button type="submit" class="sharp-btn bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 font-bold">Send Leave Request</button>
                         </form>
                         <div id="leave-requests-list" class="space-y-2"></div>
                     </section>
 
-                    <!-- TAB: STUDY NOTES -->
+                    <!-- TAB 11: STUDY NOTES -->
                     <section id="portal-tab-notes" class="hidden space-y-3.5">
                         <div class="flex items-center justify-between">
                             <h3 class="text-sm font-black uppercase text-white">Study Notes</h3>
@@ -627,6 +728,37 @@
     </footer>
 
     <!-- ================= MODALS ================= -->
+    <!-- Faculty Late Remarks & In/Out Time Modal -->
+    <div id="modal-faculty-late" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
+        <div class="sharp-panel bg-white border-slate-800 w-full max-w-md p-5 shadow-2xl text-slate-950 space-y-3">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-300">
+                <div>
+                    <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900">Faculty Late Entry</span>
+                    <h4 id="fac-late-title" class="text-sm font-black mt-1">Faculty Name</h4>
+                </div>
+                <button type="button" onclick="closeModal('modal-faculty-late')" class="text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveFacultyLateEntry(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="fac-late-key">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold mb-1">Aane Ka Time (In Time) *</label>
+                        <input type="time" id="fac-late-in" required class="sharp-btn w-full border border-slate-500 p-2 font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">Jaane Ka Time (Out Time) *</label>
+                        <input type="time" id="fac-late-out" required class="sharp-btn w-full border border-slate-500 p-2 font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">Late Remark *</label>
+                    <textarea id="fac-late-remark" rows="2" required placeholder="Reason for late arrival..." class="sharp-btn w-full border border-slate-500 p-2"></textarea>
+                </div>
+                <button type="submit" class="sharp-btn w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold">Save Late Attendance &amp; Timing</button>
+            </form>
+        </div>
+    </div>
+
     <div id="modal-behavior-remark" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
         <div class="sharp-panel bg-white border-slate-800 w-full max-w-md p-5 shadow-2xl text-slate-950 space-y-3">
             <div class="flex justify-between items-center pb-2 border-b border-slate-300">
@@ -660,7 +792,7 @@
                 </div>
                 <div><label class="block font-bold mb-1">Select Photo / Video File</label><input type="file" id="gal-file-input" accept="image/*,video/*" class="w-full text-xs"></div>
                 <div><label class="block font-bold mb-1">Or Image / YouTube URL</label><input type="url" id="gal-url-input" placeholder="https://..." class="sharp-btn w-full border border-slate-500 px-3 py-2"></div>
-                <button type="submit" id="btn-save-gallery" class="sharp-btn w-full py-2.5 bg-blue-600 text-white font-bold">Publish to Gallery</button>
+                <button type="submit" class="sharp-btn w-full py-2.5 bg-blue-600 text-white font-bold">Publish to Gallery</button>
             </form>
         </div>
     </div>
@@ -710,7 +842,7 @@
     <div id="modal-teacher" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
         <div class="sharp-panel bg-white border-slate-800 w-full max-w-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto text-slate-950 space-y-3">
             <div class="flex justify-between items-center pb-2 border-b border-slate-300">
-                <h4 id="teach-modal-heading" class="text-sm font-black">Faculty Profile (Full Details)</h4>
+                <h4 id="teach-modal-heading" class="text-sm font-black">Faculty Profile</h4>
                 <button type="button" onclick="closeModal('modal-teacher')" class="text-slate-700"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="handleSaveTeacher(event)" class="space-y-3 text-xs">
@@ -722,24 +854,13 @@
                     <div><label class="block font-bold mb-1">Mother Name</label><input type="text" id="inp-teach-mname" class="sharp-btn w-full border border-slate-500 px-3 py-2"></div>
                     <div><label class="block font-bold mb-1">Subjects *</label><input type="text" id="inp-teach-subj-text" required placeholder="e.g. Science, Maths" class="sharp-btn w-full border border-slate-500 px-3 py-2 font-bold"></div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div><label class="block font-bold mb-1">Address Line 1</label><input type="text" id="inp-teach-a1" class="sharp-btn w-full border border-slate-500 px-3 py-2"></div>
-                    <div><label class="block font-bold mb-1">Address Line 2</label><input type="text" id="inp-teach-a2" class="sharp-btn w-full border border-slate-500 px-3 py-2"></div>
-                    <div><label class="block font-bold mb-1">Address Line 3</label><input type="text" id="inp-teach-a3" class="sharp-btn w-full border border-slate-500 px-3 py-2"></div>
-                    <div><label class="block font-bold mb-1">City</label><select id="inp-teach-city" class="sharp-btn w-full border border-slate-500 px-2 py-2"><option>Jhansi</option><option>Lucknow</option><option>Kanpur</option><option>Agra</option><option>Gwalior</option><option>Bhopal</option><option>Delhi</option></select></div>
-                    <div><label class="block font-bold mb-1">State</label><select id="inp-teach-state" class="sharp-btn w-full border border-slate-500 px-2 py-2"><option>Uttar Pradesh</option><option>Madhya Pradesh</option><option>Delhi</option><option>Rajasthan</option></select></div>
-                    <div><label class="block font-bold mb-1">Country</label><input type="text" id="inp-teach-country" value="India" class="sharp-btn w-full border border-slate-500 px-3 py-2"></div>
-                </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <div><label class="block font-bold mb-1">Mobile *</label><input type="tel" id="inp-teach-phone" maxlength="10" required class="sharp-btn w-full border border-slate-500 px-2 py-2 font-bold"></div>
                     <div><label class="block font-bold mb-1">Password *</label><input type="text" id="inp-teach-pwd" required class="sharp-btn w-full border border-slate-500 px-2 py-2 font-bold"></div>
                     <div><label class="block font-bold mb-1">Joining Date</label><input type="date" id="inp-teach-join" class="sharp-btn w-full border border-slate-500 px-2 py-2"></div>
-                    <div><label class="block font-bold mb-1">Salary (₹)</label><input type="number" id="inp-teach-salary" value="0" class="sharp-btn w-full border border-slate-500 px-2 py-2 font-bold"></div>
+                    <div><label class="block font-bold mb-1">Monthly Base Salary (₹)</label><input type="number" id="inp-teach-salary" value="0" class="sharp-btn w-full border border-slate-500 px-2 py-2 font-bold"></div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div><label class="block font-bold mb-1">Faculty Photo</label><input type="file" id="inp-teach-photo" accept="image/*" class="w-full text-[11px]"></div>
-                    <div><label class="block font-bold mb-1">Upload Docs (.doc, .docx, .pdf, .jpg, .png)</label><input type="file" id="inp-teach-docs" multiple accept=".doc,.docx,.pdf,.png,.jpg,.jpeg" class="w-full text-[11px]"></div>
-                </div>
+                <div><label class="block font-bold mb-1">Faculty Photo</label><input type="file" id="inp-teach-photo" accept="image/*" class="w-full text-[11px]"></div>
                 <div class="flex gap-2 pt-2">
                     <button type="submit" id="btn-save-teacher-submit" class="sharp-btn flex-1 py-2.5 bg-blue-600 text-white font-bold">Save / Modify Faculty</button>
                     <button type="button" id="btn-delete-teacher-modal" class="hidden sharp-btn px-4 py-2.5 bg-rose-600 text-white font-bold">Permanent Delete</button>
@@ -860,6 +981,7 @@
             </div>
         </div>
     </div>
+
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzY7e_8tfjcDCIuKKfEl9tEWZRvuDZ5cOCdak88hjdEP0nogKvIBJLtg7VZM1CEGp8m/exec";
         const COACHING_UPI_ID = "shikshajhs@ptyes";
@@ -890,12 +1012,14 @@
             students: safeJsonParse("shiksha_students", []),
             holidays: safeJsonParse("shiksha_holidays", []),
             attendanceLogs: safeJsonParse("shiksha_att_logs", {}),
+            facultyAttendanceLogs: safeJsonParse("shiksha_fac_att_logs", {}),
             behaviorLogs: safeJsonParse("shiksha_behavior_logs", []),
             notices: safeJsonParse("shiksha_notices", []),
             materials: safeJsonParse("shiksha_materials", []),
             gallery: safeJsonParse("shiksha_gallery", []),
             chatMessages: safeJsonParse("shiksha_chat_messages", []),
             feePayments: safeJsonParse("shiksha_fee_payments", []),
+            monthlyExpenses: safeJsonParse("shiksha_monthly_expenses", {}),
             timetable: safeJsonParse("shiksha_timetable", []),
             homeworkDiary: safeJsonParse("shiksha_homework", []),
             leaveRequests: safeJsonParse("shiksha_leave_requests", []),
@@ -907,15 +1031,17 @@
             studentStatusFilter: "active",
             selectedGalleryFolder: "All",
             activeChatTarget: null,
+            activeCardStudent: null,
             loginRoleSelect: "admin"
         };
 
-        let feePieChart = null;
-        let feeBarChart = null;
         let callInterval = null;
         let callSeconds = 0;
         let callMuted = false;
         let prevSection = "home";
+        let qrPerfChart = null;
+        let finBarChartInst = null;
+        let finPieChartInst = null;
 
         const cleanPhone = (v) => String(v || "").replace(/\D/g, "").slice(-10);
         const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -929,7 +1055,7 @@
             return (s && (s.name || s.full_name || s.studentName)) ? String(s.name || s.full_name || s.studentName).trim() : "Student";
         }
         function getStuId(s) {
-            return (s && (s.id || s.reg_no || s.regNo)) ? String(s.id || s.reg_no || s.regNo).trim() : "SCI-0000";
+            return (s && (s.id || s.reg_no || s.regNo)) ? String(s.id || s.reg_no || s.regNo).trim() : "SCI-000";
         }
         function getStuClass(s) {
             return (s && (s.class || s.student_class || s.studentClass)) ? String(s.class || s.student_class || s.studentClass).trim() : "1st";
@@ -939,6 +1065,9 @@
         }
         function getFacName(t) {
             return (t && (t.name || t.faculty_name || t.facultyName)) ? String(t.name || t.faculty_name || t.facultyName).trim() : "Faculty Member";
+        }
+        function getFacKey(t) {
+            return cleanPhone(t.phone) || getFacName(t).toLowerCase();
         }
 
         function generateNextStudentId() {
@@ -968,13 +1097,175 @@
             });
         }
 
+        function buildBaseUrl() {
+            return window.location.origin && window.location.origin !== "null"
+                ? `${window.location.origin}${window.location.pathname}`
+                : "https://emmritez.github.io/EDU_ERP/";
+        }
+
+        /* ================= REAL SCANNABLE QR CODE GENERATOR ================= */
+        function renderRealQrIntoBox(containerId, textPayload, sizePx = 56) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            box.innerHTML = "";
+            if (typeof QRCode !== "undefined") {
+                new QRCode(box, {
+                    text: textPayload,
+                    width: sizePx,
+                    height: sizePx,
+                    colorDark: "#0f172a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                const img = document.createElement("img");
+                img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${sizePx}x${sizePx}&data=${encodeURIComponent(textPayload)}`;
+                img.alt = "QR";
+                img.style.width = sizePx + "px";
+                img.style.height = sizePx + "px";
+                box.appendChild(img);
+            }
+        }
+
+        /* ================= QR SCAN PROFILE SHEET (STUDENT FULL PROGRESS / TEACHER BASIC) ================= */
+        function openQrScanProfile(type, idOrKey) {
+            const mLogin = document.getElementById("mobile-login-screen");
+            const pubView = document.getElementById("view-public");
+            const facView = document.getElementById("view-public-faculty");
+            const galView = document.getElementById("view-gallery");
+            const portalView = document.getElementById("view-portal");
+            const qrSheet = document.getElementById("view-qr-scan-sheet");
+
+            mLogin?.classList.add("hidden");
+            pubView?.classList.add("hidden"); pubView?.classList.remove("md:flex");
+            facView?.classList.add("hidden");
+            galView?.classList.add("hidden");
+            portalView?.classList.add("hidden");
+            qrSheet?.classList.remove("hidden");
+
+            const body = document.getElementById("qr-sheet-body");
+            const chartWrap = document.getElementById("qr-sheet-chart-wrap");
+
+            if (type === "teacher") {
+                const t = getUniqueTeachers().find((x) => getFacKey(x) === String(idOrKey).toLowerCase() || getFacName(x).toLowerCase() === String(idOrKey).toLowerCase());
+                document.getElementById("qr-sheet-badge").innerText = "Faculty Basic QR Profile";
+                document.getElementById("qr-sheet-title").innerText = t ? getFacName(t) : "Faculty Member";
+                chartWrap?.classList.add("hidden");
+                if (!t) {
+                    body.innerHTML = `<p class="text-xs text-slate-400">Faculty record not found.</p>`;
+                    return;
+                }
+                body.innerHTML = `
+                    <div class="flex items-center gap-4 p-4 bg-[#070d1d] border border-slate-800 rounded-lg">
+                        <div class="w-20 h-20 rounded-lg bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                            ${t.photo ? `<img src="${t.photo}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-user-tie text-2xl text-sky-400"></i>`}
+                        </div>
+                        <div class="space-y-1 text-xs">
+                            <h3 class="text-base font-black text-white">${esc(getFacName(t))}</h3>
+                            <p class="text-sky-400 font-bold">Subjects: ${esc(t.subjects || "-")}</p>
+                            <p class="text-slate-300">Qualification: ${esc(t.qualifications || "-")}</p>
+                            <p class="text-slate-400">Gender: ${esc(t.gender || "Male")} • Status: Active Faculty</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Student QR Scan -> Photo + Filled Details + Fees + Monthly Behavior & Performance Chart Since Admission
+            const s = STATE.students.find((x) => getStuId(x).toLowerCase() === String(idOrKey).toLowerCase());
+            document.getElementById("qr-sheet-badge").innerText = `Live Student QR Sheet • Auto-Updated (${getTodayKey()})`;
+            document.getElementById("qr-sheet-title").innerText = s ? `${getStuName(s)} (${getStuId(s)})` : "Student Profile";
+            if (!s) {
+                chartWrap?.classList.add("hidden");
+                body.innerHTML = `<p class="text-xs text-slate-400">Student record not found.</p>`;
+                return;
+            }
+
+            const sid = getStuId(s);
+            const gLogs = STATE.behaviorLogs.filter((b) => String(b.studentId).toLowerCase() === sid.toLowerCase());
+            const gCnt = gLogs.filter((b) => b.flag === "green").length;
+            const rCnt = gLogs.filter((b) => b.flag === "red").length;
+            const pays = STATE.feePayments.filter((p) => String(p.studentId).toLowerCase() === sid.toLowerCase());
+            const totalPaid = pays.reduce((acc, p) => acc + Number(p.amount || 0), 0);
+
+            body.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-[#070d1d] border border-slate-800 rounded-lg text-xs">
+                    <div class="flex flex-col items-center justify-center p-3 bg-[#0b1329] border border-slate-800 rounded-lg">
+                        <div class="w-24 h-28 rounded-lg border border-slate-700 overflow-hidden bg-slate-900 flex items-center justify-center">
+                            ${s.photo ? `<img src="${s.photo}" class="w-full h-full object-cover">` : `<span class="text-[10px] text-slate-500">STUDENT PHOTO</span>`}
+                        </div>
+                        <span class="mt-2 font-mono font-black text-sky-400">${esc(sid)}</span>
+                    </div>
+                    <div class="md:col-span-2 grid grid-cols-2 gap-2.5">
+                        <div><span class="text-slate-400 block">Full Name</span><b class="text-white">${esc(getStuName(s))}</b></div>
+                        <div><span class="text-slate-400 block">Class &amp; Board</span><b class="text-white">${esc(getStuClass(s))} (${esc(getStuBoard(s))})</b></div>
+                        <div><span class="text-slate-400 block">Father's Name</span><b class="text-white">${esc(s.fatherName || "-")}</b></div>
+                        <div><span class="text-slate-400 block">Mother's Name</span><b class="text-white">${esc(s.motherName || "-")}</b></div>
+                        <div><span class="text-slate-400 block">Admission Date</span><b class="text-white">${esc(s.admissionDate || "-")}</b></div>
+                        <div><span class="text-slate-400 block">School &amp; Subjects</span><b class="text-white">${esc(s.school_name || "-")} • ${esc(s.subjects_ix_x || "-")}</b></div>
+                        <div><span class="text-slate-400 block">Fees Paid / Pending</span><b class="text-emerald-400">Paid: ₹${totalPaid}</b> • <b class="text-rose-400">Due: ₹${Number(s.feePending || 0)}</b></div>
+                        <div><span class="text-slate-400 block">Behavior Marks</span><b class="text-emerald-400">${gCnt} Green</b> / <b class="text-rose-400">${rCnt} Red</b></div>
+                    </div>
+                </div>
+            `;
+
+            chartWrap?.classList.remove("hidden");
+            const daily = STATE.attendanceLogs[sid]?.daily || {};
+            const monthSet = new Set();
+            if (s.admissionDate && s.admissionDate.length >= 7) monthSet.add(s.admissionDate.slice(0, 7));
+            Object.keys(daily).forEach((d) => monthSet.add(d.slice(0, 7)));
+            gLogs.forEach((b) => { if (b.dateKey) monthSet.add(b.dateKey.slice(0, 7)); });
+            monthSet.add(getMonthKey());
+            const months = Array.from(monthSet).sort();
+
+            const attSeries = months.map((ym) => {
+                let p = 0, tot = 0;
+                Object.entries(daily).forEach(([d, st]) => { if (d.startsWith(ym)) { tot++; if (st === "P") p++; } });
+                return tot ? Math.round((p / tot) * 100) : 0;
+            });
+            const greenSeries = months.map((ym) => gLogs.filter((b) => (b.dateKey || "").startsWith(ym) && b.flag === "green").length);
+            const redSeries = months.map((ym) => gLogs.filter((b) => (b.dateKey || "").startsWith(ym) && b.flag === "red").length);
+
+            const ctx = document.getElementById("qrScanPerformanceChart")?.getContext("2d");
+            if (ctx && typeof Chart !== "undefined") {
+                if (qrPerfChart) qrPerfChart.destroy();
+                qrPerfChart = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: months,
+                        datasets: [
+                            { label: "Attendance %", data: attSeries, backgroundColor: "#3b82f6" },
+                            { label: "Green Marks", data: greenSeries, backgroundColor: "#10b981" },
+                            { label: "Red Marks", data: redSeries, backgroundColor: "#f43f5e" }
+                        ]
+                    },
+                    options: { responsive: true }
+                });
+            }
+        }
+
+        function exitQrScanSheet() {
+            document.getElementById("view-qr-scan-sheet")?.classList.add("hidden");
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            if (STATE.currentRole) openPortalView();
+            else showPublicSection("home");
+        }
+
+        function previewActiveQrSheet() {
+            const s = STATE.activeCardStudent || STATE.students[0];
+            if (!s) return alert("Pehle koi student select karein.");
+            openQrScanProfile("student", getStuId(s));
+        }
+
         function populateClassDropdowns() {
             const opts = ALL_CLASSES.map((c) => `<option value="${c}">${c}</option>`).join("");
             ["inp-stu-class", "hw-class", "tt-class", "inp-note-class"].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = opts;
             });
-            ["hw-filter-class", "tt-filter-class"].forEach((id) => {
+            ["hw-filter-class", "tt-filter-class", "att-rep-class"].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = `<option value="all">All Classes (1st–12th)</option>` + opts;
             });
@@ -999,7 +1290,6 @@
 
         function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
         function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); }
-        function closeBehaviorModal() { closeModal("modal-behavior-remark"); }
         function openLoginGateway() { openModal("modal-login-gateway"); }
         function openUpiQrModal() { openModal("modal-upi-qr"); }
         function copyUpiId() { navigator.clipboard?.writeText(COACHING_UPI_ID); alert("Copied: " + COACHING_UPI_ID); }
@@ -1020,6 +1310,7 @@
             const facView = document.getElementById("view-public-faculty");
             const galView = document.getElementById("view-gallery");
             const portalView = document.getElementById("view-portal");
+            const qrSheet = document.getElementById("view-qr-scan-sheet");
             const mNav = document.getElementById("mobile-bottom-nav");
 
             prevSection = (portalView && !portalView.classList.contains("hidden")) ? "portal" : "home";
@@ -1028,6 +1319,7 @@
             facView?.classList.add("hidden");
             galView?.classList.add("hidden");
             portalView?.classList.add("hidden");
+            qrSheet?.classList.add("hidden");
             if (!STATE.currentRole) mNav?.classList.add("hidden");
 
             if (sec === "gallery") {
@@ -1055,6 +1347,7 @@
             document.getElementById("view-public")?.classList.remove("md:flex");
             document.getElementById("view-public-faculty")?.classList.add("hidden");
             document.getElementById("view-gallery")?.classList.add("hidden");
+            document.getElementById("view-qr-scan-sheet")?.classList.add("hidden");
             document.getElementById("view-portal")?.classList.remove("hidden");
             document.getElementById("mobile-bottom-nav")?.classList.remove("hidden");
         }
@@ -1063,10 +1356,12 @@
             if (role === "admin") {
                 return [
                     { tab: "home", label: "Home & Notices", short: "Home", icon: "fa-house" },
-                    { tab: "students", label: "Student Directory", short: "Students", icon: "fa-users" },
-                    { tab: "attendance", label: "Attendance & PDF", short: "Attend", icon: "fa-calendar-check" },
-                    { tab: "fees", label: "Fees & Analytics", short: "Fees", icon: "fa-indian-rupee-sign" },
-                    { tab: "chat", label: "AI Tests & Call/Chat", short: "AI/Chat", icon: "fa-robot" },
+                    { tab: "students", label: "Students & QR ID", short: "Students", icon: "fa-users" },
+                    { tab: "faculty", label: "Faculty & Salary", short: "Faculty", icon: "fa-chalkboard-user" },
+                    { tab: "attendance", label: "Attendance & Report", short: "Attend", icon: "fa-calendar-check" },
+                    { tab: "fees", label: "Student Fees", short: "Fees", icon: "fa-indian-rupee-sign" },
+                    { tab: "finance", label: "Income & Expense", short: "Finance", icon: "fa-chart-pie" },
+                    { tab: "chat", label: "Call & Chat", short: "Call/Chat", icon: "fa-phone-volume" },
                     { tab: "homework", label: "Homework Diary", short: "HW", icon: "fa-book-open" },
                     { tab: "timetable", label: "Timetable & PTM", short: "PTM", icon: "fa-calendar-days" },
                     { tab: "leaves", label: "Approve Leaves", short: "Leaves", icon: "fa-envelope-open-text" },
@@ -1077,17 +1372,18 @@
                 return [
                     { tab: "home", label: "Home & Notices", short: "Home", icon: "fa-house" },
                     { tab: "students", label: "Student Directory", short: "Students", icon: "fa-users" },
-                    { tab: "attendance", label: "Attendance & PDF", short: "Attend", icon: "fa-calendar-check" },
-                    { tab: "chat", label: "Student Chat", short: "Chat", icon: "fa-comments" },
+                    { tab: "faculty", label: "Faculty Profile", short: "Faculty", icon: "fa-chalkboard-user" },
+                    { tab: "attendance", label: "Attendance & Report", short: "Attend", icon: "fa-calendar-check" },
+                    { tab: "chat", label: "Call & Chat Students", short: "Call/Chat", icon: "fa-phone-volume" },
                     { tab: "homework", label: "Homework Diary", short: "HW", icon: "fa-book-open" },
                     { tab: "timetable", label: "Timetable & PTM", short: "PTM", icon: "fa-calendar-days" },
-                    { tab: "leaves", label: "Approve Leaves", short: "Leaves", icon: "fa-envelope-open-text" },
+                    { tab: "leaves", label: "Send Leave Request", short: "Leave", icon: "fa-envelope-open-text" },
                     { tab: "notes", label: "Study Notes", short: "Notes", icon: "fa-book-bookmark" }
                 ];
             }
             return [
                 { tab: "home", label: "Home & Notices", short: "Home", icon: "fa-house" },
-                { tab: "students", label: "My Profile & ID", short: "ID Card", icon: "fa-id-card" },
+                { tab: "students", label: "My Profile & QR ID", short: "ID Card", icon: "fa-id-card" },
                 { tab: "attendance", label: "My Attendance", short: "Attend", icon: "fa-calendar-check" },
                 { tab: "fees", label: "My Fees", short: "Fees", icon: "fa-indian-rupee-sign" },
                 { tab: "chat", label: "Call & Chat Teachers", short: "Call/Chat", icon: "fa-phone-volume" },
@@ -1126,10 +1422,6 @@
                         <span>${i.label}</span>
                     </button>
                 `);
-                if (["admin", "teacher"].includes(role)) {
-                    cards.push(`<button type="button" onclick="openAddStudentModal()" class="sharp-btn p-3.5 bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-700/60 flex flex-col items-center justify-center gap-2 text-emerald-300 font-bold text-xs"><i class="fa-solid fa-user-plus text-emerald-400 text-base"></i><span>+ Add Student</span></button>`);
-                    cards.push(`<button type="button" onclick="openAddTeacherModal()" class="sharp-btn p-3.5 bg-amber-950/50 hover:bg-amber-900/50 border border-amber-700/60 flex flex-col items-center justify-center gap-2 text-amber-300 font-bold text-xs"><i class="fa-solid fa-chalkboard-user text-amber-400 text-base"></i><span>+ Add Faculty</span></button>`);
-                }
                 qGrid.innerHTML = cards.join("");
             }
         }
@@ -1138,7 +1430,7 @@
             const allowed = getRoleMenuItems(STATE.currentRole || "parent").map((x) => x.tab);
             if (!allowed.includes(tab)) return;
             STATE.activePortalTab = tab;
-            ["home", "students", "attendance", "fees", "chat", "homework", "timetable", "leaves", "notes"].forEach((t) => {
+            ["home", "students", "faculty", "attendance", "fees", "finance", "chat", "homework", "timetable", "leaves", "notes"].forEach((t) => {
                 document.getElementById(`portal-tab-${t}`)?.classList.add("hidden");
                 const sb = document.getElementById(`side-tab-${t}`);
                 if (sb) sb.className = (t === tab) ? "sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 bg-indigo-600 text-white text-left" : "sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 text-slate-300 hover:text-white hover:bg-[#0e1730] text-left";
@@ -1147,7 +1439,9 @@
             });
             document.getElementById(`portal-tab-${tab}`)?.classList.remove("hidden");
             if (tab === "chat") renderChatList();
-            if (tab === "fees") { renderFees(); renderFeeAnalytics(); }
+            if (tab === "fees") renderFees();
+            if (tab === "finance") renderIncomeExpenseModule();
+            if (tab === "attendance") { renderAttendanceList(); renderAttendanceReportTable(); }
             if (tab === "homework") renderHomeworkDiary();
             if (tab === "timetable") renderTimetable();
             if (tab === "leaves") renderLeaveRequests();
@@ -1257,44 +1551,20 @@
             }
         }
 
-        function drawQrCanvas(canvasId, txt) {
-            const c = document.getElementById(canvasId); if (!c) return;
-            const ctx = c.getContext("2d"), sz = 21, cell = Math.floor(c.width / sz);
-            ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
-            let h = 2166136261;
-            for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); }
-            const isFinder = (r, col) => (r < 7 && col < 7) || (r < 7 && col >= sz - 7) || (r >= sz - 7 && col < 7);
-            const finder = (ox, oy) => {
-                ctx.fillStyle = "#0f172a"; ctx.fillRect(ox * cell, oy * cell, 7 * cell, 7 * cell);
-                ctx.fillStyle = "#ffffff"; ctx.fillRect((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell);
-                ctx.fillStyle = "#0f172a"; ctx.fillRect((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell);
-            };
-            finder(0, 0); finder(sz - 7, 0); finder(0, sz - 7);
-            ctx.fillStyle = "#0f172a";
-            for (let r = 0; r < sz; r++) for (let col = 0; col < sz; col++) {
-                if (!isFinder(r, col) && (((h >>> ((r * sz + col) % 24)) ^ (r * 7 + col * 13 + txt.length)) & 1)) ctx.fillRect(col * cell, r * cell, cell, cell);
-            }
-        }
-
         function renderWebIdCard(s) {
             if (!s) return;
+            STATE.activeCardStudent = s;
             const id = getStuId(s), name = getStuName(s), cls = getStuClass(s), brd = getStuBoard(s);
-            const payload = `${id}|${name}|${cls}|${s.phone || ""}`;
-            const elReg = document.getElementById("wid-reg");
-            const elName = document.getElementById("wid-name");
-            const elClass = document.getElementById("wid-class");
-            const elFather = document.getElementById("wid-father");
-            const elPhone = document.getElementById("wid-phone");
-            const elQrTxt = document.getElementById("wid-qr-txt");
-            if (elReg) elReg.innerText = id;
-            if (elName) elName.innerText = name;
-            if (elClass) elClass.innerText = `Class: ${cls} (${brd})`;
-            if (elFather) elFather.innerText = `Father: ${s.fatherName || "-"}`;
-            if (elPhone) elPhone.innerText = `Mob: ${s.phone || "-"}`;
-            if (elQrTxt) elQrTxt.innerText = payload;
+            const scanUrl = `${buildBaseUrl()}?qr_stu=${encodeURIComponent(id)}`;
+            if (document.getElementById("wid-reg")) document.getElementById("wid-reg").innerText = id;
+            if (document.getElementById("wid-name")) document.getElementById("wid-name").innerText = name;
+            if (document.getElementById("wid-class")) document.getElementById("wid-class").innerText = `Class: ${cls} (${brd})`;
+            if (document.getElementById("wid-father")) document.getElementById("wid-father").innerText = `Father: ${s.fatherName || "-"}`;
+            if (document.getElementById("wid-phone")) document.getElementById("wid-phone").innerText = `Mob: ${s.phone || "-"}`;
+            if (document.getElementById("wid-qr-txt")) document.getElementById("wid-qr-txt").innerText = id;
             const pBox = document.getElementById("wid-photo-box");
             if (pBox) pBox.innerHTML = s.photo ? `<img src="${s.photo}" class="w-full h-full object-cover">` : "PHOTO";
-            drawQrCanvas("wid-qr-canvas", payload);
+            renderRealQrIntoBox("wid-qr-box", scanUrl, 52);
         }
 
         function downloadWebIdCardPdf() {
@@ -1316,8 +1586,12 @@
             doc.setFont("helvetica", "normal"); doc.setFontSize(6.8);
             doc.text(reg, 4, 25); doc.text(cls, 4, 29.5); doc.text(father, 4, 34); doc.text(phone, 4, 38.5);
 
-            const qrCanvas = document.getElementById("wid-qr-canvas");
-            if (qrCanvas) { try { doc.addImage(qrCanvas.toDataURL("image/png"), "PNG", 67, 16, 15, 15); } catch (_) {} }
+            const qrCanvas = document.querySelector("#wid-qr-box canvas");
+            const qrImg = document.querySelector("#wid-qr-box img");
+            try {
+                if (qrCanvas) doc.addImage(qrCanvas.toDataURL("image/png"), "PNG", 66, 16, 16, 16);
+                else if (qrImg && qrImg.src.startsWith("data:")) doc.addImage(qrImg.src, "PNG", 66, 16, 16, 16);
+            } catch (_) {}
             doc.save(`ID_Card_${reg}.pdf`);
         }
 
@@ -1354,8 +1628,6 @@
             document.getElementById("inp-stu-fee").value = "0";
             document.getElementById("inp-stu-adm-date").value = getTodayKey();
             document.getElementById("inp-stu-leave-date").value = "";
-            const fInp = document.getElementById("inp-stu-photo");
-            if (fInp) fInp.value = "";
             document.getElementById("btn-delete-student-modal").classList.add("hidden");
             openModal("modal-student");
         }
@@ -1406,25 +1678,16 @@
 
         async function handleSaveStudent(e) {
             if (e && e.preventDefault) e.preventDefault();
-            if (!["admin", "teacher"].includes(STATE.currentRole)) {
-                alert("Pehle Admin ya Teacher login karein.");
-                return;
-            }
+            if (!["admin", "teacher"].includes(STATE.currentRole)) return;
             const nameVal = (document.getElementById("inp-stu-name")?.value || "").trim();
-            if (!nameVal) {
-                alert("Student Full Name required hai.");
-                return;
-            }
+            if (!nameVal) return;
             const id = (document.getElementById("edit-stu-id")?.value || "").trim() || generateNextStudentId();
             const photoFile = document.getElementById("inp-stu-photo")?.files?.[0] || null;
             const existingStu = STATE.students.find((x) => getStuId(x) === id);
             const photo = photoFile ? await fileToBase64(photoFile) : (existingStu?.photo || "");
 
             const obj = {
-                id,
-                reg_no: id,
-                name: nameVal,
-                full_name: nameVal,
+                id, reg_no: id, name: nameVal, full_name: nameVal,
                 gender: document.getElementById("inp-stu-gender")?.value || "Male",
                 dob: document.getElementById("inp-stu-dob")?.value || "",
                 school_name: (document.getElementById("inp-stu-school")?.value || "").trim(),
@@ -1519,14 +1782,14 @@
             } else {
                 if (STATE.studentStatusFilter === "active") list = list.filter((s) => !s.leavingDate || s.leavingDate > today);
                 else if (STATE.studentStatusFilter === "inactive") list = list.filter((s) => s.leavingDate && s.leavingDate <= today);
-                if (list[0]) renderWebIdCard(list[0]);
+                if (list[0] && !STATE.activeCardStudent) renderWebIdCard(list[0]);
             }
 
             box.innerHTML = list.map((s) => {
                 const sid = getStuId(s), sname = getStuName(s), scls = getStuClass(s), sbrd = getStuBoard(s);
                 const gCnt = STATE.behaviorLogs.filter((b) => String(b.studentId) === sid && b.flag === "green").length;
                 const rCnt = STATE.behaviorLogs.filter((b) => String(b.studentId) === sid && b.flag === "red").length;
-                const safeName = sname.replace(/'/g, "\\'");
+                const safeName = sname.replace(/'/g, "\'");
                 const due = Number(s.feePending || 0);
                 return `
                     <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 flex flex-col justify-between gap-2.5 shadow-sm">
@@ -1539,7 +1802,7 @@
                             <span class="text-[10px] font-black px-2 py-0.5 rounded ${due <= 0 ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-rose-950 text-rose-300 border border-rose-700"}">${due <= 0 ? "Paid" : "₹" + due}</span>
                         </div>
                         <div class="flex gap-1.5 text-[11px] font-bold">
-                            <button type="button" onclick="openMasterStudentForm('${sid}', true)" class="sharp-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">View</button>
+                            <button type="button" onclick="openMasterStudentForm('${sid}', true)" class="sharp-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">View / QR</button>
                             ${isStaff ? `<button type="button" onclick="openMasterStudentForm('${sid}', false)" class="sharp-btn px-2.5 py-1 bg-indigo-950 hover:bg-indigo-900 text-indigo-300 border border-indigo-700">Modify</button>` : ""}
                         </div>
                         <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
@@ -1556,6 +1819,7 @@
             }).join("") || `<p class="col-span-full text-xs font-bold text-slate-400 p-4 bg-[#0b1329] border border-slate-800 rounded-lg">No students found.</p>`;
         }
 
+        /* ================= DEDICATED FACULTY TAB: ATTENDANCE, 'LATE' POPUP & SALARY CALCULATION ================= */
         function getUniqueTeachers() {
             const seen = new Set();
             return (STATE.registeredTeachers || []).filter((t) => {
@@ -1569,6 +1833,63 @@
             });
         }
 
+        function markFacultyAttendance(facKey, status) {
+            if (STATE.currentRole !== "admin") return alert("Sirf Admin faculty attendance mark kar sakta hai.");
+            const dt = document.getElementById("fac-att-date")?.value || getTodayKey();
+            if (status === "Late") {
+                const t = getUniqueTeachers().find((x) => getFacKey(x) === facKey);
+                document.getElementById("fac-late-key").value = facKey;
+                document.getElementById("fac-late-title").innerText = `${t ? getFacName(t) : facKey} • ${dt}`;
+                const existing = STATE.facultyAttendanceLogs[facKey]?.[dt] || {};
+                document.getElementById("fac-late-in").value = existing.inTime || "15:15";
+                document.getElementById("fac-late-out").value = existing.outTime || "19:00";
+                document.getElementById("fac-late-remark").value = existing.remark || "";
+                openModal("modal-faculty-late");
+                return;
+            }
+            if (!STATE.facultyAttendanceLogs[facKey]) STATE.facultyAttendanceLogs[facKey] = {};
+            STATE.facultyAttendanceLogs[facKey][dt] = { status, inTime: "", outTime: "", remark: "" };
+            safeSaveLocal("shiksha_fac_att_logs", STATE.facultyAttendanceLogs);
+            renderTeachers();
+        }
+
+        function saveFacultyLateEntry(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const facKey = document.getElementById("fac-late-key").value;
+            const dt = document.getElementById("fac-att-date")?.value || getTodayKey();
+            if (!STATE.facultyAttendanceLogs[facKey]) STATE.facultyAttendanceLogs[facKey] = {};
+            STATE.facultyAttendanceLogs[facKey][dt] = {
+                status: "Late",
+                inTime: document.getElementById("fac-late-in").value,
+                outTime: document.getElementById("fac-late-out").value,
+                remark: document.getElementById("fac-late-remark").value.trim()
+            };
+            safeSaveLocal("shiksha_fac_att_logs", STATE.facultyAttendanceLogs);
+            closeModal("modal-faculty-late");
+            renderTeachers();
+        }
+
+        function calculateFacultyMonthSalary(t, ym) {
+            const base = Number(t.salary || 0);
+            if (base <= 0) return { payable: 0, present: 0, late: 0, leave: 0, absent: 0 };
+            const fKey = getFacKey(t);
+            const logs = STATE.facultyAttendanceLogs[fKey] || {};
+            let p = 0, late = 0, lv = 0, ab = 0;
+            Object.entries(logs).forEach(([d, rec]) => {
+                if (d.startsWith(ym)) {
+                    if (rec.status === "Present") p++;
+                    else if (rec.status === "Late") late++;
+                    else if (rec.status === "Leave") lv++;
+                    else if (rec.status === "Absent") ab++;
+                }
+            });
+            // 26 working days standard: Present + Approved Leave = full day, Late = 0.75 day
+            const effectiveDays = p + lv + (late * 0.75);
+            const totalMarked = p + lv + late + ab;
+            const payable = totalMarked === 0 ? base : Math.round((base / 26) * Math.min(26, effectiveDays));
+            return { payable, present: p, late, leave: lv, absent: ab };
+        }
+
         function openAddTeacherModal() {
             if (!["admin", "teacher"].includes(STATE.currentRole)) return;
             setModalReadOnly("modal-teacher", false, "btn-save-teacher-submit", "teach-modal-heading", "View Faculty Profile", "Add / Modify Faculty Profile");
@@ -1578,6 +1899,7 @@
             document.getElementById("inp-teach-phone").value = "";
             document.getElementById("inp-teach-pwd").value = "1234";
             document.getElementById("inp-teach-join").value = getTodayKey();
+            document.getElementById("inp-teach-salary").value = "0";
             document.getElementById("btn-delete-teacher-modal").classList.add("hidden");
             openModal("modal-teacher");
         }
@@ -1588,41 +1910,23 @@
                 (p && cleanPhone(x.phone) === p) || getFacName(x).toLowerCase() === String(phoneOrName || "").toLowerCase()
             );
             if (!t) return;
-
             const canModify = !forceViewOnly && ["admin", "teacher"].includes(STATE.currentRole);
-            setModalReadOnly(
-                "modal-teacher",
-                !canModify,
-                "btn-save-teacher-submit",
-                "teach-modal-heading",
-                `View Faculty Profile (${getFacName(t)})`,
-                `Modify Faculty Profile (${getFacName(t)})`
-            );
-
+            setModalReadOnly("modal-teacher", !canModify, "btn-save-teacher-submit", "teach-modal-heading", `View Faculty (${getFacName(t)})`, `Modify Faculty (${getFacName(t)})`);
             document.getElementById("inp-teach-name").value = getFacName(t);
             document.getElementById("inp-teach-gender").value = t.gender || "Male";
             document.getElementById("inp-teach-qual").value = t.qualifications || t.qualification || "";
             document.getElementById("inp-teach-fname").value = t.father_name || "";
             document.getElementById("inp-teach-mname").value = t.mother_name || "";
             document.getElementById("inp-teach-subj-text").value = t.subjects || t.dept || "";
-            document.getElementById("inp-teach-a1").value = t.address_line1 || "";
-            document.getElementById("inp-teach-a2").value = t.address_line2 || "";
-            document.getElementById("inp-teach-a3").value = t.address_line3 || "";
-            document.getElementById("inp-teach-city").value = t.city || "Jhansi";
-            document.getElementById("inp-teach-state").value = t.state || "Uttar Pradesh";
-            document.getElementById("inp-teach-country").value = t.country || "India";
             document.getElementById("inp-teach-phone").value = t.phone || "";
             document.getElementById("inp-teach-pwd").value = t.password || "1234";
             document.getElementById("inp-teach-join").value = t.joining_date || "";
             document.getElementById("inp-teach-salary").value = t.salary || 0;
-
             const delBtn = document.getElementById("btn-delete-teacher-modal");
             if (STATE.currentRole === "admin" && !forceViewOnly) {
                 delBtn.classList.remove("hidden");
                 delBtn.onclick = () => deleteTeacherPermanent(t.phone || getFacName(t));
-            } else {
-                delBtn.classList.add("hidden");
-            }
+            } else delBtn.classList.add("hidden");
             openModal("modal-teacher");
         }
 
@@ -1634,29 +1938,19 @@
             const photoFile = document.getElementById("inp-teach-photo").files[0];
             const photo = photoFile ? await fileToBase64(photoFile) : "";
             const obj = {
-                name: fName,
-                faculty_name: fName,
+                name: fName, faculty_name: fName,
                 gender: document.getElementById("inp-teach-gender").value,
                 qualifications: document.getElementById("inp-teach-qual").value.trim(),
                 father_name: document.getElementById("inp-teach-fname").value.trim(),
                 mother_name: document.getElementById("inp-teach-mname").value.trim(),
                 subjects: document.getElementById("inp-teach-subj-text").value.trim(),
-                dept: document.getElementById("inp-teach-subj-text").value.trim(),
-                address_line1: document.getElementById("inp-teach-a1").value.trim(),
-                address_line2: document.getElementById("inp-teach-a2").value.trim(),
-                address_line3: document.getElementById("inp-teach-a3").value.trim(),
-                city: document.getElementById("inp-teach-city").value,
-                state: document.getElementById("inp-teach-state").value,
-                country: document.getElementById("inp-teach-country").value || "India",
                 phone,
                 password: document.getElementById("inp-teach-pwd").value.trim(),
                 joining_date: document.getElementById("inp-teach-join").value,
                 salary: Number(document.getElementById("inp-teach-salary").value || 0),
                 photo
             };
-            const idx = STATE.registeredTeachers.findIndex((x) =>
-                (phone && cleanPhone(x.phone) === phone) || getFacName(x).toLowerCase() === fName.toLowerCase()
-            );
+            const idx = STATE.registeredTeachers.findIndex((x) => (phone && cleanPhone(x.phone) === phone) || getFacName(x).toLowerCase() === fName.toLowerCase());
             if (idx > -1) STATE.registeredTeachers[idx] = { ...STATE.registeredTeachers[idx], ...obj };
             else STATE.registeredTeachers.push(obj);
             safeSaveLocal("shiksha_teachers", STATE.registeredTeachers);
@@ -1669,9 +1963,7 @@
         async function deleteTeacherPermanent(phoneOrName) {
             if (STATE.currentRole !== "admin" || !confirm("Permanently delete this faculty member?")) return;
             const p = cleanPhone(phoneOrName);
-            STATE.registeredTeachers = STATE.registeredTeachers.filter((x) =>
-                (p ? cleanPhone(x.phone) !== p : true) && getFacName(x).toLowerCase() !== String(phoneOrName || "").toLowerCase()
-            );
+            STATE.registeredTeachers = STATE.registeredTeachers.filter((x) => (p ? cleanPhone(x.phone) !== p : true) && getFacName(x).toLowerCase() !== String(phoneOrName || "").toLowerCase());
             safeSaveLocal("shiksha_teachers", STATE.registeredTeachers);
             closeModal("modal-teacher");
             renderAllViews();
@@ -1679,30 +1971,48 @@
         }
 
         function renderTeachers() {
-            const card = document.getElementById("admin-teachers-card");
             const box = document.getElementById("teachers-list-container");
-            if (!card || !box) return;
-            if (STATE.currentRole === "parent") return card.classList.add("hidden");
-            card.classList.remove("hidden");
-            const isStaff = ["admin", "teacher"].includes(STATE.currentRole);
+            if (!box) return;
+            const dt = document.getElementById("fac-att-date")?.value || getTodayKey();
+            const ym = dt.slice(0, 7);
+            const isAdmin = STATE.currentRole === "admin";
             const list = getUniqueTeachers();
+
             box.innerHTML = list.map((t) => {
                 const fName = getFacName(t);
-                const safeName = fName.replace(/'/g, "\\'");
-                const keyArg = (t.phone || fName).replace(/'/g, "\\'");
+                const fKey = getFacKey(t);
+                const safeName = fName.replace(/'/g, "\'");
+                const keyArg = (t.phone || fName).replace(/'/g, "\'");
+                const attRec = STATE.facultyAttendanceLogs[fKey]?.[dt] || {};
+                const curSt = attRec.status || "";
+                const salInfo = calculateFacultyMonthSalary(t, ym);
+
                 return `
-                    <div class="sharp-btn p-3.5 bg-[#070d1d] border border-slate-800 flex items-center justify-between gap-2">
-                        <div onclick="openMasterTeacherForm('${keyArg}', ${isStaff ? "false" : "true"})" class="cursor-pointer min-w-0">
-                            <b class="text-xs sm:text-sm font-black text-white truncate block">${esc(fName)} (${esc(t.gender || "")})</b>
-                            <span class="text-[11px] text-slate-400 block truncate">${esc(t.subjects || t.qualifications || "Faculty")}</span>
+                    <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <b class="text-sm font-black text-white truncate block">${esc(fName)} (${esc(t.gender || "Male")})</b>
+                                <span class="text-[11px] text-sky-400 block truncate">${esc(t.subjects || t.qualifications || "Faculty")}</span>
+                                <span class="text-[11px] text-amber-300 font-bold block mt-0.5">Salary (${ym}): ₹${salInfo.payable} <span class="text-slate-400 font-normal">(Base ₹${t.salary || 0} • P:${salInfo.present} L:${salInfo.leave} Late:${salInfo.late})</span></span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="openQrScanProfile('teacher', '${fKey}')" class="sharp-btn px-2 py-1 bg-slate-800 text-sky-300 border border-slate-700 font-bold" title="Faculty QR Basic Profile"><i class="fa-solid fa-qrcode"></i> QR</button>
+                                <button type="button" onclick="openMasterTeacherForm('${keyArg}', ${isAdmin ? "false" : "true"})" class="sharp-btn px-2 py-1 bg-indigo-600 text-white font-bold">${isAdmin ? "Modify" : "View"}</button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="openMasterTeacherForm('${keyArg}', true)" class="sharp-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold">View</button>
-                            ${isStaff ? `
-                                <button type="button" onclick="startAppCall('${safeName}', 'Faculty')" class="sharp-btn px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"><i class="fa-solid fa-phone"></i> Call</button>
-                                <button type="button" onclick="openMasterTeacherForm('${keyArg}', false)" class="sharp-btn px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Modify</button>
-                            ` : ""}
-                        </div>
+
+                        ${isAdmin ? `
+                            <div class="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-1.5">
+                                <span class="text-[11px] font-bold text-slate-400">Attendance (${dt}):</span>
+                                <div class="flex gap-1">
+                                    <button type="button" onclick="markFacultyAttendance('${fKey}','Present')" class="sharp-btn px-2 py-1 font-bold ${curSt === "Present" ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300"}">Present</button>
+                                    <button type="button" onclick="markFacultyAttendance('${fKey}','Absent')" class="sharp-btn px-2 py-1 font-bold ${curSt === "Absent" ? "bg-rose-600 text-white" : "bg-slate-800 text-slate-300"}">Absent</button>
+                                    <button type="button" onclick="markFacultyAttendance('${fKey}','Leave')" class="sharp-btn px-2 py-1 font-bold ${curSt === "Leave" ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300"}">Leave</button>
+                                    <button type="button" onclick="markFacultyAttendance('${fKey}','Late')" class="sharp-btn px-2 py-1 font-bold ${curSt === "Late" ? "bg-amber-600 text-white" : "bg-amber-950/70 text-amber-300 border border-amber-700"}">Late</button>
+                                </div>
+                            </div>
+                            ${curSt === "Late" ? `<div class="p-2 rounded bg-amber-950/40 border border-amber-800/60 text-[11px] text-amber-200"><b>Late Timing:</b> In ${esc(attRec.inTime)} • Out ${esc(attRec.outTime)} — ${esc(attRec.remark)}</div>` : ""}
+                        ` : ""}
                     </div>
                 `;
             }).join("") || `<p class="text-xs font-bold text-slate-400">No faculty added yet.</p>`;
@@ -1712,13 +2022,17 @@
             const box = document.getElementById("pub-teachers-grid");
             if (!box) return;
             box.innerHTML = getUniqueTeachers().map((t) => `
-                <div class="sharp-panel bg-[#0b1226] border-slate-800 p-4 text-white">
-                    <b class="text-sm font-black block">${esc(getFacName(t))}</b>
-                    <span class="text-xs text-sky-400">${esc(t.subjects || t.qualifications || "Faculty")}</span>
+                <div class="sharp-panel bg-[#0b1226] border-slate-800 p-4 text-white flex items-center justify-between">
+                    <div>
+                        <b class="text-sm font-black block">${esc(getFacName(t))}</b>
+                        <span class="text-xs text-sky-400">${esc(t.subjects || t.qualifications || "Faculty")}</span>
+                    </div>
+                    <button type="button" onclick="openQrScanProfile('teacher', '${getFacKey(t)}')" class="sharp-btn px-2.5 py-1 bg-slate-800 text-sky-300 text-xs font-bold border border-slate-700"><i class="fa-solid fa-qrcode mr-1"></i>QR</button>
                 </div>
             `).join("") || `<p class="text-xs text-slate-400">No faculty listed.</p>`;
         }
 
+        /* ================= STUDENT ATTENDANCE + ON-SCREEN & PDF REPORTS ================= */
         function isHoliday(dk) {
             if (!dk) return null;
             const d = new Date(dk + "T00:00:00");
@@ -1748,6 +2062,7 @@
                 if (dot) { dot.classList.toggle("scale-100", o === status); dot.classList.toggle("scale-0", o !== status); }
             });
             updateKpis();
+            renderAttendanceReportTable();
         }
 
         async function submitAndSaveAttendance() {
@@ -1806,25 +2121,84 @@
             }).join("") || `<tr><td colspan="4" class="p-4 text-center text-xs text-slate-400">No students in Class ${STATE.selectedAttClass}.</td></tr>`;
         }
 
-        function downloadMonthlyAttendancePdf() {
+        function toggleAttRepInputs() {
+            const isRange = document.getElementById("att-rep-mode")?.value === "range";
+            document.getElementById("att-rep-month")?.classList.toggle("hidden", isRange);
+            document.getElementById("att-rep-from")?.classList.toggle("hidden", !isRange);
+            document.getElementById("att-rep-to")?.classList.toggle("hidden", !isRange);
+            renderAttendanceReportTable();
+        }
+
+        function computeAttendanceReportRows() {
+            const mode = document.getElementById("att-rep-mode")?.value || "month";
+            const ym = document.getElementById("att-rep-month")?.value || getMonthKey();
+            const fromDt = document.getElementById("att-rep-from")?.value || `${ym}-01`;
+            const toDt = document.getElementById("att-rep-to")?.value || getTodayKey();
+            const clsFlt = document.getElementById("att-rep-class")?.value || "all";
+            const stuFlt = document.getElementById("att-rep-stu")?.value || "ALL";
+
+            let list = STATE.students || [];
+            if (STATE.currentRole === "parent") {
+                list = list.filter((s) => String(getStuId(s)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
+            } else {
+                if (clsFlt !== "all") list = list.filter((s) => getStuClass(s) === clsFlt);
+                if (stuFlt !== "ALL") list = list.filter((s) => getStuId(s) === stuFlt);
+            }
+
+            return list.map((s) => {
+                const sid = getStuId(s);
+                const daily = STATE.attendanceLogs[sid]?.daily || {};
+                let p = 0, a = 0, l = 0;
+                Object.entries(daily).forEach(([d, v]) => {
+                    const match = mode === "month" ? d.startsWith(ym) : (d >= fromDt && d <= toDt);
+                    if (match) {
+                        if (v === "P") p++;
+                        else if (v === "A") a++;
+                        else if (v === "L") l++;
+                    }
+                });
+                const tot = p + a + l;
+                const pct = tot > 0 ? Math.round((p / tot) * 100) : 0;
+                return { id: sid, name: getStuName(s), cls: getStuClass(s), p, a, l, pct };
+            });
+        }
+
+        function renderAttendanceReportTable() {
+            const stuSel = document.getElementById("att-rep-stu");
+            if (stuSel && stuSel.options.length <= 1) {
+                stuSel.innerHTML = `<option value="ALL">All Students</option>` + (STATE.students || []).map((s) => `<option value="${esc(getStuId(s))}">${esc(getStuName(s))} (${esc(getStuId(s))})</option>`).join("");
+            }
+            const body = document.getElementById("att-report-screen-body");
+            if (!body) return;
+            const rows = computeAttendanceReportRows();
+            body.innerHTML = rows.map((r) => `
+                <tr>
+                    <td class="p-2 font-mono text-sky-300">${esc(r.id)}</td>
+                    <td class="p-2 font-bold text-white">${esc(r.name)}</td>
+                    <td class="p-2 text-slate-300">${esc(r.cls)}</td>
+                    <td class="p-2 font-bold text-emerald-400">${r.p}</td>
+                    <td class="p-2 font-bold text-rose-400">${r.a}</td>
+                    <td class="p-2 font-bold text-amber-400">${r.l}</td>
+                    <td class="p-2 font-black text-white">${r.pct}%</td>
+                </tr>
+            `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">No records found.</td></tr>`;
+        }
+
+        function downloadCustomAttendancePdf() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: "landscape" });
-            const dt = document.getElementById("att-target-date")?.value || getTodayKey();
-            const ym = dt.slice(0, 7);
-            doc.setFontSize(14); doc.text(`SHIKSHA COACHING INSTITUTE — Monthly Attendance (${ym})`, 14, 15);
-            let list = STATE.students;
-            if (STATE.currentRole === "parent") list = list.filter((s) => String(getStuId(s)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
-            else list = list.filter((s) => getStuClass(s) === STATE.selectedAttClass);
+            const mode = document.getElementById("att-rep-mode")?.value || "month";
+            const label = mode === "month"
+                ? `Month: ${document.getElementById("att-rep-month")?.value || getMonthKey()}`
+                : `Period: ${document.getElementById("att-rep-from")?.value} to ${document.getElementById("att-rep-to")?.value}`;
+            doc.setFontSize(14); doc.text(`SHIKSHA COACHING INSTITUTE — Attendance Report (${label})`, 14, 15);
             let y = 26;
-            list.forEach((s) => {
-                const daily = STATE.attendanceLogs[getStuId(s)]?.daily || {};
-                let p = 0, a = 0, l = 0;
-                Object.entries(daily).forEach(([k, v]) => { if (k.startsWith(ym)) { if (v === "P") p++; else if (v === "A") a++; else if (v === "L") l++; } });
+            computeAttendanceReportRows().forEach((r) => {
                 doc.setFontSize(10);
-                doc.text(`${getStuId(s)} | ${getStuName(s)} | Class ${getStuClass(s)} | P:${p} A:${a} L:${l}`, 14, y);
+                doc.text(`${r.id} | ${r.name} | Class ${r.cls} | Present: ${r.p} | Absent: ${r.a} | Leave: ${r.l} | ${r.pct}%`, 14, y);
                 y += 6.5;
             });
-            doc.save(`Attendance_${ym}_${STATE.selectedAttClass}.pdf`);
+            doc.save(`SHIKSHA_Attendance_${getTodayKey()}.pdf`);
         }
 
         function openHolidayModal() { document.getElementById("inp-holiday-date").value = getTodayKey(); openModal("modal-holiday"); }
@@ -1836,14 +2210,11 @@
             await postToCloud({ action: "addHoliday", holiday: h });
         }
 
+        /* ================= FEES ================= */
         function renderFees() {
             const box = document.getElementById("fees-list-container");
-            const faStu = document.getElementById("web-fa-stu");
             if (!box) return;
             let list = STATE.students;
-            if (faStu) {
-                faStu.innerHTML = `<option value="ALL">All Students (Overall)</option>` + STATE.students.map((s) => `<option value="${esc(getStuId(s))}">${esc(getStuName(s))} (${esc(getStuId(s))})</option>`).join("");
-            }
             if (STATE.currentRole === "parent") list = list.filter((s) => String(getStuId(s)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
             box.innerHTML = list.map((s) => {
                 const sid = getStuId(s), due = Number(s.feePending || 0);
@@ -1877,10 +2248,7 @@
             const s = STATE.students.find((x) => String(getStuId(x)) === String(sid));
             if (!s || amt <= 0) return;
             s.feePending = Math.max(0, Number(s.feePending || 0) - amt);
-            const rec = {
-                id: "RCP-" + Date.now(), studentId: sid, studentName: getStuName(s),
-                months: months.join(", ") || getMonthKey(), amount: amt, mode, date: getTodayKey()
-            };
+            const rec = { id: "RCP-" + Date.now(), studentId: sid, studentName: getStuName(s), months: months.join(", ") || getMonthKey(), amount: amt, mode, date: getTodayKey() };
             STATE.feePayments.unshift(rec);
             safeSaveLocal("shiksha_fee_payments", STATE.feePayments);
             safeSaveLocal("shiksha_students", STATE.students);
@@ -1890,61 +2258,118 @@
             alert(`Fee receipt ${rec.id} saved for ${rec.months}!`);
         }
 
-        function renderFeeAnalytics() {
-            const pieEl = document.getElementById("feeCollectionChart");
-            const barEl = document.getElementById("feeMonthlyBarChart");
-            if (!pieEl || !barEl || typeof Chart === "undefined") return;
+        /* ================= INCOME & EXPENSE + AI TIPS + BAR & PIE CHARTS ================= */
+        function renderIncomeExpenseModule() {
+            const ym = document.getElementById("fin-month-inp")?.value || getMonthKey();
+            const autoSal = getUniqueTeachers().reduce((sum, t) => sum + calculateFacultyMonthSalary(t, ym).payable, 0);
+            const saved = STATE.monthlyExpenses[ym] || { facSalary: autoSal, rent: 0, electricity: 0, misc: 0 };
 
-            const selStu = document.getElementById("web-fa-stu")?.value || "ALL";
-            const scope = document.getElementById("web-fa-scope")?.value || "current_month";
-            const ym = getMonthKey();
+            document.getElementById("fin-fac-salary").value = saved.facSalary || autoSal;
+            document.getElementById("fin-rent").value = saved.rent || 0;
+            document.getElementById("fin-electricity").value = saved.electricity || 0;
+            document.getElementById("fin-misc").value = saved.misc || 0;
 
-            let targetStudents = STATE.students;
-            if (selStu !== "ALL") targetStudents = targetStudents.filter((s) => String(getStuId(s)) === selStu);
+            const income = (STATE.feePayments || [])
+                .filter((p) => String(p.date || "").startsWith(ym))
+                .reduce((acc, p) => acc + Number(p.amount || 0), 0);
 
-            const paidCount = targetStudents.filter((s) => Number(s.feePending || 0) <= 0).length;
-            const unpaidCount = Math.max(0, targetStudents.length - paidCount);
+            const facSal = Number(document.getElementById("fin-fac-salary").value || 0);
+            const rent = Number(document.getElementById("fin-rent").value || 0);
+            const elec = Number(document.getElementById("fin-electricity").value || 0);
+            const misc = Number(document.getElementById("fin-misc").value || 0);
+            const expense = facSal + rent + elec + misc;
+            const profit = income - expense;
 
-            if (feePieChart) feePieChart.destroy();
-            feePieChart = new Chart(pieEl.getContext("2d"), {
-                type: "pie",
-                data: { labels: ["Paid", "Pending Due"], datasets: [{ data: [paidCount, unpaidCount], backgroundColor: ["#16a34a", "#e11d48"] }] },
-                options: { responsive: true }
-            });
+            document.getElementById("fin-total-income").innerText = `₹${income}`;
+            document.getElementById("fin-total-expense").innerText = `₹${expense}`;
+            const profEl = document.getElementById("fin-net-profit");
+            profEl.innerText = `₹${profit}`;
+            profEl.className = `text-2xl font-black mt-1 ${profit >= 0 ? "text-emerald-400" : "text-rose-400"}`;
 
-            const filteredPays = STATE.feePayments.filter((p) => {
-                if (selStu !== "ALL" && String(p.studentId) !== selStu) return false;
-                if (scope === "current_month") return String(p.date || "").startsWith(ym);
-                return true;
-            });
+            // AI Improvement Tips
+            const tips = [];
+            const totalPendingFees = (STATE.students || []).reduce((acc, s) => acc + Number(s.feePending || 0), 0);
+            if (totalPendingFees > 0) tips.push(`₹${totalPendingFees} student fees abhi pending hai — WhatsApp/App fee reminder bhej kar monthly cashflow turant badhaya ja sakta hai.`);
+            if (income > 0 && facSal > income * 0.55) tips.push(`Faculty salary (${Math.round((facSal / income) * 100)}% of income) high ratio par hai — batch strength optimize karne se net margin improve hoga.`);
+            if (elec > 3000) tips.push(`Electricity bill ₹${elec} hai — non-class hours mein AC/smartboard power-saving mode rakhne se 12–18% bachat ho sakti hai.`);
+            if (misc > income * 0.15 && misc > 0) tips.push(`Miscellaneous expenses ₹${misc} hain — stationery aur printouts ko bulk mein lene se monthly cost kam hogi.`);
+            if (profit >= 0) tips.push(`Is mahine institute ₹${profit} net surplus mein hai — iska 20% digital smart-class upgrade aur marketing mein reinvest karna best rahega.`);
+            else tips.push(`Is mahine ₹${Math.abs(profit)} deficit hai — pending fee recovery aur new admissions drive par focus karein.`);
 
-            const map = {};
-            filteredPays.forEach((p) => { const k = p.months || p.date || "Fee"; map[k] = (map[k] || 0) + Number(p.amount || 0); });
-            if (feeBarChart) feeBarChart.destroy();
-            feeBarChart = new Chart(barEl.getContext("2d"), {
-                type: "bar",
-                data: { labels: Object.keys(map).length ? Object.keys(map) : ["No Collection"], datasets: [{ label: "Collected (₹)", data: Object.values(map).length ? Object.values(map) : [0], backgroundColor: "#2563eb" }] },
-                options: { responsive: true }
-            });
+            document.getElementById("fin-ai-tips-list").innerHTML = tips.map((t) => `<li>${esc(t)}</li>`).join("");
+
+            if (typeof Chart !== "undefined") {
+                const barCtx = document.getElementById("finBarChart")?.getContext("2d");
+                if (barCtx) {
+                    if (finBarChartInst) finBarChartInst.destroy();
+                    finBarChartInst = new Chart(barCtx, {
+                        type: "bar",
+                        data: {
+                            labels: ["Fee Income", "Faculty Salary", "Rent", "Electricity", "Misc Expense"],
+                            datasets: [{ label: `Amount (${ym})`, data: [income, facSal, rent, elec, misc], backgroundColor: ["#10b981", "#f59e0b", "#6366f1", "#06b6d4", "#f43f5e"] }]
+                        },
+                        options: { responsive: true }
+                    });
+                }
+                const pieCtx = document.getElementById("finPieChart")?.getContext("2d");
+                if (pieCtx) {
+                    if (finPieChartInst) finPieChartInst.destroy();
+                    finPieChartInst = new Chart(pieCtx, {
+                        type: "pie",
+                        data: {
+                            labels: ["Net Profit", "Faculty Salary", "Rent & Bills", "Misc"],
+                            datasets: [{ data: [Math.max(0, profit), facSal, rent + elec, misc], backgroundColor: ["#10b981", "#f59e0b", "#3b82f6", "#f43f5e"] }]
+                        },
+                        options: { responsive: true }
+                    });
+                }
+            }
         }
 
-        function downloadWebFeeAnalyticsPdf() {
+        function saveMonthlyExpenseEntry(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const ym = document.getElementById("fin-month-inp")?.value || getMonthKey();
+            STATE.monthlyExpenses[ym] = {
+                facSalary: Number(document.getElementById("fin-fac-salary").value || 0),
+                rent: Number(document.getElementById("fin-rent").value || 0),
+                electricity: Number(document.getElementById("fin-electricity").value || 0),
+                misc: Number(document.getElementById("fin-misc").value || 0)
+            };
+            safeSaveLocal("shiksha_monthly_expenses", STATE.monthlyExpenses);
+            renderIncomeExpenseModule();
+            alert(`Monthly Income & Expense report saved for ${ym}!`);
+        }
+
+        function downloadIncomeExpensePdf() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-            doc.setFontSize(14); doc.text("SHIKSHA COACHING INSTITUTE — Fee Report", 14, 15);
-            let y = 28;
-            STATE.feePayments.slice(0, 30).forEach((p) => {
-                doc.setFontSize(10);
-                doc.text(`${p.id} | ${p.studentName} | ${p.months || p.date} | ₹${p.amount} (${p.mode})`, 14, y);
-                y += 6.5;
-            });
-            doc.save(`SHIKSHA_Fee_Report_${getTodayKey()}.pdf`);
+            const ym = document.getElementById("fin-month-inp")?.value || getMonthKey();
+            doc.setFontSize(14); doc.text(`SHIKSHA COACHING INSTITUTE — Income & Expense (${ym})`, 14, 16);
+            doc.setFontSize(11);
+            doc.text(`Total Income (Fees): ${document.getElementById("fin-total-income").innerText}`, 14, 28);
+            doc.text(`Total Expense: ${document.getElementById("fin-total-expense").innerText}`, 14, 36);
+            doc.text(`Net Profit / Savings: ${document.getElementById("fin-net-profit").innerText}`, 14, 44);
+            doc.save(`SHIKSHA_Finance_${ym}.pdf`);
         }
 
+        /* ================= STRICT ROLE-BASED CALL & CHAT RULES =================
+           - Admin -> can call ANY Teacher or Student
+           - Nobody -> can call Admin
+           - Student -> can call Teacher ONLY (not other Students, not Admin)
+           - Teacher -> can call ANY Student ONLY (not Admin)
+        */
         function startAppCall(peerName, peerRole) {
-            if (STATE.currentRole !== "admin" && String(peerRole).toLowerCase() === "admin") {
-                return alert("Calling Admin is not permitted.");
+            const targetRole = String(peerRole || "").toLowerCase();
+            if (targetRole === "admin") {
+                return alert("Admin ko call karna allowed nahi hai.");
             }
+            if (STATE.currentRole === "parent" && targetRole !== "teacher") {
+                return alert("Student sirf Teacher ko call kar sakta hai.");
+            }
+            if (STATE.currentRole === "teacher" && targetRole !== "student") {
+                return alert("Teacher sirf Student ko call kar sakta hai.");
+            }
+
             callSeconds = 0; callMuted = false;
             document.getElementById("call-peer-name").innerText = peerName;
             document.getElementById("call-peer-role").innerText = `${peerRole} • Direct App Audio (Number Hidden)`;
@@ -1973,30 +2398,34 @@
         }
 
         function callActiveChatContact() {
-            if (!STATE.activeChatTarget) return;
+            if (!STATE.activeChatTarget || !STATE.activeChatTarget.canCall) return;
             startAppCall(STATE.activeChatTarget.name, STATE.activeChatTarget.role);
         }
 
         function renderChatList() {
             const box = document.getElementById("chat-threads-list");
             const callBtn = document.getElementById("btn-header-app-call");
+            const ruleBanner = document.getElementById("chat-role-rule-banner");
             if (!box) return;
 
             let contacts = [];
             if (STATE.currentRole === "parent") {
-                contacts = getUniqueTeachers().map((t) => ({ key: `T_${cleanPhone(t.phone) || getFacName(t)}`, name: getFacName(t), role: "Teacher", canCall: true }));
+                if (ruleBanner) ruleBanner.innerText = "Student Rule: Aap sirf Teachers ko call aur message kar sakte hain (kisi doosre student ya Admin ko nahi).";
+                contacts = getUniqueTeachers().map((t) => ({ key: `T_${getFacKey(t)}`, name: getFacName(t), role: "Teacher", canCall: true }));
             } else if (STATE.currentRole === "teacher") {
-                contacts = STATE.students.map((s) => ({ key: `S_${getStuId(s)}`, name: `${getStuName(s)} (${getStuClass(s)})`, role: "Student", canCall: false }));
+                if (ruleBanner) ruleBanner.innerText = "Teacher Rule: Aap kisi bhi Student ko call aur message kar sakte hain (Admin ko call allowed nahi hai).";
+                contacts = STATE.students.map((s) => ({ key: `S_${getStuId(s)}`, name: `${getStuName(s)} (${getStuClass(s)})`, role: "Student", canCall: true }));
             } else {
+                if (ruleBanner) ruleBanner.innerText = "Admin Rule: Aap kisi bhi Teacher ya Student ko call/chat kar sakte hain, par koi aapko call nahi kar sakta.";
                 contacts = [
-                    ...getUniqueTeachers().map((t) => ({ key: `T_${cleanPhone(t.phone) || getFacName(t)}`, name: `Teacher: ${getFacName(t)}`, role: "Teacher", canCall: true })),
+                    ...getUniqueTeachers().map((t) => ({ key: `T_${getFacKey(t)}`, name: `Teacher: ${getFacName(t)}`, role: "Teacher", canCall: true })),
                     ...STATE.students.map((s) => ({ key: `S_${getStuId(s)}`, name: `Student: ${getStuName(s)}`, role: "Student", canCall: true }))
                 ];
             }
 
             box.innerHTML = contacts.map((c) => {
                 const active = STATE.activeChatTarget?.key === c.key;
-                const safeName = c.name.replace(/'/g, "\\'");
+                const safeName = c.name.replace(/'/g, "\'");
                 return `
                     <div class="sharp-btn p-2.5 border ${active ? "bg-indigo-600 text-white border-indigo-400" : "bg-[#070d1d] text-slate-200 border-slate-800"} flex items-center justify-between gap-2">
                         <button type="button" onclick="selectChatTarget('${c.key}', '${safeName}', '${c.role}', ${c.canCall})" class="text-left flex-1 min-w-0">
@@ -2036,12 +2465,10 @@
             const inp = document.getElementById("chat-message-input");
             const txt = inp.value.trim(); if (!txt) return;
             const msg = {
-                id: Date.now(),
-                threadKey: STATE.activeChatTarget.key,
+                id: Date.now(), threadKey: STATE.activeChatTarget.key,
                 senderRole: STATE.currentRole,
                 senderName: STATE.currentRole === "admin" ? "Admin" : (STATE.currentRole === "teacher" ? "Faculty" : "Student"),
-                text: txt,
-                time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                text: txt, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             };
             STATE.chatMessages.push(msg);
             safeSaveLocal("shiksha_chat_messages", STATE.chatMessages);
@@ -2050,21 +2477,13 @@
             await postToCloud({ action: "sendChatMessage", msg });
         }
 
+        /* ================= HOMEWORK, TIMETABLE, LEAVES (ADMIN ONLY APPROVAL), NOTES, GALLERY ================= */
         async function saveHomeworkEntry(e) {
             if (e && e.preventDefault) e.preventDefault();
             if (!["admin", "teacher"].includes(STATE.currentRole)) return;
             const file = document.getElementById("hw-file").files[0];
             const fileData = file ? await fileToBase64(file) : "";
-            const h = {
-                id: "HW-" + Date.now(),
-                class: document.getElementById("hw-class").value,
-                subject: document.getElementById("hw-subject").value.trim(),
-                dueDate: document.getElementById("hw-due").value,
-                title: document.getElementById("hw-title").value.trim(),
-                desc: document.getElementById("hw-desc").value.trim(),
-                fileName: file ? file.name : "",
-                fileData
-            };
+            const h = { id: "HW-" + Date.now(), class: document.getElementById("hw-class").value, subject: document.getElementById("hw-subject").value.trim(), dueDate: document.getElementById("hw-due").value, title: document.getElementById("hw-title").value.trim(), desc: document.getElementById("hw-desc").value.trim(), fileName: file ? file.name : "", fileData };
             STATE.homeworkDiary.unshift(h);
             safeSaveLocal("shiksha_homework", STATE.homeworkDiary);
             e.target.reset();
@@ -2095,15 +2514,7 @@
         async function saveTimetableEntry(e) {
             if (e && e.preventDefault) e.preventDefault();
             if (!["admin", "teacher"].includes(STATE.currentRole)) return;
-            const t = {
-                id: "TT-" + Date.now(),
-                class: document.getElementById("tt-class").value,
-                day: document.getElementById("tt-day").value,
-                subject: document.getElementById("tt-subject").value.trim(),
-                startTime: document.getElementById("tt-start").value,
-                endTime: document.getElementById("tt-end").value,
-                teacher: document.getElementById("tt-teacher").value || "Faculty"
-            };
+            const t = { id: "TT-" + Date.now(), class: document.getElementById("tt-class").value, day: document.getElementById("tt-day").value, subject: document.getElementById("tt-subject").value.trim(), startTime: document.getElementById("tt-start").value, endTime: document.getElementById("tt-end").value, teacher: document.getElementById("tt-teacher").value || "Faculty" };
             STATE.timetable.push(t);
             safeSaveLocal("shiksha_timetable", STATE.timetable);
             e.target.reset();
@@ -2135,13 +2546,17 @@
 
         async function submitLeaveRequest(e) {
             if (e && e.preventDefault) e.preventDefault();
-            const selId = document.getElementById("leave-stu-select")?.value || STATE.currentStudentId || "";
-            const stu = STATE.students.find((x) => String(getStuId(x)) === String(selId));
+            const rawVal = document.getElementById("leave-applicant-select")?.value || "";
+            const isTeacher = rawVal.startsWith("FAC:") || STATE.currentRole === "teacher";
+            const cleanVal = rawVal.replace(/^(STU:|FAC:)/, "");
+            const stu = !isTeacher ? STATE.students.find((x) => String(getStuId(x)) === String(cleanVal || STATE.currentStudentId)) : null;
+            const fac = isTeacher ? getUniqueTeachers().find((x) => getFacKey(x) === cleanVal || cleanPhone(x.phone) === cleanPhone(STATE.currentUserPhone)) : null;
+
             const reqObj = {
                 id: "LV-" + Date.now(),
-                studentId: stu ? getStuId(stu) : selId,
-                studentName: stu ? getStuName(stu) : "Student",
-                class: stu ? getStuClass(stu) : "",
+                applicantType: isTeacher ? "Teacher" : "Student",
+                studentId: stu ? getStuId(stu) : (fac ? getFacKey(fac) : cleanVal),
+                studentName: stu ? getStuName(stu) : (fac ? getFacName(fac) : "Applicant"),
                 fromDate: document.getElementById("leave-from").value,
                 toDate: document.getElementById("leave-to").value,
                 reason: document.getElementById("leave-reason").value.trim(),
@@ -2152,26 +2567,31 @@
             e.target.reset();
             renderLeaveRequests();
             await postToCloud({ action: "addLeaveRequest", leave: reqObj });
-            alert("Leave request submitted!");
+            alert("Leave request submitted to Admin!");
         }
 
         async function updateLeaveStatus(id, status) {
-            if (!["admin", "teacher"].includes(STATE.currentRole)) return;
+            if (STATE.currentRole !== "admin") return alert("Sirf Admin leave approve ya reject kar sakta hai.");
             const lv = STATE.leaveRequests.find((x) => String(x.id) === String(id));
             if (!lv) return;
             lv.status = status;
             if (status === "Approved" && lv.studentId) {
-                if (!STATE.attendanceLogs[lv.studentId]) STATE.attendanceLogs[lv.studentId] = { daily: {} };
-                if (!STATE.attendanceLogs[lv.studentId].daily) STATE.attendanceLogs[lv.studentId].daily = {};
                 let cur = new Date((lv.fromDate || getTodayKey()) + "T12:00:00");
                 const end = new Date((lv.toDate || lv.fromDate || getTodayKey()) + "T12:00:00");
                 while (cur <= end) {
                     const dk = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
-                    STATE.attendanceLogs[lv.studentId].daily[dk] = "L";
+                    if (lv.applicantType === "Teacher") {
+                        if (!STATE.facultyAttendanceLogs[lv.studentId]) STATE.facultyAttendanceLogs[lv.studentId] = {};
+                        STATE.facultyAttendanceLogs[lv.studentId][dk] = { status: "Leave", inTime: "", outTime: "", remark: "Approved Leave" };
+                    } else {
+                        if (!STATE.attendanceLogs[lv.studentId]) STATE.attendanceLogs[lv.studentId] = { daily: {} };
+                        if (!STATE.attendanceLogs[lv.studentId].daily) STATE.attendanceLogs[lv.studentId].daily = {};
+                        STATE.attendanceLogs[lv.studentId].daily[dk] = "L";
+                    }
                     cur.setDate(cur.getDate() + 1);
                 }
                 safeSaveLocal("shiksha_att_logs", STATE.attendanceLogs);
-                await postToCloud({ action: "saveAttendance", logs: STATE.attendanceLogs });
+                safeSaveLocal("shiksha_fac_att_logs", STATE.facultyAttendanceLogs);
             }
             safeSaveLocal("shiksha_leave_requests", STATE.leaveRequests);
             renderAllViews();
@@ -2180,19 +2600,29 @@
 
         function renderLeaveRequests() {
             const box = document.getElementById("leave-requests-list");
-            const picker = document.getElementById("leave-stu-select");
+            const picker = document.getElementById("leave-applicant-select");
             if (picker) {
-                picker.innerHTML = STATE.students.map((s) => `<option value="${esc(getStuId(s))}">${esc(getStuName(s))} (${esc(getStuId(s))})</option>`).join("");
+                if (STATE.currentRole === "teacher") {
+                    picker.innerHTML = getUniqueTeachers().map((t) => `<option value="FAC:${esc(getFacKey(t))}">Teacher: ${esc(getFacName(t))}</option>`).join("");
+                } else if (STATE.currentRole === "parent") {
+                    const s = STATE.students.find((x) => getStuId(x) === STATE.currentStudentId);
+                    picker.innerHTML = s ? `<option value="STU:${esc(getStuId(s))}">${esc(getStuName(s))} (${esc(getStuId(s))})</option>` : "";
+                } else {
+                    picker.innerHTML = [
+                        ...STATE.students.map((s) => `<option value="STU:${esc(getStuId(s))}">Student: ${esc(getStuName(s))} (${esc(getStuId(s))})</option>`),
+                        ...getUniqueTeachers().map((t) => `<option value="FAC:${esc(getFacKey(t))}">Teacher: ${esc(getFacName(t))}</option>`)
+                    ].join("");
+                }
             }
             if (!box) return;
             let list = STATE.leaveRequests;
             if (STATE.currentRole === "parent") list = list.filter((x) => String(x.studentId).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
             box.innerHTML = list.map((l) => `
                 <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div><b class="text-white">${esc(l.studentName || "Student")}</b> (${esc(l.fromDate)} to ${esc(l.toDate)}) — ${esc(l.reason)} • <span class="font-black ${l.status === "Approved" ? "text-emerald-400" : (l.status === "Rejected" ? "text-rose-400" : "text-amber-400")}">${esc(l.status)}</span></div>
-                    ${["admin", "teacher"].includes(STATE.currentRole) ? `
+                    <div><span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 font-bold mr-1">${esc(l.applicantType || "Student")}</span><b class="text-white">${esc(l.studentName || "Applicant")}</b> (${esc(l.fromDate)} to ${esc(l.toDate)}) — ${esc(l.reason)} • <span class="font-black ${l.status === "Approved" ? "text-emerald-400" : (l.status === "Rejected" ? "text-rose-400" : "text-amber-400")}">${esc(l.status)}</span></div>
+                    ${STATE.currentRole === "admin" ? `
                         <div class="flex gap-1.5">
-                            <button type="button" onclick="updateLeaveStatus('${l.id}','Approved')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white font-bold">Approve (Auto L)</button>
+                            <button type="button" onclick="updateLeaveStatus('${l.id}','Approved')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white font-bold">Approve</button>
                             <button type="button" onclick="updateLeaveStatus('${l.id}','Rejected')" class="sharp-btn px-2.5 py-1 bg-rose-600 text-white font-bold">Reject</button>
                         </div>
                     ` : ""}
@@ -2207,15 +2637,8 @@
             let link = document.getElementById("inp-note-url").value.trim();
             let fileName = file ? file.name : "";
             if (file) link = await fileToBase64(file);
-            if (!link) return alert("Attach a file (.doc/.docx/.pdf/.jpg/.png) or paste a link.");
-            const note = {
-                id: Date.now(),
-                title: document.getElementById("inp-note-title").value.trim(),
-                class: document.getElementById("inp-note-class").value,
-                subject: document.getElementById("inp-note-subject").value.trim(),
-                link, fileName,
-                date: new Date().toLocaleDateString("en-IN")
-            };
+            if (!link) return alert("Attach a file or paste a link.");
+            const note = { id: Date.now(), title: document.getElementById("inp-note-title").value.trim(), class: document.getElementById("inp-note-class").value, subject: document.getElementById("inp-note-subject").value.trim(), link, fileName, date: new Date().toLocaleDateString("en-IN") };
             STATE.materials.unshift(note);
             safeSaveLocal("shiksha_materials", STATE.materials);
             e.target.reset();
@@ -2244,7 +2667,7 @@
         }
 
         function openUploadGalleryModal() {
-            if (STATE.currentRole !== "admin") return alert("Admin login required to upload gallery media.");
+            if (STATE.currentRole !== "admin") return alert("Admin login required.");
             openModal("modal-upload-gallery");
         }
 
@@ -2254,16 +2677,8 @@
             const file = document.getElementById("gal-file-input").files[0];
             let url = document.getElementById("gal-url-input").value.trim();
             if (file) url = await fileToBase64(file);
-            if (!url) return alert("Please choose a photo/video file or enter a URL.");
-            const item = {
-                id: Date.now(),
-                folder: document.getElementById("gal-folder-name").value.trim() || "Campus",
-                title: document.getElementById("gal-item-title").value.trim(),
-                type: document.getElementById("gal-media-type").value,
-                privacy: document.getElementById("gal-privacy").value,
-                url,
-                date: new Date().toLocaleDateString("en-IN")
-            };
+            if (!url) return alert("Choose a file or enter a URL.");
+            const item = { id: Date.now(), folder: document.getElementById("gal-folder-name").value.trim() || "Campus", title: document.getElementById("gal-item-title").value.trim(), type: document.getElementById("gal-media-type").value, privacy: document.getElementById("gal-privacy").value, url, date: new Date().toLocaleDateString("en-IN") };
             STATE.gallery.unshift(item);
             safeSaveLocal("shiksha_gallery", STATE.gallery);
             e.target.reset();
@@ -2281,13 +2696,10 @@
 
             const folders = ["All", ...new Set(STATE.gallery.map((g) => g.folder || "Campus"))];
             chips.innerHTML = folders.map((f) => `<button type="button" onclick="STATE.selectedGalleryFolder='${f}'; renderGallery();" class="sharp-btn px-3 py-1 font-bold ${STATE.selectedGalleryFolder === f ? "bg-indigo-600 text-white" : "bg-[#0b1329] text-slate-200 border border-slate-800"}">${esc(f)}</button>`).join("");
-
             const list = STATE.selectedGalleryFolder === "All" ? STATE.gallery : STATE.gallery.filter((g) => (g.folder || "Campus") === STATE.selectedGalleryFolder);
             grid.innerHTML = list.map((g) => `
                 <div class="sharp-panel bg-[#0b1226] border-slate-800 p-3 text-white space-y-2">
-                    ${g.type === "video"
-                        ? `<video controls class="w-full h-44 rounded bg-black object-cover"><source src="${g.url}"></video>`
-                        : `<img src="${g.url}" alt="${esc(g.title)}" class="w-full h-44 rounded object-cover border border-slate-800">`}
+                    ${g.type === "video" ? `<video controls class="w-full h-44 rounded bg-black object-cover"><source src="${g.url}"></video>` : `<img src="${g.url}" alt="${esc(g.title)}" class="w-full h-44 rounded object-cover border border-slate-800">`}
                     <div class="flex items-center justify-between text-xs"><span class="text-amber-400 font-bold">${esc(g.folder)}</span><span class="text-slate-400">${esc(g.date || "")}</span></div>
                     <div class="font-bold text-sm">${esc(g.title)}</div>
                 </div>
@@ -2346,7 +2758,7 @@
                     <h4 class="text-sm font-black text-white pt-0.5">${esc(n.title)}</h4>
                     <p class="text-xs text-slate-300 leading-relaxed">${esc(n.desc)}</p>
                     <div class="flex items-center justify-between pt-1 text-[11px] font-bold">
-                        <span class="text-indigo-400">By: ${esc(n.author || "Admin")}</span>
+                        <span class="text-indigo-400">By: Admin</span>
                         ${isStaff ? `<button type="button" onclick="openAddNoticeModal('${n.id}')" class="text-sky-400 hover:underline">Edit</button>` : ""}
                     </div>
                 </div>
@@ -2445,7 +2857,6 @@
             document.getElementById("kpi-total-students-card")?.classList.toggle("hidden", !isStaff);
             document.getElementById("kpi-due-fees-card")?.classList.toggle("hidden", !isAdmin);
             document.getElementById("admin-fee-summary-banner")?.classList.toggle("hidden", !isAdmin);
-            document.getElementById("admin-fee-chart-panel")?.classList.toggle("hidden", !isAdmin);
             document.getElementById("btn-add-teacher-top")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-add-student-top")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-mark-holiday")?.classList.toggle("hidden", !isAdmin);
@@ -2513,8 +2924,9 @@
             renderPublicTeachers();
             renderAttendanceClassChips();
             renderAttendanceList();
+            renderAttendanceReportTable();
             renderFees();
-            renderFeeAnalytics();
+            renderIncomeExpenseModule();
             renderHomeworkDiary();
             renderTimetable();
             renderLeaveRequests();
@@ -2524,11 +2936,21 @@
             updateKpis();
         }
 
-        window.addEventListener("DOMContentLoaded", () => {
+        window.addEventListener("DOMContentLoaded", async () => {
             populateClassDropdowns();
             renderFeeMonthGrid();
-            const dtInp = document.getElementById("att-target-date");
-            if (dtInp && !dtInp.value) dtInp.value = getTodayKey();
+            const today = getTodayKey();
+            const ym = getMonthKey();
+            if (document.getElementById("att-target-date")) document.getElementById("att-target-date").value = today;
+            if (document.getElementById("fac-att-date")) document.getElementById("fac-att-date").value = today;
+            if (document.getElementById("att-rep-month")) document.getElementById("att-rep-month").value = ym;
+            if (document.getElementById("att-rep-from")) document.getElementById("att-rep-from").value = `${ym}-01`;
+            if (document.getElementById("att-rep-to")) document.getElementById("att-rep-to").value = today;
+            if (document.getElementById("fin-month-inp")) document.getElementById("fin-month-inp").value = ym;
+
+            const params = new URLSearchParams(window.location.search);
+            const qrStu = params.get("qr_stu");
+            const qrFac = params.get("qr_fac");
 
             let role = null, phone = null, sid = null;
             try {
@@ -2543,7 +2965,10 @@
             else showPublicSection("home");
 
             renderAllViews();
-            fetchCloudDatabase(false);
+            await fetchCloudDatabase(false);
+
+            if (qrStu) openQrScanProfile("student", qrStu);
+            else if (qrFac) openQrScanProfile("teacher", qrFac);
         });
     </script>
 </body>
