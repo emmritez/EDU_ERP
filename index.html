@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SHIKSHA COACHING INSTITUTE — Smart Web & ERP Portal</title>
+    <title>SHIKSHA Coaching Institute - Official Website & Smart ERP</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='34' fill='white'%3ES%3C/text%3E%3C/svg%3E">
     <meta name="theme-color" content="#080f24">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,13 +12,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow-x: hidden; }
-        .sharp-panel { border-radius: 8px; border-width: 1.5px; }
-        .sharp-btn { border-radius: 6px; }
+        .sharp-panel { border-radius: 10px; border-width: 1.5px; }
+        .sharp-btn { border-radius: 8px; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        body.dark-mode { background: #090d16 !important; color: #e2e8f0 !important; }
-        body.dark-mode .sharp-panel { background: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
-        body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background: #1e293b !important; border-color: #475569 !important; color: #f8fafc !important; }
+        body.light-portal { background: #eef2f6 !important; color: #0f172a !important; }
+        body.light-portal .portal-card { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+        body.light-portal .portal-muted { color: #475569 !important; }
         @media print {
             body * { visibility: hidden !important; }
             #web-id-card-box, #web-id-card-box * { visibility: visible !important; }
@@ -30,30 +30,35 @@
         }
     </style>
 </head>
-<body class="bg-slate-200 text-slate-900 min-h-screen flex flex-col pt-24 pb-16 md:pb-12">
+<body class="bg-[#050914] text-slate-100 min-h-screen flex flex-col pt-24 pb-16 md:pb-12">
 
     <!-- ================= FROZEN TOP HEADER ================= -->
-    <header class="fixed top-0 left-0 right-0 z-50 bg-[#080f24] text-white border-b-2 border-slate-700 shadow-lg">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-slate-800">
+    <header class="fixed top-0 left-0 right-0 z-50 bg-[#080f24] text-white border-b border-slate-800 shadow-xl">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-slate-800/90">
             <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="STATE.currentRole ? openPortalView() : showPublicSection('home')">
-                <div class="sharp-btn w-9 h-9 bg-blue-600 border border-blue-400 flex items-center justify-center font-black text-base text-white shrink-0">S</div>
+                <div class="sharp-btn w-9 h-9 bg-blue-600/20 border border-blue-400/60 flex items-center justify-center font-black text-base text-sky-300 shrink-0">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
                 <div class="truncate">
-                    <span class="text-sm sm:text-base font-black tracking-wide text-white block truncate">SHIKSHA COACHING INSTITUTE</span>
-                    <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider block truncate">Classes 1st to 12th • Panchwati, Jhansi</span>
+                    <span class="text-sm sm:text-base font-black tracking-wide text-white block truncate">SHIKSHA</span>
+                    <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider block truncate">COACHING INSTITUTE</span>
                 </div>
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button type="button" onclick="syncAllUnified(true)" id="global-sync-badge" class="sharp-btn text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 bg-emerald-950/80 px-2.5 py-1.5 border border-emerald-700">
-                    <i class="fa-solid fa-rotate text-[10px]"></i> <span>Sync All</span>
-                </button>
-                <button type="button" onclick="toggleWebTheme()" title="Dark / Light Theme" class="sharp-btn w-8 h-8 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 flex items-center justify-center">
-                    <i id="web-theme-ico" class="fa-solid fa-moon text-xs"></i>
+                <button type="button" onclick="syncAllUnified(true)" id="global-sync-badge" class="sharp-btn text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 bg-emerald-950/70 hover:bg-emerald-900/70 px-2.5 py-1.5 border border-emerald-700/70">
+                    <i class="fa-solid fa-circle-check text-[10px]"></i> <span>Synced</span>
                 </button>
                 <div id="portal-user-badge" class="hidden items-center gap-1.5">
-                    <span id="header-role-pill" class="sharp-btn text-[11px] font-black px-2.5 py-1 bg-blue-600 text-white border border-blue-400">ADMIN</span>
-                    <button type="button" onclick="logout()" title="Logout" class="sharp-btn text-xs px-2.5 py-1.5 bg-rose-700 hover:bg-rose-600 text-white font-bold border border-rose-900">
-                        <i class="fa-solid fa-right-from-bracket"></i>
+                    <span id="header-role-pill" class="sharp-btn text-[11px] font-black px-3 py-1 bg-indigo-950 text-indigo-200 border border-indigo-500/60">ADMIN</span>
+                    <button type="button" onclick="togglePortalTheme()" title="Toggle Theme" class="sharp-btn w-8 h-8 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 flex items-center justify-center">
+                        <i id="portal-theme-icon" class="fa-solid fa-moon text-xs"></i>
+                    </button>
+                    <button type="button" onclick="openLoginGateway()" title="Switch Account" class="sharp-btn w-8 h-8 bg-amber-950/70 hover:bg-amber-900/70 text-amber-300 border border-amber-600/60 flex items-center justify-center">
+                        <i class="fa-solid fa-key text-xs"></i>
+                    </button>
+                    <button type="button" onclick="logout()" title="Logout" class="sharp-btn w-8 h-8 bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/70 flex items-center justify-center">
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
                     </button>
                 </div>
                 <button type="button" id="btn-header-login" onclick="openLoginGateway()" class="sharp-btn text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold px-3.5 py-1.5 border border-blue-400 flex items-center gap-1.5">
@@ -62,24 +67,24 @@
             </div>
         </div>
 
-        <div class="bg-slate-900 h-10 flex items-center">
+        <div class="bg-[#0b132b] h-10 flex items-center">
             <div class="max-w-7xl mx-auto px-3 sm:px-6 w-full flex items-center justify-between gap-2 overflow-x-auto hide-scrollbar text-xs font-bold">
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <button type="button" onclick="STATE.currentRole ? openPortalView() : showPublicSection('home')" class="sharp-btn text-white bg-blue-600 hover:bg-blue-500 px-2.5 py-1 flex items-center gap-1">
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="STATE.currentRole ? openPortalView() : showPublicSection('home')" class="sharp-btn text-white bg-indigo-600 hover:bg-indigo-500 px-3 py-1 flex items-center gap-1.5">
                         <i class="fa-solid fa-house"></i> <span>Home</span>
                     </button>
-                    <button type="button" onclick="showPublicSection('gallery')" class="sharp-btn text-slate-200 hover:text-white px-2.5 py-1 hover:bg-slate-800 flex items-center gap-1">
+                    <button type="button" onclick="showPublicSection('gallery')" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
                         <i class="fa-solid fa-images text-emerald-400"></i> <span>Gallery</span>
                     </button>
-                    <button type="button" id="nav-btn-faculty-dir" onclick="showPublicSection('faculty')" class="sharp-btn text-slate-200 hover:text-white px-2.5 py-1 hover:bg-slate-800 flex items-center gap-1">
+                    <button type="button" id="nav-btn-faculty-dir" onclick="showPublicSection('faculty')" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
                         <i class="fa-solid fa-chalkboard-user text-amber-400"></i> <span>Faculty</span>
                     </button>
-                    <button type="button" onclick="if(STATE.currentRole){ openPortalView(); switchPortalTab('notes'); } else { openLoginGateway(); }" class="sharp-btn text-slate-200 hover:text-white px-2.5 py-1 hover:bg-slate-800 flex items-center gap-1">
-                        <i class="fa-solid fa-book-bookmark text-sky-400"></i> <span>Notes &amp; Files</span>
+                    <button type="button" onclick="if(STATE.currentRole){ openPortalView(); switchPortalTab('notes'); } else { openLoginGateway(); }" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-bookmark text-sky-400"></i> <span>Notes</span>
                     </button>
                 </div>
-                <button type="button" onclick="openUpiQrModal()" class="sharp-btn text-[11px] bg-slate-800 text-emerald-400 border border-slate-600 px-2.5 py-1 hover:bg-slate-700 flex items-center gap-1 shrink-0">
-                    <i class="fa-solid fa-qrcode"></i> <span>Pay Fee QR</span>
+                <button type="button" onclick="openUpiQrModal()" class="sharp-btn text-[11px] bg-slate-900 text-emerald-400 border border-slate-700 px-2.5 py-1 hover:bg-slate-800 flex items-center gap-1 shrink-0">
+                    <i class="fa-solid fa-qrcode"></i> <span>Pay QR</span>
                 </button>
             </div>
         </div>
@@ -87,7 +92,7 @@
 
     <!-- ================= APP-TO-APP CALL OVERLAY MODAL ================= -->
     <div id="modal-app-call" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="sharp-panel bg-[#080f24] border-slate-600 text-white w-full max-w-sm p-6 shadow-2xl text-center space-y-5">
+        <div class="sharp-panel bg-[#080f24] border-slate-700 text-white w-full max-w-sm p-6 shadow-2xl text-center space-y-5">
             <div class="inline-block px-3 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] font-black uppercase tracking-wider">
                 SHIKSHA App-to-App Voice Call
             </div>
@@ -111,36 +116,36 @@
     </div>
 
     <!-- ================= MOBILE LOGIN SCREEN ================= -->
-    <div id="mobile-login-screen" class="md:hidden flex-1 flex flex-col justify-center p-4 bg-slate-950 w-full">
-        <div class="sharp-panel bg-slate-900 border-slate-700 p-5 shadow-2xl w-full space-y-4">
+    <div id="mobile-login-screen" class="md:hidden flex-1 flex flex-col justify-center p-4 bg-[#050914] w-full">
+        <div class="sharp-panel bg-[#0b1226] border-slate-800 p-5 shadow-2xl w-full space-y-4">
             <div class="text-center">
-                <div class="sharp-btn w-14 h-14 mx-auto mb-2 bg-blue-600 border border-blue-400 flex items-center justify-center font-black text-2xl text-white">S</div>
+                <div class="sharp-btn w-14 h-14 mx-auto mb-2 bg-blue-600/20 border border-blue-400/60 flex items-center justify-center font-black text-2xl text-sky-300">S</div>
                 <h2 class="text-base font-black text-white">SHIKSHA COACHING INSTITUTE</h2>
-                <p class="text-xs text-sky-400 font-bold">Smart Web &amp; ERP Portal</p>
+                <p class="text-xs text-sky-400 font-bold">Official Website &amp; Smart ERP</p>
             </div>
-            <div class="grid grid-cols-3 gap-1 p-1 bg-slate-950 rounded-lg text-xs font-bold border border-slate-800">
-                <button type="button" onclick="setLoginRole('admin')" id="m-role-btn-admin" class="sharp-btn py-2 bg-blue-600 text-white">Admin</button>
+            <div class="grid grid-cols-3 gap-1 p-1 bg-[#050914] rounded-lg text-xs font-bold border border-slate-800">
+                <button type="button" onclick="setLoginRole('admin')" id="m-role-btn-admin" class="sharp-btn py-2 bg-indigo-600 text-white">Admin</button>
                 <button type="button" onclick="setLoginRole('teacher')" id="m-role-btn-teacher" class="sharp-btn py-2 text-slate-300">Teacher</button>
                 <button type="button" onclick="setLoginRole('parent')" id="m-role-btn-parent" class="sharp-btn py-2 text-slate-300">Student</button>
             </div>
             <form onsubmit="handleSecureLogin(event, 'mobile')" class="space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-200 mb-1">Registered Mobile Number</label>
-                    <input type="tel" id="m-login-mobile" maxlength="10" placeholder="10-digit mobile" required class="sharp-btn w-full bg-slate-950 border border-slate-600 text-white px-3 py-2 text-sm font-semibold">
+                    <input type="tel" id="m-login-mobile" maxlength="10" placeholder="10-digit mobile" required class="sharp-btn w-full bg-[#050914] border border-slate-700 text-white px-3 py-2 text-sm font-semibold">
                 </div>
-                <div id="m-student-picker-box" class="hidden space-y-1 p-2 bg-slate-950 rounded border border-blue-800">
+                <div id="m-student-picker-box" class="hidden space-y-1 p-2 bg-[#050914] rounded border border-blue-800">
                     <span class="text-[11px] font-bold text-sky-400 block">Select Student Account:</span>
                     <div id="m-student-picker-list" class="space-y-1 max-h-28 overflow-y-auto"></div>
                     <input type="hidden" id="m-selected-student-id">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-200 mb-1">Password</label>
-                    <input type="password" id="m-login-password" placeholder="••••••••" required class="sharp-btn w-full bg-slate-950 border border-slate-600 text-white px-3 py-2 text-sm font-semibold">
+                    <input type="password" id="m-login-password" placeholder="••••••••" required class="sharp-btn w-full bg-[#050914] border border-slate-700 text-white px-3 py-2 text-sm font-semibold">
                 </div>
                 <div id="m-auth-error-box" class="hidden p-2 bg-rose-950 border border-rose-700 rounded text-xs text-rose-200 text-center font-bold">
                     <span id="m-auth-error-msg"></span>
                 </div>
-                <button type="submit" class="sharp-btn w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm border border-blue-400">
+                <button type="submit" class="sharp-btn w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm border border-indigo-400">
                     <i class="fa-solid fa-lock mr-1"></i> Secure Login
                 </button>
             </form>
@@ -149,10 +154,10 @@
 
     <!-- ================= DESKTOP PUBLIC LANDING ================= -->
     <div id="view-public" class="hidden md:flex flex-1 flex-col w-full">
-        <section class="py-12 bg-gradient-to-b from-slate-950 to-slate-900 border-b-2 border-slate-800">
+        <section class="py-12 bg-gradient-to-b from-[#080f24] to-[#050914] border-b border-slate-800">
             <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
                 <div>
-                    <div class="sharp-btn inline-flex items-center gap-2 px-3 py-1 bg-blue-950 border border-blue-700 text-sky-300 text-xs font-bold mb-4">
+                    <div class="sharp-btn inline-flex items-center gap-2 px-3 py-1 bg-indigo-950/90 border border-indigo-500/50 text-indigo-200 text-xs font-bold mb-4">
                         <i class="fa-solid fa-graduation-cap"></i> Admissions Open &bull; Classes 1st to 12th
                     </div>
                     <h1 class="text-4xl font-black text-white leading-tight">
@@ -162,19 +167,19 @@
                         Concept-based coaching for CBSE, ICSE, and UP Board (Classes 1st to 12th) with live attendance, behavior tracking, online tests, study notes, and direct teacher-parent app connectivity.
                     </p>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <button type="button" onclick="openLoginGateway()" class="sharp-btn px-5 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm border border-blue-400 flex items-center gap-2">
+                        <button type="button" onclick="openLoginGateway()" class="sharp-btn px-5 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm border border-indigo-400 flex items-center gap-2">
                             <i class="fa-solid fa-user-check"></i> Admin / Teacher / Student Login
                         </button>
-                        <button type="button" onclick="showPublicSection('gallery')" class="sharp-btn px-5 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm flex items-center gap-2">
+                        <button type="button" onclick="showPublicSection('gallery')" class="sharp-btn px-5 py-3 bg-[#0d152a] hover:bg-slate-800 border border-slate-700 text-white font-bold text-sm flex items-center gap-2">
                             <i class="fa-solid fa-images text-emerald-400"></i> Campus Gallery
                         </button>
                     </div>
                 </div>
 
-                <div class="sharp-panel bg-slate-950 border-slate-700 p-5 shadow-xl">
+                <div class="sharp-panel bg-[#0b1226] border-slate-800 p-5 shadow-xl">
                     <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
                         <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-bullhorn text-amber-400"></i> Latest Institute Notices
+                            <i class="fa-solid fa-bullhorn text-amber-400"></i> Important Notices
                         </h3>
                     </div>
                     <div id="pub-notices-container" class="space-y-2.5 max-h-60 overflow-y-auto"></div>
@@ -183,22 +188,22 @@
         </section>
 
         <section class="py-8 max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
-            <div class="sharp-panel bg-slate-950 border-slate-700 p-4">
+            <div class="sharp-panel bg-[#0b1226] border-slate-800 p-4">
                 <p class="text-xs uppercase font-bold text-slate-400">Active Students</p>
                 <h4 id="pub-stat-students" class="text-2xl font-black text-white mt-1">0</h4>
                 <span class="text-xs text-emerald-400 font-bold">Classes 1st – 12th</span>
             </div>
-            <div class="sharp-panel bg-slate-950 border-slate-700 p-4">
+            <div class="sharp-panel bg-[#0b1226] border-slate-800 p-4">
                 <p class="text-xs uppercase font-bold text-slate-400">Faculty Members</p>
                 <h4 id="pub-stat-teachers" class="text-2xl font-black text-sky-400 mt-1">0</h4>
                 <span class="text-xs text-slate-300 font-bold">Verified Mentors</span>
             </div>
-            <div class="sharp-panel bg-slate-950 border-slate-700 p-4">
+            <div class="sharp-panel bg-[#0b1226] border-slate-800 p-4">
                 <p class="text-xs uppercase font-bold text-slate-400">Official Fee UPI</p>
                 <p class="text-sm font-mono font-bold text-emerald-400 mt-1">shikshajhs@ptyes</p>
                 <button type="button" onclick="openUpiQrModal()" class="text-xs text-sky-400 font-bold hover:underline mt-1">Scan QR Code &rarr;</button>
             </div>
-            <div class="sharp-panel bg-slate-950 border-slate-700 p-4">
+            <div class="sharp-panel bg-[#0b1226] border-slate-800 p-4">
                 <p class="text-xs uppercase font-bold text-slate-400">Campus Location</p>
                 <p class="text-sm font-bold text-white mt-1">Panchwati, Jhansi</p>
                 <span class="text-xs text-slate-300">CBSE, ICSE &amp; UP Board</span>
@@ -207,18 +212,18 @@
     </div>
 
     <!-- ================= GALLERY VIEW ================= -->
-    <div id="view-gallery" class="hidden flex-1 flex flex-col bg-slate-900 py-5 w-full">
+    <div id="view-gallery" class="hidden flex-1 flex flex-col bg-[#050914] py-5 w-full">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-700">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
                 <div>
                     <span class="text-xs font-bold uppercase text-sky-400">Campus Moments &amp; Events</span>
                     <h2 class="text-xl font-black text-white">SHIKSHA Gallery</h2>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" id="btn-admin-upload-gallery" onclick="openUploadGalleryModal()" class="sharp-btn text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold px-3.5 py-2 border border-blue-400">
+                    <button type="button" id="btn-admin-upload-gallery" onclick="openUploadGalleryModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-2 border border-indigo-400">
                         <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload Photo / Video
                     </button>
-                    <button type="button" onclick="exitGalleryView()" class="sharp-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-2 border border-slate-600">
+                    <button type="button" onclick="exitGalleryView()" class="sharp-btn text-xs bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold px-3.5 py-2 border border-slate-700">
                         <i class="fa-solid fa-arrow-left mr-1"></i> Back
                     </button>
                 </div>
@@ -229,11 +234,11 @@
     </div>
 
     <!-- ================= PUBLIC FACULTY VIEW ================= -->
-    <div id="view-public-faculty" class="hidden flex-1 flex flex-col bg-slate-900 py-5 w-full">
+    <div id="view-public-faculty" class="hidden flex-1 flex flex-col bg-[#050914] py-5 w-full">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-700">
-                <h2 class="text-xl font-black text-white">Our Faculty (SHIKSHA COACHING INSTITUTE)</h2>
-                <button type="button" onclick="STATE.currentRole ? openPortalView() : showPublicSection('home')" class="sharp-btn text-xs bg-slate-800 text-slate-200 font-bold px-3.5 py-2 border border-slate-600">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h2 class="text-xl font-black text-white">Our Faculty (SHIKSHA Coaching Institute)</h2>
+                <button type="button" onclick="STATE.currentRole ? openPortalView() : showPublicSection('home')" class="sharp-btn text-xs bg-slate-900 text-slate-200 font-bold px-3.5 py-2 border border-slate-700">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Back
                 </button>
             </div>
@@ -241,108 +246,136 @@
         </div>
     </div>
 
-    <!-- ================= UNIFIED PORTAL VIEW ================= -->
-    <div id="view-portal" class="hidden flex-1 bg-slate-200 md:py-4 md:px-6 w-full">
-        <div class="max-w-7xl mx-auto sharp-panel bg-slate-100 min-h-[calc(100vh-9.5rem)] shadow-xl flex flex-col md:flex-row overflow-hidden text-slate-900 border-slate-500 w-full">
+    <!-- ================= UNIFIED DARK-NAVY PORTAL VIEW ================= -->
+    <div id="view-portal" class="hidden flex-1 bg-[#050914] md:py-4 md:px-6 w-full">
+        <div class="max-w-7xl mx-auto sharp-panel portal-card bg-[#070d1d] min-h-[calc(100vh-9.5rem)] shadow-2xl flex flex-col md:flex-row overflow-hidden text-slate-100 border-slate-800 w-full">
 
-            <aside class="hidden md:flex flex-col justify-between w-60 bg-[#080f24] p-3 border-r-2 border-slate-800 text-white shrink-0">
-                <div class="space-y-3">
-                    <div class="sharp-btn p-3 bg-slate-900 border border-slate-700">
-                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Logged In Role</span>
-                        <span id="portal-role-pill-side" class="text-sm font-black text-sky-400">ADMIN</span>
+            <aside class="hidden md:flex flex-col justify-between w-64 bg-[#080f24] p-3.5 border-r border-slate-800 text-white shrink-0">
+                <div class="space-y-4">
+                    <div class="sharp-btn p-3.5 bg-[#0e1730] border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">LOGGED IN AS</span>
+                            <span id="portal-role-pill-side" class="text-sm font-black text-indigo-300 mt-0.5 block">ADMIN</span>
+                        </div>
+                        <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-amber-400 text-xs">
+                            <i class="fa-solid fa-key"></i>
+                        </div>
                     </div>
-                    <nav id="desktop-sidebar-nav" class="space-y-1 font-bold text-xs"></nav>
+                    <nav id="desktop-sidebar-nav" class="space-y-1.5 font-bold text-xs"></nav>
                 </div>
-                <button type="button" onclick="logout()" class="sharp-btn w-full flex items-center gap-2 px-3.5 py-2.5 text-xs bg-rose-700 hover:bg-rose-600 text-white font-bold border border-rose-900">
+                <button type="button" onclick="logout()" class="sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 font-bold border border-rose-800/60">
                     <i class="fa-solid fa-right-from-bracket w-4"></i> Logout
                 </button>
             </aside>
 
             <div class="flex-1 flex flex-col min-w-0 w-full">
-                <div id="portal-scroll-body" class="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 w-full">
+                <div id="portal-scroll-body" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-5 w-full">
 
-                    <!-- TAB: HOME -->
-                    <section id="portal-tab-home" class="space-y-4">
-                        <div class="sharp-panel bg-gradient-to-r from-blue-700 to-blue-800 border-blue-950 text-white p-5 flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h2 id="portal-welcome-title" class="text-xl font-black">Welcome to SHIKSHA COACHING INSTITUTE</h2>
-                                <p class="text-xs text-blue-100 mt-0.5">Classes 1st to 12th • View &amp; Modify Profiles + Full Cloud Sync</p>
+                    <!-- TAB: HOME & NOTICES -->
+                    <section id="portal-tab-home" class="space-y-5">
+                        <!-- Social Channels Bar -->
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black uppercase tracking-wider text-sky-400">SHIKSHA OFFICIAL SOCIAL CHANNELS</span>
+                                <button type="button" onclick="openPdfReportModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-1.5 border border-indigo-400/50 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-pdf"></i> <span>PDF Report</span>
+                                </button>
                             </div>
-                            <button type="button" onclick="openPdfReportModal()" class="sharp-btn text-xs bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 border border-slate-700">
-                                <i class="fa-solid fa-file-pdf mr-1 text-rose-400"></i> Progress PDF
-                            </button>
-                        </div>
-
-                        <div id="portal-kpis-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            <div id="kpi-total-students-card" class="sharp-panel bg-white border-slate-500 p-4 flex items-center justify-between">
-                                <div>
-                                    <p class="text-xs text-slate-600 uppercase font-bold">Active Students</p>
-                                    <p id="kpi-total-students" class="text-2xl font-black text-slate-950 mt-0.5">0</p>
-                                </div>
-                                <div class="sharp-btn w-9 h-9 bg-blue-100 text-blue-700 border border-blue-300 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
-                            </div>
-                            <div class="sharp-panel bg-white border-slate-500 p-4 flex items-center justify-between">
-                                <div>
-                                    <p id="kpi-present-label" class="text-xs text-slate-600 uppercase font-bold">Present Today</p>
-                                    <p id="kpi-present-count" class="text-2xl font-black text-emerald-700 mt-0.5">0</p>
-                                </div>
-                                <div class="sharp-btn w-9 h-9 bg-emerald-100 text-emerald-700 border border-emerald-300 flex items-center justify-center"><i class="fa-solid fa-user-check"></i></div>
-                            </div>
-                            <div id="kpi-due-fees-card" class="sharp-panel bg-white border-slate-500 p-4 flex items-center justify-between col-span-2 sm:col-span-1">
-                                <div>
-                                    <p class="text-xs text-slate-600 uppercase font-bold">Total Due Fees</p>
-                                    <p id="kpi-due-fees" class="text-2xl font-black text-rose-700 mt-0.5">₹0</p>
-                                </div>
-                                <div class="sharp-btn w-9 h-9 bg-rose-100 text-rose-700 border border-rose-300 flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-bold">
+                                <a href="https://youtube.com/@shikshajhs" target="_blank" rel="noopener" class="sharp-btn py-2.5 px-4 bg-[#1c0c14] hover:bg-[#2a101d] border border-rose-900/60 text-rose-300 flex items-center justify-center gap-2">
+                                    <i class="fa-brands fa-youtube text-rose-500 text-sm"></i> <span>YouTube</span>
+                                </a>
+                                <a href="https://facebook.com/shikshajhs" target="_blank" rel="noopener" class="sharp-btn py-2.5 px-4 bg-[#0d1930] hover:bg-[#142547] border border-blue-900/60 text-sky-300 flex items-center justify-center gap-2">
+                                    <i class="fa-brands fa-facebook text-blue-400 text-sm"></i> <span>Facebook</span>
+                                </a>
+                                <a href="https://whatsapp.com" target="_blank" rel="noopener" class="sharp-btn py-2.5 px-4 bg-[#0b2019] hover:bg-[#103025] border border-emerald-900/60 text-emerald-300 flex items-center justify-center gap-2">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> <span>WhatsApp</span>
+                                </a>
                             </div>
                         </div>
 
-                        <div class="sharp-panel bg-white border-slate-500 p-4 space-y-2.5">
-                            <span id="role-menu-heading" class="text-xs font-black uppercase text-slate-800 block">Quick Access Modules</span>
-                            <div id="role-quick-menu-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-                        </div>
-
-                        <div id="parent-growth-analytics-section" class="hidden sharp-panel bg-white border-slate-500 p-4 space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-300 pb-2">
-                                <h3 id="growth-student-title" class="text-sm font-black text-slate-950">Student Progressive &amp; Behavior Report</h3>
-                                <span id="behavior-badge-pill" class="sharp-btn text-xs font-black px-2.5 py-0.5 bg-emerald-100 text-emerald-900 border border-emerald-400">0 Green | 0 Red</span>
-                            </div>
-                            <p id="auto-remark-text" class="text-xs font-semibold text-slate-800"></p>
-                            <div id="parent-behavior-remarks-list" class="space-y-1.5"></div>
-                        </div>
-
-                        <div class="sharp-panel bg-white border-slate-500 p-4">
-                            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-300">
-                                <h3 class="text-sm font-black uppercase text-slate-950"><i class="fa-solid fa-bullhorn text-rose-600 mr-1.5"></i> Important Notices</h3>
-                                <button type="button" id="btn-portal-add-notice" onclick="openAddNoticeModal()" class="sharp-btn text-xs bg-blue-600 text-white px-3 py-1.5 font-bold border border-blue-800">
+                        <!-- Important Notices -->
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-5 space-y-3">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                                <h3 class="text-sm font-black uppercase tracking-wide text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-bullhorn text-rose-500"></i> <span>IMPORTANT NOTICES</span>
+                                </h3>
+                                <button type="button" id="btn-portal-add-notice" onclick="openAddNoticeModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 font-bold border border-indigo-400/50">
                                     <i class="fa-solid fa-plus mr-1"></i> Post Notice
                                 </button>
                             </div>
-                            <div id="portal-notices-container" class="space-y-2"></div>
+                            <div id="portal-notices-container" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
                         </div>
 
-                        <div id="admin-teachers-card" class="sharp-panel bg-white border-slate-500 p-4">
-                            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-300">
-                                <h3 id="faculty-card-heading" class="text-sm font-black uppercase text-slate-950"><i class="fa-solid fa-chalkboard-user text-blue-700 mr-1.5"></i> Faculty Directory</h3>
-                                <button type="button" id="btn-add-teacher-top" onclick="openAddTeacherModal()" class="sharp-btn text-xs bg-blue-600 text-white px-3 py-1.5 font-bold border border-blue-800">
+                        <!-- Admin / Role Control Panel & KPIs -->
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span id="role-menu-heading" class="text-xs font-black uppercase tracking-wider text-slate-300">ADMIN CONTROL PANEL &amp; MODULES</span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700">Role-Isolated</span>
+                            </div>
+
+                            <div id="portal-kpis-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div id="kpi-total-students-card" class="sharp-btn bg-[#070d1d] border border-slate-800 p-3.5 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[11px] text-slate-400 uppercase font-bold">Active Students</p>
+                                        <p id="kpi-total-students" class="text-xl font-black text-white mt-0.5">0</p>
+                                    </div>
+                                    <div class="w-9 h-9 rounded-lg bg-blue-950 text-sky-400 border border-blue-800/60 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+                                </div>
+                                <div class="sharp-btn bg-[#070d1d] border border-slate-800 p-3.5 flex items-center justify-between">
+                                    <div>
+                                        <p id="kpi-present-label" class="text-[11px] text-slate-400 uppercase font-bold">Present Today</p>
+                                        <p id="kpi-present-count" class="text-xl font-black text-emerald-400 mt-0.5">0</p>
+                                    </div>
+                                    <div class="w-9 h-9 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-800/60 flex items-center justify-center"><i class="fa-solid fa-user-check"></i></div>
+                                </div>
+                                <div id="kpi-due-fees-card" class="sharp-btn bg-[#070d1d] border border-slate-800 p-3.5 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[11px] text-slate-400 uppercase font-bold">Total Due Fees</p>
+                                        <p id="kpi-due-fees" class="text-xl font-black text-rose-400 mt-0.5">₹0</p>
+                                    </div>
+                                    <div class="w-9 h-9 rounded-lg bg-rose-950 text-rose-400 border border-rose-800/60 flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                                </div>
+                            </div>
+
+                            <div id="role-quick-menu-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                        </div>
+
+                        <!-- Student / Parent Behavior Report -->
+                        <div id="parent-growth-analytics-section" class="hidden sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                                <h3 id="growth-student-title" class="text-sm font-black text-white">Student Progressive &amp; Behavior Report</h3>
+                                <span id="behavior-badge-pill" class="sharp-btn text-xs font-black px-2.5 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-700">0 Green | 0 Red</span>
+                            </div>
+                            <p id="auto-remark-text" class="text-xs font-semibold text-slate-300"></p>
+                            <div id="parent-behavior-remarks-list" class="space-y-1.5"></div>
+                        </div>
+
+                        <!-- Faculty Directory Card -->
+                        <div id="admin-teachers-card" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-5 space-y-3">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                                <h3 id="faculty-card-heading" class="text-sm font-black uppercase text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-chalkboard-user text-sky-400"></i> <span>Faculty Directory</span>
+                                </h3>
+                                <button type="button" id="btn-add-teacher-top" onclick="openAddTeacherModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 font-bold border border-indigo-400/50">
                                     <i class="fa-solid fa-user-plus mr-1"></i> Add Faculty
                                 </button>
                             </div>
-                            <div id="teachers-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+                            <div id="teachers-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                         </div>
                     </section>
 
-                    <!-- TAB: STUDENTS, BEHAVIOR & 86x54mm ID CARD -->
+                    <!-- TAB: STUDENT DIRECTORY, BEHAVIOR & 86x54mm ID CARD -->
                     <section id="portal-tab-students" class="hidden space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 id="students-tab-heading" class="text-sm font-black uppercase text-slate-950">Student Records (Classes 1st – 12th)</h3>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <div id="student-status-filter-bar" class="flex bg-slate-300 p-1 rounded text-xs font-bold">
-                                    <button type="button" onclick="setStudentStatusFilter('active')" id="btn-filter-active" class="sharp-btn px-2.5 py-1 bg-blue-600 text-white">Active</button>
-                                    <button type="button" onclick="setStudentStatusFilter('inactive')" id="btn-filter-inactive" class="sharp-btn px-2.5 py-1 text-slate-900">Inactive</button>
-                                    <button type="button" onclick="setStudentStatusFilter('all')" id="btn-filter-all" class="sharp-btn px-2.5 py-1 text-slate-900">All</button>
+                            <h3 id="students-tab-heading" class="text-sm font-black uppercase text-white">Student Directory (Classes 1st – 12th)</h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div id="student-status-filter-bar" class="flex bg-[#0b1329] border border-slate-700 p-1 rounded-lg text-xs font-bold">
+                                    <button type="button" onclick="setStudentStatusFilter('active')" id="btn-filter-active" class="sharp-btn px-2.5 py-1 bg-indigo-600 text-white">Active</button>
+                                    <button type="button" onclick="setStudentStatusFilter('inactive')" id="btn-filter-inactive" class="sharp-btn px-2.5 py-1 text-slate-300">Inactive</button>
+                                    <button type="button" onclick="setStudentStatusFilter('all')" id="btn-filter-all" class="sharp-btn px-2.5 py-1 text-slate-300">All</button>
                                 </div>
-                                <button type="button" id="btn-add-student-top" onclick="openAddStudentModal()" class="sharp-btn text-xs bg-blue-600 text-white font-bold px-3.5 py-1.5 border border-blue-800">
+                                <button type="button" id="btn-add-student-top" onclick="openAddStudentModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-1.5 border border-indigo-400/50">
                                     <i class="fa-solid fa-user-plus mr-1"></i> Add Student
                                 </button>
                             </div>
@@ -350,24 +383,24 @@
 
                         <div id="students-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
-                        <div class="sharp-panel bg-white border-slate-500 p-4 space-y-3">
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <h4 class="text-xs font-black uppercase text-slate-950">Student Smart ID Card (86×54 mm)</h4>
-                                    <p class="text-[11px] text-slate-600">Tap any student above to generate Live QR &amp; print/download ID card</p>
+                                    <h4 class="text-xs font-black uppercase text-white">Student Smart ID Card (86×54 mm)</h4>
+                                    <p class="text-[11px] text-slate-400">Tap any student above to generate Live QR &amp; print/download ID card</p>
                                 </div>
                                 <div class="flex gap-2">
-                                    <button type="button" onclick="window.print()" class="sharp-btn text-xs bg-slate-900 text-white font-bold px-3 py-1.5 border border-slate-950">
+                                    <button type="button" onclick="window.print()" class="sharp-btn text-xs bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1.5 border border-slate-600">
                                         <i class="fa-solid fa-print mr-1"></i> Print Card
                                     </button>
-                                    <button type="button" onclick="downloadWebIdCardPdf()" class="sharp-btn text-xs bg-blue-600 text-white font-bold px-3 py-1.5 border border-blue-800">
+                                    <button type="button" onclick="downloadWebIdCardPdf()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 border border-indigo-400/50">
                                         <i class="fa-solid fa-file-pdf mr-1"></i> Card PDF
                                     </button>
                                 </div>
                             </div>
 
                             <div id="web-id-card-box" style="width:325px;min-height:204px;" class="mx-auto sharp-panel overflow-hidden border-slate-800 bg-white text-slate-950 shadow-md flex flex-col justify-between">
-                                <div class="bg-gradient-to-r from-blue-700 to-blue-800 text-white px-3 py-2 flex items-center justify-between">
+                                <div class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white px-3 py-2 flex items-center justify-between">
                                     <div>
                                         <div class="text-[11px] font-black leading-tight">SHIKSHA COACHING INSTITUTE</div>
                                         <div class="text-[9px] text-blue-100">Session 2026-27 • Panchwati, Jhansi</div>
@@ -392,20 +425,20 @@
                         </div>
                     </section>
 
-                    <!-- TAB: ATTENDANCE -->
+                    <!-- TAB: ATTENDANCE & PDF -->
                     <section id="portal-tab-attendance" class="hidden space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-sm font-black uppercase text-slate-950">Attendance Register (P / A / L)</h3>
-                                <p class="text-xs font-bold text-slate-700" id="att-date-display"></p>
+                                <h3 class="text-sm font-black uppercase text-white">Attendance Register (P / A / L)</h3>
+                                <p class="text-xs font-bold text-slate-400" id="att-date-display"></p>
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <input id="att-target-date" type="date" onchange="renderAttendanceList()" class="sharp-btn border border-slate-500 bg-white px-2.5 py-1.5 text-xs font-bold">
-                                <button type="button" onclick="downloadMonthlyAttendancePdf()" class="sharp-btn text-xs bg-rose-600 text-white font-bold px-3 py-1.5 border border-rose-800">
+                                <input id="att-target-date" type="date" onchange="renderAttendanceList()" class="sharp-btn border border-slate-700 bg-[#0b1329] text-white px-2.5 py-1.5 text-xs font-bold">
+                                <button type="button" onclick="downloadMonthlyAttendancePdf()" class="sharp-btn text-xs bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 border border-rose-400/50">
                                     <i class="fa-solid fa-file-pdf mr-1"></i> Month PDF
                                 </button>
-                                <button type="button" id="btn-mark-holiday" onclick="openHolidayModal()" class="sharp-btn text-xs bg-amber-100 text-amber-900 border border-amber-400 font-bold px-3 py-1.5">Holiday</button>
-                                <button type="button" id="btn-save-attendance" onclick="submitAndSaveAttendance()" class="sharp-btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-1.5 border border-emerald-800">
+                                <button type="button" id="btn-mark-holiday" onclick="openHolidayModal()" class="sharp-btn text-xs bg-amber-950/70 text-amber-300 border border-amber-700/60 font-bold px-3 py-1.5">Holiday</button>
+                                <button type="button" id="btn-save-attendance" onclick="submitAndSaveAttendance()" class="sharp-btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-1.5 border border-emerald-400/50">
                                     <i class="fa-solid fa-check-double mr-1"></i> Submit &amp; Notify Absent
                                 </button>
                             </div>
@@ -413,17 +446,17 @@
 
                         <div id="att-class-chips" class="flex gap-1.5 overflow-x-auto pb-1 hide-scrollbar text-xs"></div>
 
-                        <div class="sharp-panel bg-white border-slate-500 overflow-hidden">
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 overflow-hidden">
                             <table class="w-full border-collapse text-left">
                                 <thead>
-                                    <tr class="border-b-2 border-slate-400 text-xs font-black uppercase">
-                                        <th class="p-3 bg-slate-100">Student Name &amp; ID</th>
-                                        <th class="p-3 text-center bg-emerald-100 text-emerald-950 w-16 border-l border-emerald-300">P</th>
-                                        <th class="p-3 text-center bg-rose-100 text-rose-950 w-16 border-l border-rose-300">A</th>
-                                        <th class="p-3 text-center bg-amber-100 text-amber-950 w-16 border-l border-amber-300">L</th>
+                                    <tr class="border-b border-slate-800 text-xs font-black uppercase text-slate-300">
+                                        <th class="p-3 bg-[#080f24]">Student Name &amp; ID</th>
+                                        <th class="p-3 text-center bg-emerald-950/50 text-emerald-300 w-16 border-l border-slate-800">P</th>
+                                        <th class="p-3 text-center bg-rose-950/50 text-rose-300 w-16 border-l border-slate-800">A</th>
+                                        <th class="p-3 text-center bg-amber-950/50 text-amber-300 w-16 border-l border-slate-800">L</th>
                                     </tr>
                                 </thead>
-                                <tbody id="attendance-list-container" class="divide-y divide-slate-200"></tbody>
+                                <tbody id="attendance-list-container" class="divide-y divide-slate-800"></tbody>
                             </table>
                         </div>
                     </section>
@@ -431,13 +464,13 @@
                     <!-- TAB: FEES & ANALYTICS -->
                     <section id="portal-tab-fees" class="hidden space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-sm font-black uppercase text-slate-950">Fees, Receipts &amp; Analytics</h3>
-                            <button type="button" onclick="openUpiQrModal()" class="sharp-btn text-xs bg-blue-50 text-blue-800 border border-blue-400 font-bold px-3 py-1.5">
+                            <h3 class="text-sm font-black uppercase text-white">Fees, Receipts &amp; Analytics</h3>
+                            <button type="button" onclick="openUpiQrModal()" class="sharp-btn text-xs bg-blue-950/70 text-sky-300 border border-blue-700/60 font-bold px-3 py-1.5">
                                 <i class="fa-solid fa-qrcode mr-1"></i> Pay UPI QR
                             </button>
                         </div>
 
-                        <div id="admin-fee-summary-banner" class="sharp-panel bg-gradient-to-r from-slate-900 to-blue-950 border-slate-700 text-white p-4 flex items-center justify-between">
+                        <div id="admin-fee-summary-banner" class="sharp-panel bg-gradient-to-r from-[#0e1730] to-indigo-950 border-slate-700 text-white p-4 flex items-center justify-between">
                             <div>
                                 <span class="text-xs text-blue-200 uppercase font-bold">Total Pending Fee Balance</span>
                                 <h3 id="fee-total-due-large" class="text-2xl font-black mt-0.5">₹0</h3>
@@ -447,58 +480,58 @@
 
                         <div id="fees-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
-                        <div id="admin-fee-chart-panel" class="sharp-panel bg-white border-slate-500 p-4 space-y-3">
+                        <div id="admin-fee-chart-panel" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h4 class="text-xs font-black uppercase text-slate-950"><i class="fa-solid fa-chart-column text-blue-700 mr-1"></i> Fee Collection Bar &amp; Pie Analytics</h4>
+                                <h4 class="text-xs font-black uppercase text-white"><i class="fa-solid fa-chart-column text-sky-400 mr-1"></i> Fee Collection Bar &amp; Pie Analytics</h4>
                                 <div class="flex flex-wrap items-center gap-2 text-xs">
-                                    <select id="web-fa-stu" onchange="renderFeeAnalytics()" class="sharp-btn border border-slate-500 bg-slate-50 px-2.5 py-1.5 font-bold">
+                                    <select id="web-fa-stu" onchange="renderFeeAnalytics()" class="sharp-btn border border-slate-700 bg-[#070d1d] text-white px-2.5 py-1.5 font-bold">
                                         <option value="ALL">All Students (Overall)</option>
                                     </select>
-                                    <select id="web-fa-scope" onchange="renderFeeAnalytics()" class="sharp-btn border border-slate-500 bg-slate-50 px-2.5 py-1.5 font-bold">
+                                    <select id="web-fa-scope" onchange="renderFeeAnalytics()" class="sharp-btn border border-slate-700 bg-[#070d1d] text-white px-2.5 py-1.5 font-bold">
                                         <option value="current_month">Current Month</option>
                                         <option value="entire_year">Entire Year</option>
                                     </select>
-                                    <button type="button" onclick="downloadWebFeeAnalyticsPdf()" class="sharp-btn px-3 py-1.5 bg-rose-600 text-white font-bold border border-rose-800">
+                                    <button type="button" onclick="downloadWebFeeAnalyticsPdf()" class="sharp-btn px-3 py-1.5 bg-rose-600 text-white font-bold border border-rose-400/50">
                                         <i class="fa-solid fa-file-pdf mr-1"></i> Fee PDF
                                     </button>
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                <div class="bg-slate-50 border border-slate-300 rounded p-3"><canvas id="feeMonthlyBarChart" height="150"></canvas></div>
-                                <div class="bg-slate-50 border border-slate-300 rounded p-3"><canvas id="feeCollectionChart" height="150"></canvas></div>
+                                <div class="bg-[#070d1d] border border-slate-800 rounded-lg p-3"><canvas id="feeMonthlyBarChart" height="150"></canvas></div>
+                                <div class="bg-[#070d1d] border border-slate-800 rounded-lg p-3"><canvas id="feeCollectionChart" height="150"></canvas></div>
                             </div>
                         </div>
                     </section>
 
-                    <!-- TAB: APP-TO-APP CALL & TEACHER-STUDENT CHAT -->
+                    <!-- TAB: AI ONLINE TESTS & CALL/CHAT -->
                     <section id="portal-tab-chat" class="hidden space-y-3">
-                        <div class="pb-2 border-b border-slate-300">
-                            <h3 class="text-sm font-black uppercase text-slate-950"><i class="fa-solid fa-phone-volume text-emerald-700 mr-1.5"></i> App-to-App Call &amp; Direct Chat</h3>
-                            <p class="text-xs text-slate-600">Parents can call/chat Teachers directly without phone numbers. Admin can call anyone, but nobody can call Admin.</p>
+                        <div class="pb-2 border-b border-slate-800">
+                            <h3 class="text-sm font-black uppercase text-white"><i class="fa-solid fa-phone-volume text-emerald-400 mr-1.5"></i> AI Tests, App Call &amp; Direct Chat</h3>
+                            <p class="text-xs text-slate-400">Direct app-to-app call &amp; chat between Faculty, Students, and Admin.</p>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 min-h-[380px]">
-                            <div class="sharp-panel bg-white border-slate-500 p-3 flex flex-col space-y-2">
-                                <span id="chat-sidebar-heading" class="text-xs font-black uppercase text-slate-900 pb-1.5 border-b border-slate-300">Contacts</span>
+                            <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-3 flex flex-col space-y-2">
+                                <span id="chat-sidebar-heading" class="text-xs font-black uppercase text-slate-300 pb-1.5 border-b border-slate-800">Contacts</span>
                                 <div id="chat-threads-list" class="flex-1 overflow-y-auto space-y-2"></div>
                             </div>
 
-                            <div class="sharp-panel md:col-span-2 bg-white border-slate-500 flex flex-col overflow-hidden">
-                                <div class="p-3 bg-[#080f24] text-white flex items-center justify-between gap-2">
+                            <div class="sharp-panel portal-card md:col-span-2 bg-[#0b1329] border-slate-800 flex flex-col overflow-hidden">
+                                <div class="p-3 bg-[#080f24] text-white border-b border-slate-800 flex items-center justify-between gap-2">
                                     <div class="truncate">
                                         <h4 id="active-chat-title" class="text-sm font-bold truncate">Select a contact</h4>
-                                        <p id="active-chat-subtitle" class="text-[11px] text-slate-300">Direct App-to-App Channel</p>
+                                        <p id="active-chat-subtitle" class="text-[11px] text-slate-400">Direct App-to-App Channel</p>
                                     </div>
                                     <button type="button" id="btn-header-app-call" onclick="callActiveChatContact()" class="hidden sharp-btn px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
                                         <i class="fa-solid fa-phone"></i> <span>Call Now</span>
                                     </button>
                                 </div>
-                                <div id="chat-messages-box" class="flex-1 p-3.5 overflow-y-auto space-y-2 bg-slate-100 min-h-[240px]">
-                                    <p class="text-center text-xs font-bold text-slate-600 mt-10">Select a contact from the left to call or chat.</p>
+                                <div id="chat-messages-box" class="flex-1 p-3.5 overflow-y-auto space-y-2 bg-[#070d1d] min-h-[240px]">
+                                    <p class="text-center text-xs font-bold text-slate-400 mt-10">Select a contact from the left to call or chat.</p>
                                 </div>
-                                <form onsubmit="handleSendChatMessage(event)" class="p-2.5 bg-white border-t border-slate-300 flex gap-2">
-                                    <input type="text" id="chat-message-input" placeholder="Type message..." required class="sharp-btn flex-1 border border-slate-500 px-3 py-2 text-xs font-semibold">
-                                    <button type="submit" class="sharp-btn bg-blue-600 text-white font-bold px-4 py-2 text-xs border border-blue-800"><i class="fa-solid fa-paper-plane"></i></button>
+                                <form onsubmit="handleSendChatMessage(event)" class="p-2.5 bg-[#0b1329] border-t border-slate-800 flex gap-2">
+                                    <input type="text" id="chat-message-input" placeholder="Type message..." required class="sharp-btn flex-1 bg-[#070d1d] border border-slate-700 text-white px-3 py-2 text-xs font-semibold">
+                                    <button type="submit" class="sharp-btn bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 text-xs"><i class="fa-solid fa-paper-plane"></i></button>
                                 </form>
                             </div>
                         </div>
@@ -506,73 +539,73 @@
 
                     <!-- TAB: HOMEWORK DIARY -->
                     <section id="portal-tab-homework" class="hidden space-y-3.5">
-                        <h3 class="text-sm font-black uppercase text-slate-950">Homework &amp; Classwork Diary</h3>
-                        <form id="homework-create-form" onsubmit="saveHomeworkEntry(event)" class="sharp-panel bg-white border-slate-500 p-4 space-y-3 text-xs">
+                        <h3 class="text-sm font-black uppercase text-white">Homework Diary</h3>
+                        <form id="homework-create-form" onsubmit="saveHomeworkEntry(event)" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3 text-xs">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <div><label class="block font-bold mb-1">Class (1st–12th) *</label><select id="hw-class" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></select></div>
-                                <div><label class="block font-bold mb-1">Subject *</label><input id="hw-subject" required placeholder="e.g. Science / Maths" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
-                                <div><label class="block font-bold mb-1">Due Date *</label><input id="hw-due" type="date" required class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
+                                <div><label class="block font-bold mb-1">Class (1st–12th) *</label><select id="hw-class" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></select></div>
+                                <div><label class="block font-bold mb-1">Subject *</label><input id="hw-subject" required placeholder="e.g. Science / Maths" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></div>
+                                <div><label class="block font-bold mb-1">Due Date *</label><input id="hw-due" type="date" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                <div><label class="block font-bold mb-1">Homework Title *</label><input id="hw-title" required placeholder="Chapter / Exercise" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
+                                <div><label class="block font-bold mb-1">Homework Title *</label><input id="hw-title" required placeholder="Chapter / Exercise" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></div>
                                 <div><label class="block font-bold mb-1">Attach File (.doc, .docx, .pdf, .jpg, .png)</label><input id="hw-file" type="file" accept=".doc,.docx,.pdf,.jpeg,.jpg,.png" class="w-full text-[11px]"></div>
                             </div>
-                            <div><label class="block font-bold mb-1">Instructions</label><textarea id="hw-desc" rows="2" placeholder="Write homework instructions..." class="sharp-btn w-full border border-slate-500 p-2"></textarea></div>
-                            <button type="submit" class="sharp-btn bg-blue-600 text-white px-4 py-2 font-bold border border-blue-800"><i class="fa-solid fa-paper-plane mr-1"></i> Publish Homework</button>
+                            <div><label class="block font-bold mb-1">Instructions</label><textarea id="hw-desc" rows="2" placeholder="Write homework instructions..." class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2"></textarea></div>
+                            <button type="submit" class="sharp-btn bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 font-bold"><i class="fa-solid fa-paper-plane mr-1"></i> Publish Homework</button>
                         </form>
-                        <div class="sharp-panel bg-white border-slate-500 p-3 space-y-2">
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-3 space-y-2">
                             <div class="flex gap-2 items-center">
-                                <select id="hw-filter-class" onchange="renderHomeworkDiary()" class="sharp-btn border border-slate-500 p-2 text-xs font-bold"><option value="all">All Classes</option></select>
+                                <select id="hw-filter-class" onchange="renderHomeworkDiary()" class="sharp-btn bg-[#070d1d] border border-slate-700 text-white p-2 text-xs font-bold"><option value="all">All Classes</option></select>
                             </div>
                             <div id="homework-list" class="space-y-2"></div>
                         </div>
                     </section>
 
-                    <!-- TAB: TIMETABLE -->
+                    <!-- TAB: TIMETABLE & PTM -->
                     <section id="portal-tab-timetable" class="hidden space-y-3.5">
-                        <h3 class="text-sm font-black uppercase text-slate-950">Weekly Class Timetable (Classes 1st – 12th)</h3>
-                        <form id="timetable-create-form" onsubmit="saveTimetableEntry(event)" class="sharp-panel bg-white border-slate-500 p-4 space-y-3 text-xs">
+                        <h3 class="text-sm font-black uppercase text-white">Timetable &amp; PTM (Classes 1st – 12th)</h3>
+                        <form id="timetable-create-form" onsubmit="saveTimetableEntry(event)" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-3 text-xs">
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                                <div><label class="block font-bold mb-1">Class *</label><select id="tt-class" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></select></div>
-                                <div><label class="block font-bold mb-1">Day *</label><select id="tt-day" class="sharp-btn w-full border border-slate-500 p-2 font-bold"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
-                                <div><label class="block font-bold mb-1">Subject *</label><input id="tt-subject" required placeholder="Subject" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></div>
+                                <div><label class="block font-bold mb-1">Class *</label><select id="tt-class" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></select></div>
+                                <div><label class="block font-bold mb-1">Day *</label><select id="tt-day" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+                                <div><label class="block font-bold mb-1">Subject / PTM *</label><input id="tt-subject" required placeholder="Subject / PTM" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <div><label class="block font-bold mb-1">Start Time *</label><input id="tt-start" type="time" required class="sharp-btn w-full border border-slate-500 p-2"></div>
-                                <div><label class="block font-bold mb-1">End Time *</label><input id="tt-end" type="time" required class="sharp-btn w-full border border-slate-500 p-2"></div>
-                                <div><label class="block font-bold mb-1">Faculty</label><select id="tt-teacher" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></select></div>
+                                <div><label class="block font-bold mb-1">Start Time *</label><input id="tt-start" type="time" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2"></div>
+                                <div><label class="block font-bold mb-1">End Time *</label><input id="tt-end" type="time" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2"></div>
+                                <div><label class="block font-bold mb-1">Faculty</label><select id="tt-teacher" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></select></div>
                             </div>
-                            <button type="submit" class="sharp-btn bg-blue-600 text-white px-4 py-2 font-bold border border-blue-800"><i class="fa-solid fa-plus mr-1"></i> Save Class Slot</button>
+                            <button type="submit" class="sharp-btn bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 font-bold"><i class="fa-solid fa-plus mr-1"></i> Save Slot</button>
                         </form>
-                        <div class="sharp-panel bg-white border-slate-500 p-3 space-y-2">
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-3 space-y-2">
                             <div class="flex flex-wrap gap-2">
-                                <select id="tt-filter-class" onchange="renderTimetable()" class="sharp-btn border border-slate-500 p-2 text-xs font-bold"><option value="all">All Classes</option></select>
-                                <select id="tt-filter-day" onchange="renderTimetable()" class="sharp-btn border border-slate-500 p-2 text-xs font-bold"><option value="all">All Days</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+                                <select id="tt-filter-class" onchange="renderTimetable()" class="sharp-btn bg-[#070d1d] border border-slate-700 text-white p-2 text-xs font-bold"><option value="all">All Classes</option></select>
+                                <select id="tt-filter-day" onchange="renderTimetable()" class="sharp-btn bg-[#070d1d] border border-slate-700 text-white p-2 text-xs font-bold"><option value="all">All Days</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
                             </div>
                             <div id="timetable-list" class="space-y-2"></div>
                         </div>
                     </section>
 
-                    <!-- TAB: LEAVE REQUESTS -->
+                    <!-- TAB: APPROVE LEAVES -->
                     <section id="portal-tab-leaves" class="hidden space-y-3.5">
-                        <h3 class="text-sm font-black uppercase text-slate-950">Leave Application &amp; Approval</h3>
-                        <form id="leave-request-form" onsubmit="submitLeaveRequest(event)" class="sharp-panel bg-white border-slate-500 p-4 space-y-2.5 text-xs">
+                        <h3 class="text-sm font-black uppercase text-white">Approve Leaves</h3>
+                        <form id="leave-request-form" onsubmit="submitLeaveRequest(event)" class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 space-y-2.5 text-xs">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <div id="leave-stu-picker-wrap"><label class="block font-bold mb-1">Student</label><select id="leave-stu-select" class="sharp-btn w-full border border-slate-500 p-2 font-bold"></select></div>
-                                <div><label class="block font-bold mb-1">From Date *</label><input id="leave-from" type="date" required class="sharp-btn w-full border border-slate-500 p-2"></div>
-                                <div><label class="block font-bold mb-1">To Date *</label><input id="leave-to" type="date" required class="sharp-btn w-full border border-slate-500 p-2"></div>
+                                <div id="leave-stu-picker-wrap"><label class="block font-bold mb-1">Student</label><select id="leave-stu-select" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold"></select></div>
+                                <div><label class="block font-bold mb-1">From Date *</label><input id="leave-from" type="date" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2"></div>
+                                <div><label class="block font-bold mb-1">To Date *</label><input id="leave-to" type="date" required class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2"></div>
                             </div>
-                            <div><label class="block font-bold mb-1">Reason *</label><textarea id="leave-reason" required rows="2" placeholder="Reason for leave..." class="sharp-btn w-full border border-slate-500 p-2"></textarea></div>
-                            <button type="submit" class="sharp-btn bg-blue-600 text-white px-4 py-2 font-bold border border-blue-800">Submit Leave Request</button>
+                            <div><label class="block font-bold mb-1">Reason *</label><textarea id="leave-reason" required rows="2" placeholder="Reason for leave..." class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2"></textarea></div>
+                            <button type="submit" class="sharp-btn bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 font-bold">Submit Leave Request</button>
                         </form>
                         <div id="leave-requests-list" class="space-y-2"></div>
                     </section>
 
-                    <!-- TAB: STUDY NOTES & ATTACHMENTS -->
+                    <!-- TAB: STUDY NOTES -->
                     <section id="portal-tab-notes" class="hidden space-y-3.5">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-black uppercase text-slate-950">Study Notes &amp; Attachments</h3>
-                            <button type="button" id="btn-upload-notes-portal" onclick="openAddNoteModal()" class="sharp-btn text-xs bg-blue-600 text-white font-bold px-3.5 py-1.5 border border-blue-800">
+                            <h3 class="text-sm font-black uppercase text-white">Study Notes</h3>
+                            <button type="button" id="btn-upload-notes-portal" onclick="openAddNoteModal()" class="sharp-btn text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-1.5">
                                 <i class="fa-solid fa-upload mr-1"></i> Upload Notes / Files
                             </button>
                         </div>
@@ -585,12 +618,12 @@
     </div>
 
     <!-- ================= MOBILE BOTTOM NAV & DESKTOP FOOTER ================= -->
-    <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t-2 border-slate-400 h-14 shadow-lg">
+    <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#080f24] border-t border-slate-800 h-14 shadow-lg">
         <div id="mobile-nav-grid" class="flex h-full items-center justify-around overflow-x-auto hide-scrollbar px-1"></div>
     </nav>
-    <footer class="hidden md:flex fixed bottom-0 left-0 right-0 z-40 bg-[#080f24] border-t border-slate-700 h-10 items-center justify-between px-6 text-xs text-slate-300">
-        <span>&copy; 2026 <b>SHIKSHA COACHING INSTITUTE</b> &bull; Panchwati, Jhansi (U.P.)</span>
-        <span>Crafted by Ritesh Srivastava (EmmRitez)</span>
+    <footer class="hidden md:flex fixed bottom-0 left-0 right-0 z-40 bg-[#080f24] border-t border-slate-800 h-10 items-center justify-between px-6 text-xs text-slate-400">
+        <span>&copy; 2026 <b class="text-slate-200">SHIKSHA Coaching Institute</b> &bull; Panchwati, Jhansi (U.P.)</span>
+        <span>CBSE &bull; ICSE &bull; UP Board &bull; Smart ERP Portal</span>
     </footer>
 
     <!-- ================= MODALS ================= -->
@@ -741,8 +774,9 @@
 
     <div id="modal-add-notice" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
         <div class="sharp-panel bg-white border-slate-800 w-full max-w-sm p-5 text-slate-950 space-y-3">
-            <div class="flex justify-between items-center pb-2 border-b border-slate-300"><h4 class="text-sm font-black">Post Notice</h4><button type="button" onclick="closeModal('modal-add-notice')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="flex justify-between items-center pb-2 border-b border-slate-300"><h4 id="notice-modal-heading" class="text-sm font-black">Post Notice</h4><button type="button" onclick="closeModal('modal-add-notice')"><i class="fa-solid fa-xmark"></i></button></div>
             <form onsubmit="handleSaveNotice(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="edit-notice-id">
                 <input type="text" id="inp-notice-title" required placeholder="Title" class="sharp-btn w-full border border-slate-500 p-2 font-bold">
                 <select id="inp-notice-tag" class="sharp-btn w-full border border-slate-500 p-2 font-bold"><option>Important</option><option>Exam</option><option>Holiday</option><option>General</option></select>
                 <textarea id="inp-notice-desc" rows="3" required placeholder="Details..." class="sharp-btn w-full border border-slate-500 p-2"></textarea>
@@ -779,24 +813,24 @@
     </div>
 
     <div id="modal-login-gateway" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
-        <div class="sharp-panel w-full max-w-sm bg-slate-900 border-slate-700 p-6 shadow-2xl relative text-white space-y-4">
+        <div class="sharp-panel w-full max-w-sm bg-[#0b1226] border-slate-700 p-6 shadow-2xl relative text-white space-y-4">
             <button type="button" onclick="closeModal('modal-login-gateway')" class="absolute top-4 right-4 text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
             <h3 class="text-base font-black text-center">SHIKSHA Portal Login</h3>
-            <div class="grid grid-cols-3 gap-1 p-1 bg-slate-950 rounded text-xs font-bold border border-slate-800">
-                <button type="button" onclick="setLoginRole('admin')" id="d-role-btn-admin" class="sharp-btn py-2 bg-blue-600 text-white">Admin</button>
+            <div class="grid grid-cols-3 gap-1 p-1 bg-[#050914] rounded text-xs font-bold border border-slate-800">
+                <button type="button" onclick="setLoginRole('admin')" id="d-role-btn-admin" class="sharp-btn py-2 bg-indigo-600 text-white">Admin</button>
                 <button type="button" onclick="setLoginRole('teacher')" id="d-role-btn-teacher" class="sharp-btn py-2 text-slate-300">Teacher</button>
                 <button type="button" onclick="setLoginRole('parent')" id="d-role-btn-parent" class="sharp-btn py-2 text-slate-300">Student</button>
             </div>
             <form onsubmit="handleSecureLogin(event, 'desktop')" class="space-y-3 text-xs">
-                <input type="tel" id="d-login-mobile" maxlength="10" placeholder="Registered Mobile Number" required class="sharp-btn w-full bg-slate-950 border border-slate-600 text-white px-3 py-2.5 font-semibold">
-                <div id="d-student-picker-box" class="hidden space-y-1.5 p-2 bg-slate-950 rounded border border-blue-800">
+                <input type="tel" id="d-login-mobile" maxlength="10" placeholder="Registered Mobile Number" required class="sharp-btn w-full bg-[#050914] border border-slate-700 text-white px-3 py-2.5 font-semibold">
+                <div id="d-student-picker-box" class="hidden space-y-1.5 p-2 bg-[#050914] rounded border border-blue-800">
                     <span class="text-[11px] font-bold text-sky-400 block">Select Student Account:</span>
                     <div id="d-student-picker-list" class="space-y-1 max-h-32 overflow-y-auto"></div>
                     <input type="hidden" id="d-selected-student-id">
                 </div>
-                <input type="password" id="d-login-password" placeholder="Password" required class="sharp-btn w-full bg-slate-950 border border-slate-600 text-white px-3 py-2.5 font-semibold">
+                <input type="password" id="d-login-password" placeholder="Password" required class="sharp-btn w-full bg-[#050914] border border-slate-700 text-white px-3 py-2.5 font-semibold">
                 <div id="d-auth-error-box" class="hidden p-2 bg-rose-950 border border-rose-700 rounded text-rose-200 text-center font-bold"><span id="d-auth-error-msg"></span></div>
-                <button type="submit" class="sharp-btn w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold border border-blue-400">Sign In</button>
+                <button type="submit" class="sharp-btn w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold border border-indigo-400">Sign In</button>
             </form>
         </div>
     </div>
@@ -826,7 +860,6 @@
             </div>
         </div>
     </div>
-
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzY7e_8tfjcDCIuKKfEl9tEWZRvuDZ5cOCdak88hjdEP0nogKvIBJLtg7VZM1CEGp8m/exec";
         const COACHING_UPI_ID = "shikshajhs@ptyes";
@@ -847,7 +880,7 @@
             try {
                 localStorage.setItem(key, JSON.stringify(value));
             } catch (err) {
-                console.warn("Storage quota or write issue for", key, err);
+                console.warn("Storage write issue for", key, err);
             }
         }
 
@@ -958,10 +991,10 @@
             }).join("");
         }
 
-        function toggleWebTheme() {
-            const dark = document.body.classList.toggle("dark-mode");
-            const ico = document.getElementById("web-theme-ico");
-            if (ico) ico.className = dark ? "fa-solid fa-sun text-xs text-amber-400" : "fa-solid fa-moon text-xs";
+        function togglePortalTheme() {
+            const light = document.body.classList.toggle("light-portal");
+            const ico = document.getElementById("portal-theme-icon");
+            if (ico) ico.className = light ? "fa-solid fa-sun text-xs text-amber-400" : "fa-solid fa-moon text-xs";
         }
 
         function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
@@ -976,7 +1009,7 @@
             ["m-", "d-"].forEach((p) => {
                 ["admin", "teacher", "parent"].forEach((r) => {
                     const b = document.getElementById(`${p}role-btn-${r}`);
-                    if (b) b.className = (r === role) ? "sharp-btn py-2 bg-blue-600 text-white font-bold" : "sharp-btn py-2 text-slate-300";
+                    if (b) b.className = (r === role) ? "sharp-btn py-2 bg-indigo-600 text-white font-bold" : "sharp-btn py-2 text-slate-300";
                 });
             });
         }
@@ -1030,36 +1063,36 @@
             if (role === "admin") {
                 return [
                     { tab: "home", label: "Home & Notices", short: "Home", icon: "fa-house" },
-                    { tab: "students", label: "Students & ID Card", short: "Students", icon: "fa-users" },
+                    { tab: "students", label: "Student Directory", short: "Students", icon: "fa-users" },
                     { tab: "attendance", label: "Attendance & PDF", short: "Attend", icon: "fa-calendar-check" },
                     { tab: "fees", label: "Fees & Analytics", short: "Fees", icon: "fa-indian-rupee-sign" },
-                    { tab: "chat", label: "Call & Chat", short: "Call/Chat", icon: "fa-phone-volume" },
-                    { tab: "homework", label: "Homework", short: "HW", icon: "fa-book-open" },
-                    { tab: "timetable", label: "Timetable", short: "Schedule", icon: "fa-calendar-days" },
-                    { tab: "leaves", label: "Leave Approve", short: "Leaves", icon: "fa-envelope-open-text" },
-                    { tab: "notes", label: "Notes & Files", short: "Notes", icon: "fa-book-bookmark" }
+                    { tab: "chat", label: "AI Tests & Call/Chat", short: "AI/Chat", icon: "fa-robot" },
+                    { tab: "homework", label: "Homework Diary", short: "HW", icon: "fa-book-open" },
+                    { tab: "timetable", label: "Timetable & PTM", short: "PTM", icon: "fa-calendar-days" },
+                    { tab: "leaves", label: "Approve Leaves", short: "Leaves", icon: "fa-envelope-open-text" },
+                    { tab: "notes", label: "Study Notes", short: "Notes", icon: "fa-book-bookmark" }
                 ];
             }
             if (role === "teacher") {
                 return [
-                    { tab: "home", label: "Faculty Home", short: "Home", icon: "fa-house" },
-                    { tab: "students", label: "Students & Behavior", short: "Students", icon: "fa-users" },
-                    { tab: "attendance", label: "Mark Attendance", short: "Attend", icon: "fa-calendar-check" },
+                    { tab: "home", label: "Home & Notices", short: "Home", icon: "fa-house" },
+                    { tab: "students", label: "Student Directory", short: "Students", icon: "fa-users" },
+                    { tab: "attendance", label: "Attendance & PDF", short: "Attend", icon: "fa-calendar-check" },
                     { tab: "chat", label: "Student Chat", short: "Chat", icon: "fa-comments" },
-                    { tab: "homework", label: "Post Homework", short: "HW", icon: "fa-book-open" },
-                    { tab: "timetable", label: "Timetable", short: "Schedule", icon: "fa-calendar-days" },
-                    { tab: "leaves", label: "Leave Requests", short: "Leaves", icon: "fa-envelope-open-text" },
-                    { tab: "notes", label: "Upload Notes", short: "Notes", icon: "fa-book-bookmark" }
+                    { tab: "homework", label: "Homework Diary", short: "HW", icon: "fa-book-open" },
+                    { tab: "timetable", label: "Timetable & PTM", short: "PTM", icon: "fa-calendar-days" },
+                    { tab: "leaves", label: "Approve Leaves", short: "Leaves", icon: "fa-envelope-open-text" },
+                    { tab: "notes", label: "Study Notes", short: "Notes", icon: "fa-book-bookmark" }
                 ];
             }
             return [
-                { tab: "home", label: "My Progress", short: "Home", icon: "fa-house" },
+                { tab: "home", label: "Home & Notices", short: "Home", icon: "fa-house" },
                 { tab: "students", label: "My Profile & ID", short: "ID Card", icon: "fa-id-card" },
                 { tab: "attendance", label: "My Attendance", short: "Attend", icon: "fa-calendar-check" },
                 { tab: "fees", label: "My Fees", short: "Fees", icon: "fa-indian-rupee-sign" },
                 { tab: "chat", label: "Call & Chat Teachers", short: "Call/Chat", icon: "fa-phone-volume" },
-                { tab: "homework", label: "Homework", short: "HW", icon: "fa-book-open" },
-                { tab: "timetable", label: "Timetable", short: "Schedule", icon: "fa-calendar-days" },
+                { tab: "homework", label: "Homework Diary", short: "HW", icon: "fa-book-open" },
+                { tab: "timetable", label: "Timetable & PTM", short: "PTM", icon: "fa-calendar-days" },
                 { tab: "leaves", label: "Apply Leave", short: "Leave", icon: "fa-envelope-open-text" },
                 { tab: "notes", label: "Study Notes", short: "Notes", icon: "fa-book-bookmark" }
             ];
@@ -1071,7 +1104,7 @@
             const sideNav = document.getElementById("desktop-sidebar-nav");
             if (sideNav) {
                 sideNav.innerHTML = items.map((i) => `
-                    <button type="button" onclick="switchPortalTab('${i.tab}')" id="side-tab-${i.tab}" class="sharp-btn w-full flex items-center gap-2.5 px-3 py-2.5 text-slate-300 hover:text-white hover:bg-slate-900 text-left">
+                    <button type="button" onclick="switchPortalTab('${i.tab}')" id="side-tab-${i.tab}" class="sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 text-slate-300 hover:text-white hover:bg-[#0e1730] text-left">
                         <i class="fa-solid ${i.icon} w-4"></i> <span>${i.label}</span>
                     </button>
                 `).join("");
@@ -1079,7 +1112,7 @@
             const mNav = document.getElementById("mobile-nav-grid");
             if (mNav) {
                 mNav.innerHTML = items.map((i) => `
-                    <button type="button" onclick="switchPortalTab('${i.tab}')" id="m-tab-${i.tab}" class="min-w-[60px] flex flex-col items-center justify-center text-slate-800 py-1">
+                    <button type="button" onclick="switchPortalTab('${i.tab}')" id="m-tab-${i.tab}" class="min-w-[60px] flex flex-col items-center justify-center text-slate-300 py-1">
                         <i class="fa-solid ${i.icon} text-sm"></i>
                         <span class="text-[10px] font-bold mt-0.5">${i.short}</span>
                     </button>
@@ -1088,14 +1121,14 @@
             const qGrid = document.getElementById("role-quick-menu-grid");
             if (qGrid) {
                 const cards = items.filter((i) => i.tab !== "home").map((i) => `
-                    <button type="button" onclick="switchPortalTab('${i.tab}')" class="sharp-btn p-3 bg-slate-50 hover:bg-blue-50 border border-slate-400 flex flex-col items-center justify-center gap-1.5 text-slate-900 font-bold text-xs">
-                        <i class="fa-solid ${i.icon} text-blue-700 text-base"></i>
+                    <button type="button" onclick="switchPortalTab('${i.tab}')" class="sharp-btn p-3.5 bg-[#070d1d] hover:bg-[#101c38] border border-slate-800 flex flex-col items-center justify-center gap-2 text-slate-200 font-bold text-xs">
+                        <i class="fa-solid ${i.icon} text-indigo-400 text-base"></i>
                         <span>${i.label}</span>
                     </button>
                 `);
-                if (role === "admin") {
-                    cards.push(`<button type="button" onclick="openAddStudentModal()" class="sharp-btn p-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-400 flex flex-col items-center justify-center gap-1.5 text-emerald-950 font-bold text-xs"><i class="fa-solid fa-user-plus text-emerald-700 text-base"></i><span>+ Add Student</span></button>`);
-                    cards.push(`<button type="button" onclick="openAddTeacherModal()" class="sharp-btn p-3 bg-amber-50 hover:bg-amber-100 border border-amber-400 flex flex-col items-center justify-center gap-1.5 text-amber-950 font-bold text-xs"><i class="fa-solid fa-chalkboard-user text-amber-700 text-base"></i><span>+ Add Faculty</span></button>`);
+                if (["admin", "teacher"].includes(role)) {
+                    cards.push(`<button type="button" onclick="openAddStudentModal()" class="sharp-btn p-3.5 bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-700/60 flex flex-col items-center justify-center gap-2 text-emerald-300 font-bold text-xs"><i class="fa-solid fa-user-plus text-emerald-400 text-base"></i><span>+ Add Student</span></button>`);
+                    cards.push(`<button type="button" onclick="openAddTeacherModal()" class="sharp-btn p-3.5 bg-amber-950/50 hover:bg-amber-900/50 border border-amber-700/60 flex flex-col items-center justify-center gap-2 text-amber-300 font-bold text-xs"><i class="fa-solid fa-chalkboard-user text-amber-400 text-base"></i><span>+ Add Faculty</span></button>`);
                 }
                 qGrid.innerHTML = cards.join("");
             }
@@ -1108,9 +1141,9 @@
             ["home", "students", "attendance", "fees", "chat", "homework", "timetable", "leaves", "notes"].forEach((t) => {
                 document.getElementById(`portal-tab-${t}`)?.classList.add("hidden");
                 const sb = document.getElementById(`side-tab-${t}`);
-                if (sb) sb.className = (t === tab) ? "sharp-btn w-full flex items-center gap-2.5 px-3 py-2.5 bg-blue-600 text-white text-left" : "sharp-btn w-full flex items-center gap-2.5 px-3 py-2.5 text-slate-300 hover:text-white hover:bg-slate-900 text-left";
+                if (sb) sb.className = (t === tab) ? "sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 bg-indigo-600 text-white text-left" : "sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 text-slate-300 hover:text-white hover:bg-[#0e1730] text-left";
                 const mb = document.getElementById(`m-tab-${t}`);
-                if (mb) mb.className = (t === tab) ? "min-w-[60px] flex flex-col items-center justify-center text-blue-700 font-black py-1" : "min-w-[60px] flex flex-col items-center justify-center text-slate-800 py-1";
+                if (mb) mb.className = (t === tab) ? "min-w-[60px] flex flex-col items-center justify-center text-indigo-400 font-black py-1" : "min-w-[60px] flex flex-col items-center justify-center text-slate-300 py-1";
             });
             document.getElementById(`portal-tab-${tab}`)?.classList.remove("hidden");
             if (tab === "chat") renderChatList();
@@ -1215,11 +1248,11 @@
                         safeSaveLocal("shiksha_att_logs", STATE.attendanceLogs);
                     }
                 }
-                if (badge) badge.innerHTML = `<i class="fa-solid fa-circle-check text-[9px]"></i> <span>Synced</span>`;
+                if (badge) badge.innerHTML = `<i class="fa-solid fa-circle-check text-[10px]"></i> <span>Synced</span>`;
                 renderAllViews();
-                if (manual) alert("All modules synced with Cloud!");
+                if (manual) alert("Synced with Cloud!");
             } catch (_) {
-                if (badge) badge.innerHTML = `<i class="fa-solid fa-rotate text-[10px] text-amber-400"></i> <span>Sync All</span>`;
+                if (badge) badge.innerHTML = `<i class="fa-solid fa-rotate text-[10px] text-amber-400"></i> <span>Synced</span>`;
                 renderAllViews();
             }
         }
@@ -1496,31 +1529,31 @@
                 const safeName = sname.replace(/'/g, "\\'");
                 const due = Number(s.feePending || 0);
                 return `
-                    <div class="sharp-panel bg-white border-slate-500 p-4 flex flex-col justify-between gap-2.5 shadow-sm">
+                    <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 flex flex-col justify-between gap-2.5 shadow-sm">
                         <div onclick="openMasterStudentForm('${sid}', ${isStaff ? "false" : "true"})" class="flex items-start justify-between gap-2 cursor-pointer">
                             <div class="min-w-0">
-                                <span class="text-[10px] font-mono font-extrabold bg-slate-200 text-slate-950 px-1.5 py-0.5 rounded">${esc(sid)}</span>
-                                <h4 class="text-sm font-black text-slate-950 mt-1 truncate">${esc(sname)}</h4>
-                                <p class="text-xs font-semibold text-slate-700">Class ${esc(scls)} (${esc(sbrd)})</p>
+                                <span class="text-[10px] font-mono font-extrabold bg-slate-800 text-sky-300 border border-slate-700 px-1.5 py-0.5 rounded">${esc(sid)}</span>
+                                <h4 class="text-sm font-black text-white mt-1 truncate">${esc(sname)}</h4>
+                                <p class="text-xs font-semibold text-slate-400">Class ${esc(scls)} (${esc(sbrd)})</p>
                             </div>
-                            <span class="text-[10px] font-black px-2 py-0.5 rounded ${due <= 0 ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-900"}">${due <= 0 ? "Paid" : "₹" + due}</span>
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded ${due <= 0 ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-rose-950 text-rose-300 border border-rose-700"}">${due <= 0 ? "Paid" : "₹" + due}</span>
                         </div>
                         <div class="flex gap-1.5 text-[11px] font-bold">
-                            <button type="button" onclick="openMasterStudentForm('${sid}', true)" class="sharp-btn px-2 py-1 bg-slate-100 text-slate-800 border border-slate-400">View</button>
-                            ${isStaff ? `<button type="button" onclick="openMasterStudentForm('${sid}', false)" class="sharp-btn px-2 py-1 bg-blue-100 text-blue-800 border border-blue-400">Modify</button>` : ""}
+                            <button type="button" onclick="openMasterStudentForm('${sid}', true)" class="sharp-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">View</button>
+                            ${isStaff ? `<button type="button" onclick="openMasterStudentForm('${sid}', false)" class="sharp-btn px-2.5 py-1 bg-indigo-950 hover:bg-indigo-900 text-indigo-300 border border-indigo-700">Modify</button>` : ""}
                         </div>
-                        <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
-                            <span class="font-extrabold">Behavior: <b class="text-emerald-700">${gCnt}G</b> / <b class="text-rose-700">${rCnt}R</b></span>
+                        <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+                            <span class="font-extrabold text-slate-300">Behavior: <b class="text-emerald-400">${gCnt}G</b> / <b class="text-rose-400">${rCnt}R</b></span>
                             ${isStaff ? `
                                 <div class="flex gap-1.5">
-                                    <button type="button" onclick="openBehaviorModal('${sid}', '${safeName}', 'red')" class="sharp-btn px-2 py-1 bg-rose-100 text-rose-800 border border-rose-400 font-bold">Red</button>
-                                    <button type="button" onclick="openBehaviorModal('${sid}', '${safeName}', 'green')" class="sharp-btn px-2 py-1 bg-emerald-100 text-emerald-800 border border-emerald-400 font-bold">Green</button>
+                                    <button type="button" onclick="openBehaviorModal('${sid}', '${safeName}', 'red')" class="sharp-btn px-2 py-1 bg-rose-950/70 text-rose-300 border border-rose-800 font-bold">Red</button>
+                                    <button type="button" onclick="openBehaviorModal('${sid}', '${safeName}', 'green')" class="sharp-btn px-2 py-1 bg-emerald-950/70 text-emerald-300 border border-emerald-800 font-bold">Green</button>
                                 </div>
-                            ` : `<span class="text-[11px] font-bold text-blue-700">Synced</span>`}
+                            ` : `<span class="text-[11px] font-bold text-sky-400">Synced</span>`}
                         </div>
                     </div>
                 `;
-            }).join("") || `<p class="col-span-full text-xs font-bold text-slate-700 p-4 bg-white rounded">No students found.</p>`;
+            }).join("") || `<p class="col-span-full text-xs font-bold text-slate-400 p-4 bg-[#0b1329] border border-slate-800 rounded-lg">No students found.</p>`;
         }
 
         function getUniqueTeachers() {
@@ -1658,28 +1691,28 @@
                 const safeName = fName.replace(/'/g, "\\'");
                 const keyArg = (t.phone || fName).replace(/'/g, "\\'");
                 return `
-                    <div class="sharp-btn p-3 bg-slate-100 border border-slate-400 flex items-center justify-between gap-2">
+                    <div class="sharp-btn p-3.5 bg-[#070d1d] border border-slate-800 flex items-center justify-between gap-2">
                         <div onclick="openMasterTeacherForm('${keyArg}', ${isStaff ? "false" : "true"})" class="cursor-pointer min-w-0">
-                            <b class="text-xs sm:text-sm font-black text-slate-950 truncate block">${esc(fName)} (${esc(t.gender || "")})</b>
-                            <span class="text-[11px] text-slate-700 block truncate">${esc(t.subjects || t.qualifications || "Faculty")}</span>
+                            <b class="text-xs sm:text-sm font-black text-white truncate block">${esc(fName)} (${esc(t.gender || "")})</b>
+                            <span class="text-[11px] text-slate-400 block truncate">${esc(t.subjects || t.qualifications || "Faculty")}</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="openMasterTeacherForm('${keyArg}', true)" class="sharp-btn px-2 py-1 bg-slate-200 text-slate-900 border border-slate-400 text-xs font-bold">View</button>
+                            <button type="button" onclick="openMasterTeacherForm('${keyArg}', true)" class="sharp-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold">View</button>
                             ${isStaff ? `
-                                <button type="button" onclick="startAppCall('${safeName}', 'Faculty')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-phone"></i> Call</button>
-                                <button type="button" onclick="openMasterTeacherForm('${keyArg}', false)" class="sharp-btn px-2.5 py-1 bg-blue-600 text-white text-xs font-bold">Modify</button>
+                                <button type="button" onclick="startAppCall('${safeName}', 'Faculty')" class="sharp-btn px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"><i class="fa-solid fa-phone"></i> Call</button>
+                                <button type="button" onclick="openMasterTeacherForm('${keyArg}', false)" class="sharp-btn px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Modify</button>
                             ` : ""}
                         </div>
                     </div>
                 `;
-            }).join("") || `<p class="text-xs font-bold text-slate-600">No faculty added yet.</p>`;
+            }).join("") || `<p class="text-xs font-bold text-slate-400">No faculty added yet.</p>`;
         }
 
         function renderPublicTeachers() {
             const box = document.getElementById("pub-teachers-grid");
             if (!box) return;
             box.innerHTML = getUniqueTeachers().map((t) => `
-                <div class="sharp-panel bg-slate-950 border-slate-700 p-4 text-white">
+                <div class="sharp-panel bg-[#0b1226] border-slate-800 p-4 text-white">
                     <b class="text-sm font-black block">${esc(getFacName(t))}</b>
                     <span class="text-xs text-sky-400">${esc(t.subjects || t.qualifications || "Faculty")}</span>
                 </div>
@@ -1697,7 +1730,7 @@
             const box = document.getElementById("att-class-chips");
             if (!box) return;
             box.innerHTML = ALL_CLASSES.map((c) => `
-                <button type="button" onclick="STATE.selectedAttClass='${c}'; renderAttendanceClassChips(); renderAttendanceList();" class="sharp-btn px-3 py-1.5 font-bold whitespace-nowrap ${c === STATE.selectedAttClass ? "bg-blue-600 text-white" : "bg-white text-slate-900 border border-slate-400"}">Class ${c}</button>
+                <button type="button" onclick="STATE.selectedAttClass='${c}'; renderAttendanceClassChips(); renderAttendanceList();" class="sharp-btn px-3 py-1.5 font-bold whitespace-nowrap ${c === STATE.selectedAttClass ? "bg-indigo-600 text-white" : "bg-[#0b1329] text-slate-300 border border-slate-800"}">Class ${c}</button>
             `).join("");
         }
 
@@ -1747,7 +1780,7 @@
 
             const hol = isHoliday(dt);
             if (hol) {
-                box.innerHTML = `<tr><td colspan="4" class="p-5 text-center text-xs font-bold text-rose-800 bg-rose-50">Holiday on ${dt}: ${hol}</td></tr>`;
+                box.innerHTML = `<tr><td colspan="4" class="p-5 text-center text-xs font-bold text-rose-300 bg-rose-950/40">Holiday on ${dt}: ${hol}</td></tr>`;
                 return;
             }
 
@@ -1764,13 +1797,13 @@
                 const cur = STATE.attendanceLogs[sid]?.daily?.[dt] || "";
                 return `
                     <tr>
-                        <td class="p-3 bg-white"><span class="text-[10px] font-mono font-bold bg-slate-200 px-1.5 rounded">${esc(sid)}</span> <b class="text-xs sm:text-sm">${esc(getStuName(s))}</b></td>
-                        <td class="p-3 text-center bg-emerald-50 border-l border-emerald-200"><button type="button" ${ro ? "disabled" : `onclick="selectAttendanceRadio('${sid}','P')"`} class="w-6 h-6 mx-auto rounded-full border-2 border-emerald-600 bg-white flex items-center justify-center"><span id="att-dot-${sid}-P" class="w-3 h-3 rounded-full bg-emerald-600 transition-transform ${cur === "P" ? "scale-100" : "scale-0"}"></span></button></td>
-                        <td class="p-3 text-center bg-rose-50 border-l border-rose-200"><button type="button" ${ro ? "disabled" : `onclick="selectAttendanceRadio('${sid}','A')"`} class="w-6 h-6 mx-auto rounded-full border-2 border-rose-600 bg-white flex items-center justify-center"><span id="att-dot-${sid}-A" class="w-3 h-3 rounded-full bg-rose-600 transition-transform ${cur === "A" ? "scale-100" : "scale-0"}"></span></button></td>
-                        <td class="p-3 text-center bg-amber-50 border-l border-amber-200"><button type="button" ${ro ? "disabled" : `onclick="selectAttendanceRadio('${sid}','L')"`} class="w-6 h-6 mx-auto rounded-full border-2 border-amber-500 bg-white flex items-center justify-center"><span id="att-dot-${sid}-L" class="w-3 h-3 rounded-full bg-amber-500 transition-transform ${cur === "L" ? "scale-100" : "scale-0"}"></span></button></td>
+                        <td class="p-3 bg-[#070d1d]"><span class="text-[10px] font-mono font-bold bg-slate-800 text-sky-300 px-1.5 rounded">${esc(sid)}</span> <b class="text-xs sm:text-sm text-white">${esc(getStuName(s))}</b></td>
+                        <td class="p-3 text-center bg-emerald-950/30 border-l border-slate-800"><button type="button" ${ro ? "disabled" : `onclick="selectAttendanceRadio('${sid}','P')"`} class="w-6 h-6 mx-auto rounded-full border-2 border-emerald-500 bg-slate-900 flex items-center justify-center"><span id="att-dot-${sid}-P" class="w-3 h-3 rounded-full bg-emerald-500 transition-transform ${cur === "P" ? "scale-100" : "scale-0"}"></span></button></td>
+                        <td class="p-3 text-center bg-rose-950/30 border-l border-slate-800"><button type="button" ${ro ? "disabled" : `onclick="selectAttendanceRadio('${sid}','A')"`} class="w-6 h-6 mx-auto rounded-full border-2 border-rose-500 bg-slate-900 flex items-center justify-center"><span id="att-dot-${sid}-A" class="w-3 h-3 rounded-full bg-rose-500 transition-transform ${cur === "A" ? "scale-100" : "scale-0"}"></span></button></td>
+                        <td class="p-3 text-center bg-amber-950/30 border-l border-slate-800"><button type="button" ${ro ? "disabled" : `onclick="selectAttendanceRadio('${sid}','L')"`} class="w-6 h-6 mx-auto rounded-full border-2 border-amber-400 bg-slate-900 flex items-center justify-center"><span id="att-dot-${sid}-L" class="w-3 h-3 rounded-full bg-amber-400 transition-transform ${cur === "L" ? "scale-100" : "scale-0"}"></span></button></td>
                     </tr>
                 `;
-            }).join("") || `<tr><td colspan="4" class="p-4 text-center text-xs text-slate-600">No students in Class ${STATE.selectedAttClass}.</td></tr>`;
+            }).join("") || `<tr><td colspan="4" class="p-4 text-center text-xs text-slate-400">No students in Class ${STATE.selectedAttClass}.</td></tr>`;
         }
 
         function downloadMonthlyAttendancePdf() {
@@ -1815,15 +1848,15 @@
             box.innerHTML = list.map((s) => {
                 const sid = getStuId(s), due = Number(s.feePending || 0);
                 return `
-                    <div class="sharp-panel bg-white border-slate-500 p-4 flex items-center justify-between gap-2">
+                    <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 flex items-center justify-between gap-2">
                         <div>
-                            <b class="text-xs sm:text-sm text-slate-950">${esc(getStuName(s))} (${esc(sid)})</b>
-                            <div class="text-xs font-bold ${due > 0 ? "text-rose-700" : "text-emerald-700"}">Pending Due: ₹${due}</div>
+                            <b class="text-xs sm:text-sm text-white">${esc(getStuName(s))} (${esc(sid)})</b>
+                            <div class="text-xs font-bold ${due > 0 ? "text-rose-400" : "text-emerald-400"}">Pending Due: ₹${due}</div>
                         </div>
-                        ${STATE.currentRole === "admin" ? `<button type="button" onclick="openCollectFeeModal('${sid}')" class="sharp-btn text-xs bg-emerald-600 text-white font-bold px-3 py-1.5">Collect Fee</button>` : ""}
+                        ${STATE.currentRole === "admin" ? `<button type="button" onclick="openCollectFeeModal('${sid}')" class="sharp-btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5">Collect Fee</button>` : ""}
                     </div>
                 `;
-            }).join("") || `<p class="text-xs font-bold">No fee accounts.</p>`;
+            }).join("") || `<p class="text-xs font-bold text-slate-400">No fee accounts.</p>`;
         }
 
         function openCollectFeeModal(sid) {
@@ -1965,15 +1998,15 @@
                 const active = STATE.activeChatTarget?.key === c.key;
                 const safeName = c.name.replace(/'/g, "\\'");
                 return `
-                    <div class="sharp-btn p-2.5 border ${active ? "bg-blue-600 text-white border-blue-700" : "bg-slate-100 text-slate-950 border-slate-400"} flex items-center justify-between gap-2">
+                    <div class="sharp-btn p-2.5 border ${active ? "bg-indigo-600 text-white border-indigo-400" : "bg-[#070d1d] text-slate-200 border-slate-800"} flex items-center justify-between gap-2">
                         <button type="button" onclick="selectChatTarget('${c.key}', '${safeName}', '${c.role}', ${c.canCall})" class="text-left flex-1 min-w-0">
                             <div class="text-xs font-black truncate">${esc(c.name)}</div>
-                            <div class="text-[10px] ${active ? "text-blue-100" : "text-slate-600"}">${c.role}</div>
+                            <div class="text-[10px] ${active ? "text-indigo-200" : "text-slate-400"}">${c.role}</div>
                         </button>
                         ${c.canCall ? `<button type="button" onclick="startAppCall('${safeName}', '${c.role}')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white text-[11px] font-bold shrink-0"><i class="fa-solid fa-phone"></i> Call</button>` : ""}
                     </div>
                 `;
-            }).join("") || `<p class="text-xs text-slate-600">No contacts available.</p>`;
+            }).join("") || `<p class="text-xs text-slate-400">No contacts available.</p>`;
 
             if (callBtn) callBtn.classList.toggle("hidden", !STATE.activeChatTarget?.canCall);
             renderChatMessages();
@@ -1991,10 +2024,10 @@
             if (!box || !STATE.activeChatTarget) return;
             const list = STATE.chatMessages.filter((m) => m.threadKey === STATE.activeChatTarget.key);
             box.innerHTML = list.map((m) => `
-                <div class="sharp-btn p-2.5 bg-white border border-slate-300 text-xs">
-                    <b>${esc(m.senderName)}</b>: ${esc(m.text)} <span class="text-[10px] text-slate-500 float-right">${esc(m.time || "")}</span>
+                <div class="sharp-btn p-2.5 bg-[#0b1329] border border-slate-800 text-xs text-slate-200">
+                    <b class="text-white">${esc(m.senderName)}</b>: ${esc(m.text)} <span class="text-[10px] text-slate-400 float-right">${esc(m.time || "")}</span>
                 </div>
-            `).join("") || `<p class="text-center text-xs text-slate-600 mt-8">Start conversation with ${esc(STATE.activeChatTarget.name)}.</p>`;
+            `).join("") || `<p class="text-center text-xs text-slate-400 mt-8">Start conversation with ${esc(STATE.activeChatTarget.name)}.</p>`;
         }
 
         async function handleSendChatMessage(e) {
@@ -2050,13 +2083,13 @@
             } else if (flt !== "all") list = list.filter((h) => String(h.class) === flt);
 
             box.innerHTML = list.map((h) => `
-                <div class="sharp-btn p-3 bg-slate-50 border border-slate-400 text-xs space-y-1">
-                    <div class="flex justify-between"><b>Class ${esc(h.class)} • ${esc(h.subject)}</b><span class="text-slate-600">Due: ${esc(h.dueDate || "-")}</span></div>
-                    <div class="font-black text-sm text-slate-950">${esc(h.title)}</div>
-                    <p class="text-slate-700">${esc(h.desc || "")}</p>
-                    ${h.fileData ? `<a href="${h.fileData}" download="${esc(h.fileName || "homework_file")}" class="inline-block mt-1 text-blue-700 font-bold underline"><i class="fa-solid fa-paperclip mr-1"></i>${esc(h.fileName || "Download Attachment")}</a>` : ""}
+                <div class="sharp-btn p-3 bg-[#070d1d] border border-slate-800 text-xs space-y-1">
+                    <div class="flex justify-between text-slate-400"><b>Class ${esc(h.class)} • ${esc(h.subject)}</b><span>Due: ${esc(h.dueDate || "-")}</span></div>
+                    <div class="font-black text-sm text-white">${esc(h.title)}</div>
+                    <p class="text-slate-300">${esc(h.desc || "")}</p>
+                    ${h.fileData ? `<a href="${h.fileData}" download="${esc(h.fileName || "homework_file")}" class="inline-block mt-1 text-sky-400 font-bold underline"><i class="fa-solid fa-paperclip mr-1"></i>${esc(h.fileName || "Download Attachment")}</a>` : ""}
                 </div>
-            `).join("") || `<p class="text-xs text-slate-600">No homework posted yet.</p>`;
+            `).join("") || `<p class="text-xs text-slate-400">No homework posted yet.</p>`;
         }
 
         async function saveTimetableEntry(e) {
@@ -2086,11 +2119,11 @@
             if (cFlt !== "all") list = list.filter((x) => x.class === cFlt);
             if (dFlt !== "all") list = list.filter((x) => x.day === dFlt);
             box.innerHTML = list.map((t) => `
-                <div class="sharp-btn p-3 bg-slate-50 border border-slate-400 flex items-center justify-between text-xs">
-                    <div><b>${esc(t.day)} • Class ${esc(t.class)} • ${esc(t.subject)}</b><div class="text-slate-700">${esc(t.startTime)}–${esc(t.endTime)} • ${esc(t.teacher)}</div></div>
-                    ${STATE.currentRole === "admin" ? `<button type="button" onclick="deleteTimetableSlot('${t.id}')" class="text-rose-700 font-bold text-xs">Remove</button>` : ""}
+                <div class="sharp-btn p-3 bg-[#070d1d] border border-slate-800 flex items-center justify-between text-xs">
+                    <div><b class="text-white">${esc(t.day)} • Class ${esc(t.class)} • ${esc(t.subject)}</b><div class="text-slate-400">${esc(t.startTime)}–${esc(t.endTime)} • ${esc(t.teacher)}</div></div>
+                    ${STATE.currentRole === "admin" ? `<button type="button" onclick="deleteTimetableSlot('${t.id}')" class="text-rose-400 font-bold text-xs">Remove</button>` : ""}
                 </div>
-            `).join("") || `<p class="text-xs text-slate-600">No timetable slots.</p>`;
+            `).join("") || `<p class="text-xs text-slate-400">No timetable slots.</p>`;
         }
 
         async function deleteTimetableSlot(id) {
@@ -2155,8 +2188,8 @@
             let list = STATE.leaveRequests;
             if (STATE.currentRole === "parent") list = list.filter((x) => String(x.studentId).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
             box.innerHTML = list.map((l) => `
-                <div class="sharp-panel bg-white border-slate-500 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div><b>${esc(l.studentName || "Student")}</b> (${esc(l.fromDate)} to ${esc(l.toDate)}) — ${esc(l.reason)} • <span class="font-black ${l.status === "Approved" ? "text-emerald-700" : (l.status === "Rejected" ? "text-rose-700" : "text-amber-700")}">${esc(l.status)}</span></div>
+                <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div><b class="text-white">${esc(l.studentName || "Student")}</b> (${esc(l.fromDate)} to ${esc(l.toDate)}) — ${esc(l.reason)} • <span class="font-black ${l.status === "Approved" ? "text-emerald-400" : (l.status === "Rejected" ? "text-rose-400" : "text-amber-400")}">${esc(l.status)}</span></div>
                     ${["admin", "teacher"].includes(STATE.currentRole) ? `
                         <div class="flex gap-1.5">
                             <button type="button" onclick="updateLeaveStatus('${l.id}','Approved')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white font-bold">Approve (Auto L)</button>
@@ -2164,7 +2197,7 @@
                         </div>
                     ` : ""}
                 </div>
-            `).join("") || `<p class="text-xs text-slate-600">No leave requests.</p>`;
+            `).join("") || `<p class="text-xs text-slate-400">No leave requests.</p>`;
         }
 
         function openAddNoteModal() { openModal("modal-add-note"); }
@@ -2199,15 +2232,15 @@
                 if (s) list = list.filter((m) => String(m.class) === getStuClass(s));
             }
             box.innerHTML = list.map((m) => `
-                <div class="sharp-panel bg-white border-slate-500 p-4 flex items-center justify-between gap-2 text-xs">
+                <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
-                        <span class="font-bold text-blue-700">Class ${esc(m.class)} • ${esc(m.subject)}</span>
-                        <h4 class="font-black text-sm text-slate-950 truncate">${esc(m.title)}</h4>
-                        ${m.fileName ? `<span class="text-[11px] text-emerald-700 font-semibold block truncate">${esc(m.fileName)}</span>` : ""}
+                        <span class="font-bold text-sky-400">Class ${esc(m.class)} • ${esc(m.subject)}</span>
+                        <h4 class="font-black text-sm text-white truncate">${esc(m.title)}</h4>
+                        ${m.fileName ? `<span class="text-[11px] text-emerald-400 font-semibold block truncate">${esc(m.fileName)}</span>` : ""}
                     </div>
-                    <a href="${m.link}" download="${esc(m.fileName || "note_file")}" target="_blank" class="sharp-btn px-3 py-2 bg-blue-600 text-white font-bold shrink-0"><i class="fa-solid fa-download"></i></a>
+                    <a href="${m.link}" download="${esc(m.fileName || "note_file")}" target="_blank" class="sharp-btn px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0"><i class="fa-solid fa-download"></i></a>
                 </div>
-            `).join("") || `<p class="text-xs text-slate-600">No notes uploaded yet.</p>`;
+            `).join("") || `<p class="text-xs text-slate-400">No notes uploaded yet.</p>`;
         }
 
         function openUploadGalleryModal() {
@@ -2247,11 +2280,11 @@
             if (!chips || !grid) return;
 
             const folders = ["All", ...new Set(STATE.gallery.map((g) => g.folder || "Campus"))];
-            chips.innerHTML = folders.map((f) => `<button type="button" onclick="STATE.selectedGalleryFolder='${f}'; renderGallery();" class="sharp-btn px-3 py-1 font-bold ${STATE.selectedGalleryFolder === f ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-200"}">${esc(f)}</button>`).join("");
+            chips.innerHTML = folders.map((f) => `<button type="button" onclick="STATE.selectedGalleryFolder='${f}'; renderGallery();" class="sharp-btn px-3 py-1 font-bold ${STATE.selectedGalleryFolder === f ? "bg-indigo-600 text-white" : "bg-[#0b1329] text-slate-200 border border-slate-800"}">${esc(f)}</button>`).join("");
 
             const list = STATE.selectedGalleryFolder === "All" ? STATE.gallery : STATE.gallery.filter((g) => (g.folder || "Campus") === STATE.selectedGalleryFolder);
             grid.innerHTML = list.map((g) => `
-                <div class="sharp-panel bg-slate-950 border-slate-700 p-3 text-white space-y-2">
+                <div class="sharp-panel bg-[#0b1226] border-slate-800 p-3 text-white space-y-2">
                     ${g.type === "video"
                         ? `<video controls class="w-full h-44 rounded bg-black object-cover"><source src="${g.url}"></video>`
                         : `<img src="${g.url}" alt="${esc(g.title)}" class="w-full h-44 rounded object-cover border border-slate-800">`}
@@ -2261,20 +2294,63 @@
             `).join("") || `<p class="col-span-full text-center text-xs text-slate-400 p-6">No gallery items yet.</p>`;
         }
 
-        function openAddNoticeModal() { openModal("modal-add-notice"); }
+        function openAddNoticeModal(noticeId = "") {
+            const h = document.getElementById("notice-modal-heading");
+            if (!noticeId) {
+                document.getElementById("edit-notice-id").value = "";
+                document.getElementById("inp-notice-title").value = "";
+                document.getElementById("inp-notice-tag").value = "Important";
+                document.getElementById("inp-notice-desc").value = "";
+                if (h) h.innerText = "Post Notice";
+            } else {
+                const n = STATE.notices.find((x) => String(x.id) === String(noticeId));
+                if (!n) return;
+                document.getElementById("edit-notice-id").value = n.id;
+                document.getElementById("inp-notice-title").value = n.title || "";
+                document.getElementById("inp-notice-tag").value = n.tag || "Important";
+                document.getElementById("inp-notice-desc").value = n.desc || "";
+                if (h) h.innerText = "Edit Notice";
+            }
+            openModal("modal-add-notice");
+        }
+
         async function handleSaveNotice(e) {
             if (e && e.preventDefault) e.preventDefault();
-            const n = { id: Date.now(), title: document.getElementById("inp-notice-title").value.trim(), tag: document.getElementById("inp-notice-tag").value, desc: document.getElementById("inp-notice-desc").value.trim(), date: new Date().toLocaleDateString("en-IN") };
-            STATE.notices.unshift(n); safeSaveLocal("shiksha_notices", STATE.notices);
-            e.target.reset(); closeModal("modal-add-notice"); renderNotices();
-            await postToCloud({ action: "addNotice", notice: n });
+            const editId = document.getElementById("edit-notice-id").value.trim();
+            const title = document.getElementById("inp-notice-title").value.trim();
+            const tag = document.getElementById("inp-notice-tag").value;
+            const desc = document.getElementById("inp-notice-desc").value.trim();
+            if (editId) {
+                const idx = STATE.notices.findIndex((x) => String(x.id) === editId);
+                if (idx > -1) STATE.notices[idx] = { ...STATE.notices[idx], title, tag, desc };
+            } else {
+                STATE.notices.unshift({ id: Date.now(), title, tag, desc, date: new Date().toLocaleDateString("en-IN") });
+            }
+            safeSaveLocal("shiksha_notices", STATE.notices);
+            closeModal("modal-add-notice");
+            renderNotices();
+            await postToCloud({ action: "syncAll", notices: STATE.notices });
         }
 
         function renderNotices() {
             const pub = document.getElementById("pub-notices-container");
             const por = document.getElementById("portal-notices-container");
-            if (pub) pub.innerHTML = STATE.notices.map((n) => `<div class="sharp-btn p-3 bg-slate-900 border border-slate-700"><b class="text-xs text-white block">${esc(n.title)}</b><p class="text-xs text-slate-300 mt-1">${esc(n.desc)}</p></div>`).join("") || `<p class="text-xs text-slate-400">No notices.</p>`;
-            if (por) por.innerHTML = STATE.notices.map((n) => `<div class="sharp-btn p-3 bg-slate-100 border border-slate-400"><div class="flex justify-between text-[11px] font-bold text-blue-800"><span>${esc(n.tag)}</span><span>${esc(n.date || "")}</span></div><b class="text-sm text-slate-950 block mt-0.5">${esc(n.title)}</b><p class="text-xs text-slate-800 mt-0.5">${esc(n.desc)}</p></div>`).join("") || `<p class="text-xs text-slate-600">No notices.</p>`;
+            const isStaff = ["admin", "teacher"].includes(STATE.currentRole);
+            if (pub) pub.innerHTML = STATE.notices.map((n) => `<div class="sharp-btn p-3 bg-[#070d1d] border border-slate-800"><b class="text-xs text-white block">${esc(n.title)}</b><p class="text-xs text-slate-300 mt-1">${esc(n.desc)}</p></div>`).join("") || `<p class="text-xs text-slate-400">No notices.</p>`;
+            if (por) por.innerHTML = STATE.notices.map((n) => `
+                <div class="sharp-btn p-4 bg-[#070d1d] border border-slate-800 space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="px-2.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700/60 font-bold text-[11px]">${esc(n.tag || "Important")}</span>
+                        <span class="text-slate-400 font-semibold">${esc(n.date || "")}</span>
+                    </div>
+                    <h4 class="text-sm font-black text-white pt-0.5">${esc(n.title)}</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">${esc(n.desc)}</p>
+                    <div class="flex items-center justify-between pt-1 text-[11px] font-bold">
+                        <span class="text-indigo-400">By: ${esc(n.author || "Admin")}</span>
+                        ${isStaff ? `<button type="button" onclick="openAddNoticeModal('${n.id}')" class="text-sky-400 hover:underline">Edit</button>` : ""}
+                    </div>
+                </div>
+            `).join("") || `<p class="text-xs text-slate-400">No notices posted yet.</p>`;
         }
 
         function openPdfReportModal() {
@@ -2421,10 +2497,10 @@
                 document.getElementById("behavior-badge-pill").innerText = `${g} Green | ${r} Red`;
                 document.getElementById("auto-remark-text").innerText = `Total Behavior Marks: ${g} Green (Positive) and ${r} Red (Needs Improvement).`;
                 document.getElementById("parent-behavior-remarks-list").innerHTML = logs.slice(0, 8).map((b) => `
-                    <div class="sharp-btn p-2 text-xs ${b.flag === "green" ? "bg-emerald-50 border border-emerald-300" : "bg-rose-50 border border-rose-300"}">
-                        <b>${b.flag === "green" ? "Green" : "Red"}</b> • ${esc(b.reason)} <span class="text-[10px] text-slate-500">(${esc(b.date || "")})</span>
+                    <div class="sharp-btn p-2 text-xs ${b.flag === "green" ? "bg-emerald-950/50 border border-emerald-800 text-emerald-200" : "bg-rose-950/50 border border-rose-800 text-rose-200"}">
+                        <b>${b.flag === "green" ? "Green" : "Red"}</b> • ${esc(b.reason)} <span class="text-[10px] text-slate-400">(${esc(b.date || "")})</span>
                     </div>
-                `).join("") || `<p class="text-xs text-slate-600">No behavior remarks yet.</p>`;
+                `).join("") || `<p class="text-xs text-slate-400">No behavior remarks yet.</p>`;
             } else if (gSec) {
                 gSec.classList.add("hidden");
             }
