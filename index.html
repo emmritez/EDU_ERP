@@ -910,14 +910,14 @@
         function generateNextStudentId() {
             let maxNum = 0;
             (STATE.students || []).forEach((s) => {
-                const rawId = getStuId(s);
-                const m = rawId.match(/(\d+)$/);
-                if (m) {
-                    const n = parseInt(m[1], 10);
+                const rawId = getStuId(s).toUpperCase();
+                if (rawId.startsWith("SCI-")) {
+                    const digits = rawId.slice(4).replace(/\D/g, "");
+                    const n = parseInt(digits, 10);
                     if (!isNaN(n) && n > maxNum) maxNum = n;
                 }
             });
-            return "SCI-" + String(maxNum + 1).padStart(4, "0");
+            return "SCI-" + String(maxNum + 1).padStart(3, "0");
         }
 
         function fileToBase64(file, maxBytes = 600000) {
@@ -1163,8 +1163,9 @@
                         STATE.students = Array.from(cloudMap.values());
                         safeSaveLocal("shiksha_students", STATE.students);
                     }
-                    if (Array.isArray(data.teachers) && data.teachers.length > 0) {
-                        STATE.registeredTeachers = data.teachers.map((t) => ({
+                    const rawTeachers = Array.isArray(data.teachers) ? data.teachers : (Array.isArray(data.faculty) ? data.faculty : null);
+                    if (rawTeachers && rawTeachers.length > 0) {
+                        STATE.registeredTeachers = rawTeachers.map((t) => ({
                             ...t,
                             name: getFacName(t),
                             phone: cleanPhone(t.phone),
@@ -1239,7 +1240,7 @@
         function downloadWebIdCardPdf() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: [86, 54] });
-            const reg = document.getElementById("wid-reg")?.innerText || "SCI-0001";
+            const reg = document.getElementById("wid-reg")?.innerText || "SCI-001";
             const name = document.getElementById("wid-name")?.innerText || "Student";
             const cls = document.getElementById("wid-class")?.innerText || "";
             const father = document.getElementById("wid-father")?.innerText || "";
@@ -1465,9 +1466,13 @@
         function getUniqueTeachers() {
             const seen = new Set();
             return (STATE.registeredTeachers || []).filter((t) => {
+                const name = getFacName(t);
+                if (!name || name === "Faculty Member") return false;
                 const p = cleanPhone(t.phone);
-                if (!getFacName(t) || p.length !== 10 || seen.has(p)) return false;
-                seen.add(p); return true;
+                const key = p || name.toLowerCase();
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
             });
         }
 
@@ -1483,9 +1488,12 @@
             openModal("modal-teacher");
         }
 
-        function openMasterTeacherForm(phone) {
+        function openMasterTeacherForm(phoneOrName) {
             if (STATE.currentRole !== "admin") return;
-            const t = getUniqueTeachers().find((x) => cleanPhone(x.phone) === cleanPhone(phone));
+            const p = cleanPhone(phoneOrName);
+            const t = getUniqueTeachers().find((x) =>
+                (p && cleanPhone(x.phone) === p) || getFacName(x).toLowerCase() === String(phoneOrName || "").toLowerCase()
+            );
             if (!t) return;
             document.getElementById("inp-teach-name").value = getFacName(t);
             document.getElementById("inp-teach-gender").value = t.gender || "Male";
@@ -1505,19 +1513,20 @@
             document.getElementById("inp-teach-salary").value = t.salary || 0;
             const delBtn = document.getElementById("btn-delete-teacher-modal");
             delBtn.classList.remove("hidden");
-            delBtn.onclick = () => deleteTeacherPermanent(t.phone);
+            delBtn.onclick = () => deleteTeacherPermanent(t.phone || getFacName(t));
             openModal("modal-teacher");
         }
 
         async function handleSaveTeacher(e) {
             if (e && e.preventDefault) e.preventDefault();
             if (STATE.currentRole !== "admin") return;
+            const fName = document.getElementById("inp-teach-name").value.trim();
             const phone = cleanPhone(document.getElementById("inp-teach-phone").value);
             const photoFile = document.getElementById("inp-teach-photo").files[0];
             const photo = photoFile ? await fileToBase64(photoFile) : "";
             const obj = {
-                name: document.getElementById("inp-teach-name").value.trim(),
-                faculty_name: document.getElementById("inp-teach-name").value.trim(),
+                name: fName,
+                faculty_name: fName,
                 gender: document.getElementById("inp-teach-gender").value,
                 qualifications: document.getElementById("inp-teach-qual").value.trim(),
                 father_name: document.getElementById("inp-teach-fname").value.trim(),
@@ -1536,7 +1545,9 @@
                 salary: Number(document.getElementById("inp-teach-salary").value || 0),
                 photo
             };
-            const idx = STATE.registeredTeachers.findIndex((x) => cleanPhone(x.phone) === phone);
+            const idx = STATE.registeredTeachers.findIndex((x) =>
+                (phone && cleanPhone(x.phone) === phone) || getFacName(x).toLowerCase() === fName.toLowerCase()
+            );
             if (idx > -1) STATE.registeredTeachers[idx] = { ...STATE.registeredTeachers[idx], ...obj };
             else STATE.registeredTeachers.push(obj);
             safeSaveLocal("shiksha_teachers", STATE.registeredTeachers);
@@ -1545,10 +1556,12 @@
             await postToCloud({ action: "addTeacher", teacher: obj });
         }
 
-        async function deleteTeacherPermanent(phone) {
+        async function deleteTeacherPermanent(phoneOrName) {
             if (STATE.currentRole !== "admin" || !confirm("Permanently delete this faculty member?")) return;
-            const p = cleanPhone(phone);
-            STATE.registeredTeachers = STATE.registeredTeachers.filter((x) => cleanPhone(x.phone) !== p);
+            const p = cleanPhone(phoneOrName);
+            STATE.registeredTeachers = STATE.registeredTeachers.filter((x) =>
+                (p ? cleanPhone(x.phone) !== p : true) && getFacName(x).toLowerCase() !== String(phoneOrName || "").toLowerCase()
+            );
             safeSaveLocal("shiksha_teachers", STATE.registeredTeachers);
             closeModal("modal-teacher");
             renderAllViews();
@@ -1564,20 +1577,25 @@
             const list = STATE.currentRole === "teacher"
                 ? getUniqueTeachers().filter((t) => cleanPhone(t.phone) === cleanPhone(STATE.currentUserPhone))
                 : getUniqueTeachers();
-            box.innerHTML = list.map((t) => `
-                <div class="sharp-btn p-3 bg-slate-100 border border-slate-400 flex items-center justify-between gap-2">
-                    <div onclick="openMasterTeacherForm('${t.phone}')" class="cursor-pointer min-w-0">
-                        <b class="text-xs sm:text-sm font-black text-slate-950 truncate block">${esc(getFacName(t))} (${esc(t.gender || "")})</b>
-                        <span class="text-[11px] text-slate-700 block truncate">${esc(t.subjects || t.qualifications || "Faculty")}</span>
+            box.innerHTML = list.map((t) => {
+                const fName = getFacName(t);
+                const safeName = fName.replace(/'/g, "\\'");
+                const keyArg = (t.phone || fName).replace(/'/g, "\\'");
+                return `
+                    <div class="sharp-btn p-3 bg-slate-100 border border-slate-400 flex items-center justify-between gap-2">
+                        <div onclick="openMasterTeacherForm('${keyArg}')" class="cursor-pointer min-w-0">
+                            <b class="text-xs sm:text-sm font-black text-slate-950 truncate block">${esc(fName)} (${esc(t.gender || "")})</b>
+                            <span class="text-[11px] text-slate-700 block truncate">${esc(t.subjects || t.qualifications || "Faculty")}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${STATE.currentRole === "admin" ? `
+                                <button type="button" onclick="startAppCall('${safeName}', 'Faculty')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-phone"></i> Call</button>
+                                <button type="button" onclick="openMasterTeacherForm('${keyArg}')" class="sharp-btn px-2.5 py-1 bg-blue-600 text-white text-xs font-bold">Edit</button>
+                            ` : ""}
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        ${STATE.currentRole === "admin" ? `
-                            <button type="button" onclick="startAppCall('${esc(getFacName(t))}', 'Faculty')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-phone"></i> Call</button>
-                            <button type="button" onclick="openMasterTeacherForm('${t.phone}')" class="sharp-btn px-2.5 py-1 bg-blue-600 text-white text-xs font-bold">Edit</button>
-                        ` : ""}
-                    </div>
-                </div>
-            `).join("") || `<p class="text-xs font-bold text-slate-600">No faculty added yet.</p>`;
+                `;
+            }).join("") || `<p class="text-xs font-bold text-slate-600">No faculty added yet.</p>`;
         }
 
         function renderPublicTeachers() {
@@ -1856,12 +1874,12 @@
 
             let contacts = [];
             if (STATE.currentRole === "parent") {
-                contacts = getUniqueTeachers().map((t) => ({ key: `T_${cleanPhone(t.phone)}`, name: getFacName(t), role: "Teacher", canCall: true }));
+                contacts = getUniqueTeachers().map((t) => ({ key: `T_${cleanPhone(t.phone) || getFacName(t)}`, name: getFacName(t), role: "Teacher", canCall: true }));
             } else if (STATE.currentRole === "teacher") {
                 contacts = STATE.students.map((s) => ({ key: `S_${getStuId(s)}`, name: `${getStuName(s)} (${getStuClass(s)})`, role: "Student", canCall: false }));
             } else {
                 contacts = [
-                    ...getUniqueTeachers().map((t) => ({ key: `T_${cleanPhone(t.phone)}`, name: `Teacher: ${getFacName(t)}`, role: "Teacher", canCall: true })),
+                    ...getUniqueTeachers().map((t) => ({ key: `T_${cleanPhone(t.phone) || getFacName(t)}`, name: `Teacher: ${getFacName(t)}`, role: "Teacher", canCall: true })),
                     ...STATE.students.map((s) => ({ key: `S_${getStuId(s)}`, name: `Student: ${getStuName(s)}`, role: "Student", canCall: true }))
                 ];
             }
@@ -2375,5 +2393,3 @@
             fetchCloudDatabase(false);
         });
     </script>
-</body>
-</html>
