@@ -1296,6 +1296,88 @@
             return "SCI-" + String(maxNum + 1).padStart(3, "0");
         }
 
+        function compressImageToDataUrl(dataUrl, maxWidth = 320, quality = 0.72) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
+                    return resolve(dataUrl || "");
+                }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+                        const w = Math.max(1, Math.round((img.width || maxWidth) * scale));
+                        const h = Math.max(1, Math.round((img.height || maxWidth) * scale));
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    } catch (_) {
+                        resolve(dataUrl);
+                    }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        function syncPhotoToFirebase(category, key, photoDataUrl) {
+            if (!photoDataUrl || !key) return;
+            try {
+                ensureFirebaseRtdb();
+                if (rtdbInstance) {
+                    const safeKey = String(key).replace(/[^a-zA-Z0-9_-]/g, "_");
+                    rtdbInstance.ref(`${RTDB_ROOT}/photos/${category}/${safeKey}`).set(photoDataUrl).catch(() => {});
+                }
+            } catch (_) {}
+        }
+
+        function attachFirebasePhotoListeners() {
+            try {
+                ensureFirebaseRtdb();
+                if (!rtdbInstance) return;
+                rtdbInstance.ref(`${RTDB_ROOT}/photos/students`).on("value", (snap) => {
+                    const pMap = snap.val() || {};
+                    let changed = false;
+                    (STATE.students || []).forEach((s) => {
+                        const sid = getStuId(s);
+                        const safeKey = String(sid).replace(/[^a-zA-Z0-9_-]/g, "_");
+                        if (pMap[safeKey] && s.photo !== pMap[safeKey]) {
+                            s.photo = pMap[safeKey];
+                            changed = true;
+                        }
+                    });
+                    if (changed) {
+                        safeSaveLocal("edu_erp_iam27nw_students", STATE.students);
+                        renderStudents();
+                        if (STATE.activeCardStudent) {
+                            const updated = STATE.students.find((x) => getStuId(x) === getStuId(STATE.activeCardStudent));
+                            if (updated) renderWebIdCard(updated);
+                        }
+                    }
+                });
+
+                rtdbInstance.ref(`${RTDB_ROOT}/photos/teachers`).on("value", (snap) => {
+                    const pMap = snap.val() || {};
+                    let changed = false;
+                    (STATE.registeredTeachers || []).forEach((t) => {
+                        const fk = getFacKey(t);
+                        const safeKey = String(fk).replace(/[^a-zA-Z0-9_-]/g, "_");
+                        if (pMap[safeKey] && t.photo !== pMap[safeKey]) {
+                            t.photo = pMap[safeKey];
+                            changed = true;
+                        }
+                    });
+                    if (changed) {
+                        safeSaveLocal("edu_erp_iam27nw_teachers", STATE.registeredTeachers);
+                        renderTeachers();
+                        renderPublicTeachers();
+                    }
+                });
+            } catch (_) {}
+        }
+
         function fileToBase64(file, maxBytes = 600000) {
             return new Promise((resolve) => {
                 if (!file) return resolve("");
@@ -1742,7 +1824,7 @@
                                 feePending: Number(s.feePending ?? s.fee_pending ?? s.monthly_fee ?? 0),
                                 admissionDate: s.admissionDate || s.admission_date || "",
                                 leavingDate: s.leavingDate || s.leaving_date || "",
-                                photo: s.photo || s.photo_data || ""
+                                photo: s.photo || s.photo_data || (STATE.students.find((x) => getStuId(x) === getStuId(s))?.photo || "")
                             };
                             cloudMap.set(norm.id, norm);
                         });
@@ -1756,7 +1838,7 @@
                             name: getFacName(t),
                             phone: cleanPhone(t.phone),
                             subjects: t.subjects || t.qualification || "Faculty",
-                            photo: t.photo || t.photo_data || ""
+                            photo: t.photo || t.photo_data || (STATE.registeredTeachers.find((x) => getFacKey(x) === getFacKey(t))?.photo || "")
                         }));
                         safeSaveLocal("edu_erp_iam27nw_teachers", STATE.registeredTeachers);
                     }
@@ -1770,12 +1852,14 @@
                     if (Array.isArray(data.aiTests) && data.aiTests.length > 0) { STATE.aiTests = data.aiTests; safeSaveLocal("edu_erp_iam27nw_ai_tests", STATE.aiTests); }
                     if (Array.isArray(data.testResults) && data.testResults.length > 0) { STATE.testResults = data.testResults; safeSaveLocal("edu_erp_iam27nw_test_results", STATE.testResults); }
                     let chatChanged = false;
-                    if (Array.isArray(data.chatMessages) && data.chatMessages.length > 0) {
+                    const clearedIds = getClearedChatIdSet();
+                    if (Array.isArray(data.chatMessages)) {
                         const prevLen = (STATE.chatMessages || []).length;
                         const mergedMap = new Map();
                         [...(STATE.chatMessages || []), ...data.chatMessages].forEach((m) => {
                             if (!m) return;
                             const k = String(m.id || `${m.threadKey}_${m.time}_${m.text}`);
+                            if (clearedIds.has(k)) return;
                             mergedMap.set(k, m);
                         });
                         STATE.chatMessages = Array.from(mergedMap.values());
@@ -1934,7 +2018,10 @@
             const id = (document.getElementById("edit-stu-id")?.value || "").trim() || generateNextStudentId();
             const photoFile = document.getElementById("inp-stu-photo")?.files?.[0] || null;
             const existingStu = STATE.students.find((x) => getStuId(x) === id);
-            const photo = photoFile ? await fileToBase64(photoFile) : (existingStu?.photo || "");
+            let photo = photoFile ? await fileToBase64(photoFile) : (existingStu?.photo || "");
+            if (photo && photo.startsWith("data:image/")) {
+                photo = await compressImageToDataUrl(photo, 320, 0.72);
+            }
 
             const obj = {
                 id, reg_no: id, name: nameVal, full_name: nameVal,
@@ -1968,6 +2055,7 @@
             closeModal("modal-student");
             renderWebIdCard(obj);
             renderAllViews();
+            if (obj.photo) syncPhotoToFirebase("students", id, obj.photo);
             await postToCloud({ action: "addStudent", student: { ...obj, photo: "", photo_data: "" } });
             alert(`${nameVal} (${id}) saved & synced!`);
         }
@@ -2186,7 +2274,10 @@
             const fName = document.getElementById("inp-teach-name").value.trim();
             const phone = cleanPhone(document.getElementById("inp-teach-phone").value);
             const photoFile = document.getElementById("inp-teach-photo").files[0];
-            const photo = photoFile ? await fileToBase64(photoFile) : "";
+            let photo = photoFile ? await fileToBase64(photoFile) : "";
+            if (photo && photo.startsWith("data:image/")) {
+                photo = await compressImageToDataUrl(photo, 320, 0.72);
+            }
             const obj = {
                 name: fName, faculty_name: fName,
                 gender: document.getElementById("inp-teach-gender").value,
@@ -2206,6 +2297,8 @@
             safeSaveLocal("edu_erp_iam27nw_teachers", STATE.registeredTeachers);
             closeModal("modal-teacher");
             renderAllViews();
+            const facSyncKey = phone || fName.toLowerCase();
+            if (obj.photo && facSyncKey) syncPhotoToFirebase("teachers", facSyncKey, obj.photo);
             await postToCloud({ action: "addTeacher", teacher: { ...obj, photo: "", photo_data: "" } });
             alert(`${fName} saved & synced!`);
         }
@@ -3087,6 +3180,8 @@
                 rtdbChatRef.on("child_added", (snap) => {
                     const m = snap.val();
                     if (!m) return;
+                    const msgKey = String(m.id || `${m.threadKey}_${m.time}_${m.text}`);
+                    if (getClearedChatIdSet().has(msgKey)) return;
                     const exists = (STATE.chatMessages || []).some((x) => String(x.id) === String(m.id));
                     if (!exists) {
                         STATE.chatMessages.push(m);
@@ -3161,16 +3256,35 @@
             }
         }
 
+        function getClearedChatIdSet() {
+            const arr = safeJsonParse("edu_erp_iam27nw_cleared_chat_ids", []);
+            return new Set((Array.isArray(arr) ? arr : []).map((x) => String(x)));
+        }
+
+        function saveClearedChatIdSet(idSet) {
+            safeSaveLocal("edu_erp_iam27nw_cleared_chat_ids", Array.from(idSet));
+        }
+
         async function clearActiveChatAndCallHistory() {
             if (!STATE.activeChatTarget) return alert("Pehle koi contact select karein.");
             const peerName = STATE.activeChatTarget.name;
             if (!confirm(`${peerName} ke saath chat aur call history clear karni hai?`)) return;
             const activeKey = STATE.activeChatTarget.key;
             const toRemove = (STATE.chatMessages || []).filter((m) => messageMatchesActiveThread(m, activeKey));
+            const clearedSet = getClearedChatIdSet();
+            toRemove.forEach((m) => {
+                if (m) {
+                    const k = String(m.id || `${m.threadKey}_${m.time}_${m.text}`);
+                    clearedSet.add(k);
+                }
+            });
+            saveClearedChatIdSet(clearedSet);
+
             STATE.chatMessages = (STATE.chatMessages || []).filter((m) => !messageMatchesActiveThread(m, activeKey));
             safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
             lastChatSignature = "";
             renderChatList();
+
             if (rtdbChatRef && toRemove.length) {
                 toRemove.forEach((m) => {
                     if (m && m.id !== undefined) {
@@ -3178,6 +3292,12 @@
                     }
                 });
             }
+            // Also push updated chatMessages list to Google Apps Script backend
+            postToCloud({
+                action: "syncAll",
+                namespace: "edu_erp_iam27nw_v1",
+                chatMessages: STATE.chatMessages
+            });
         }
 
         function renderChatList() {
@@ -4185,6 +4305,7 @@
             switchPortalTab("home");
             renderAllViews();
             startChatLivePolling();
+            attachFirebasePhotoListeners();
         }
 
         async function triggerBiometricQuickLogin() {
@@ -4321,6 +4442,7 @@
             else showPublicSection("home");
 
             renderAllViews();
+            attachFirebasePhotoListeners();
             await fetchCloudDatabase(false);
 
             if (qrStu) openQrScanProfile("student", qrStu);
