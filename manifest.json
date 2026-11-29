@@ -1,0 +1,26 @@
+{
+  "name": "SHIKSHA APS",
+  "short_name": "SHIKSHA APS",
+  "description": "SHIKSHA APS - Coaching ERP, Attendance, AI Tests, QR ID Cards & Parent Portal",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080f24",
+  "theme_color": "#080f24",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
