@@ -108,7 +108,7 @@
 
     <!-- ================= FROZEN TOP HEADER ================= -->
     <header class="fixed top-0 left-0 right-0 z-50 bg-[#080f24] text-white border-b border-slate-800 shadow-xl">
-        <!-- Top Row: Only SHIKSHA Coaching Institute Branding + Sync -->
+        <!-- Top Row: Branding + Sync (Exact h-14) -->
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-slate-800/90">
             <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="STATE.currentRole ? openPortalView() : showPublicSection('home')">
                 <div class="sharp-btn w-9 h-9 bg-blue-600/20 border border-blue-400/60 flex items-center justify-center font-black text-base text-sky-300 shrink-0">
@@ -125,31 +125,43 @@
             </button>
         </div>
 
-        <!-- Sub-Bar Below Branding: Login User, Fingerprint, Theme/Switch & Logout -->
+        <!-- Sub-Bar Below Branding (Exact h-10): Pay QR | Info | Fingerprint | Change Password | Logout | Call/Chat -->
         <div class="bg-[#0b132b] h-10 flex items-center">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 w-full flex items-center justify-between gap-2 overflow-x-auto hide-scrollbar text-xs font-bold">
-                <div id="portal-user-badge" class="hidden items-center gap-1.5 shrink-0">
-                    <span id="header-role-pill" class="sharp-btn text-[11px] font-black px-3 py-1 bg-indigo-950 text-indigo-200 border border-indigo-500/60">ADMIN</span>
-                    <button type="button" onclick="triggerBiometricQuickLogin()" title="Fingerprint / Biometric" class="sharp-btn w-7 h-7 bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-600/60 flex items-center justify-center">
-                        <i class="fa-solid fa-fingerprint text-xs"></i>
+            <div class="max-w-7xl mx-auto px-2.5 sm:px-6 w-full flex items-center justify-between gap-1.5 overflow-x-auto hide-scrollbar text-[11px] font-bold">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- 1. Pay QR -->
+                    <button type="button" onclick="openUpiQrModal()" title="Pay QR" class="sharp-btn px-2 py-1 bg-sky-950/80 hover:bg-sky-900 text-sky-300 border border-sky-700/70 flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-qrcode text-[11px]"></i> <span>Pay QR</span>
                     </button>
-                    <button type="button" onclick="togglePortalTheme()" title="Toggle Theme" class="sharp-btn w-7 h-7 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 flex items-center justify-center">
-                        <i id="portal-theme-icon" class="fa-solid fa-moon text-xs"></i>
+
+                    <!-- 2. Logged-in User / Role Info Button (Admin / Teacher / Student) -->
+                    <button type="button" id="btn-header-user-info" onclick="openLoggedInUserInfoModal()" title="User Info" class="sharp-btn px-2 py-1 bg-indigo-950/90 hover:bg-indigo-900 text-indigo-200 border border-indigo-500/60 flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-circle-info text-[11px] text-sky-400"></i> <span id="header-role-pill">GUEST</span>
                     </button>
-                    <button type="button" onclick="openLoginGateway()" title="Switch Account" class="sharp-btn w-7 h-7 bg-amber-950/70 hover:bg-amber-900/70 text-amber-300 border border-amber-600/60 flex items-center justify-center">
-                        <i class="fa-solid fa-key text-xs"></i>
+
+                    <!-- 3. Fingerprint -->
+                    <button type="button" onclick="triggerBiometricQuickLogin()" title="Fingerprint" class="sharp-btn px-2 py-1 bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-600/60 flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-fingerprint text-[11px]"></i> <span class="hidden sm:inline">Fingerprint</span>
                     </button>
-                    <button type="button" onclick="logout()" title="Logout" class="sharp-btn px-2.5 py-1 bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/70 flex items-center gap-1">
-                        <i class="fa-solid fa-right-from-bracket text-xs"></i> <span>Logout</span>
+
+                    <!-- 4. Change Password -->
+                    <button type="button" onclick="openChangePasswordModal()" title="Change Password" class="sharp-btn px-2 py-1 bg-amber-950/70 hover:bg-amber-900/70 text-amber-300 border border-amber-600/60 flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-key text-[11px]"></i> <span class="hidden sm:inline">Password</span>
+                    </button>
+
+                    <!-- 5. Logout / Login -->
+                    <button type="button" id="btn-header-logout" onclick="STATE.currentRole ? logout() : openLoginGateway()" title="Logout / Login" class="sharp-btn px-2 py-1 bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/70 flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-right-from-bracket text-[11px]"></i> <span id="header-logout-lbl">Logout</span>
                     </button>
                 </div>
 
-                <div id="guest-subbar-actions" class="flex items-center gap-2 shrink-0">
-                    <button type="button" id="btn-header-login" onclick="openLoginGateway()" class="sharp-btn text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1 border border-blue-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-user-lock"></i> <span>Login User</span>
+                <!-- Right compact Call / Chat icon button + theme toggle -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="quickOpenCallOrChat()" title="Call / Chat" class="sharp-btn w-7 h-7 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/60 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-comments text-[11px]"></i>
                     </button>
-                    <button type="button" onclick="triggerBiometricQuickLogin()" title="Fingerprint / Biometric" class="sharp-btn text-xs bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 px-2.5 py-1 flex items-center gap-1">
-                        <i class="fa-solid fa-fingerprint"></i> <span>Fingerprint</span>
+                    <button type="button" id="portal-user-badge" onclick="togglePortalTheme()" title="Toggle Theme" class="sharp-btn w-7 h-7 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 flex items-center justify-center shrink-0">
+                        <i id="portal-theme-icon" class="fa-solid fa-moon text-[11px]"></i>
                     </button>
                 </div>
             </div>
@@ -837,6 +849,39 @@
         <span>&copy; 2026 <b class="text-slate-200">SHIKSHA Coaching Institute</b> &bull; Panchwati, Jhansi (U.P.)</span>
         <span>CBSE &bull; ICSE &bull; UP Board &bull; Smart ERP Portal</span>
     </footer>
+
+    <!-- Logged-in User Info Modal -->
+    <div id="modal-user-info" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
+        <div class="sharp-panel bg-[#0b1226] border-slate-700 text-white w-full max-w-sm p-5 shadow-2xl space-y-3 text-xs">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h4 class="text-sm font-black text-white"><i class="fa-solid fa-circle-info text-sky-400 mr-1.5"></i>Account Information</h4>
+                <button type="button" onclick="closeModal('modal-user-info')" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="user-info-modal-body" class="space-y-2 bg-[#070d1d] border border-slate-800 rounded-lg p-3.5"></div>
+            <button type="button" onclick="closeModal('modal-user-info')" class="sharp-btn w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Close</button>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="modal-change-password" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
+        <div class="sharp-panel bg-white border-slate-800 text-slate-950 w-full max-w-sm p-5 shadow-2xl space-y-3 text-xs">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-300">
+                <h4 class="text-sm font-black"><i class="fa-solid fa-key text-amber-600 mr-1.5"></i>Change Password</h4>
+                <button type="button" onclick="closeModal('modal-change-password')" class="text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleHeaderChangePassword(event)" class="space-y-3">
+                <div>
+                    <label class="block font-bold mb-1">Current Password *</label>
+                    <input type="password" id="chg-pwd-old" required class="sharp-btn w-full border border-slate-500 p-2 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">New Password *</label>
+                    <input type="password" id="chg-pwd-new" required minlength="4" class="sharp-btn w-full border border-slate-500 p-2 font-bold">
+                </div>
+                <button type="submit" class="sharp-btn w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Update Password</button>
+            </form>
+        </div>
+    </div>
 
     <!-- ================= MODALS ================= -->
     <!-- Faculty Late Remarks & In/Out Time Modal -->
@@ -4280,6 +4325,7 @@
             const badge = document.getElementById("portal-user-badge");
             if (badge) { badge.classList.remove("hidden"); badge.classList.add("flex"); }
             document.getElementById("header-role-pill").innerText = role.toUpperCase();
+            if (document.getElementById("header-logout-lbl")) document.getElementById("header-logout-lbl").innerText = "Logout";
             document.getElementById("portal-role-pill-side").innerText = role.toUpperCase();
 
             buildRoleNavigation();
@@ -4306,6 +4352,85 @@
             renderAllViews();
             startChatLivePolling();
             attachFirebasePhotoListeners();
+        }
+
+        function openLoggedInUserInfoModal() {
+            const body = document.getElementById("user-info-modal-body");
+            if (!body) return;
+            if (!STATE.currentRole) {
+                body.innerHTML = `<div><span class="text-slate-400">Status:</span> <b class="text-amber-300">Not Logged In (Guest)</b></div><div><span class="text-slate-400">Institute:</span> <b>SHIKSHA Coaching Institute</b></div>`;
+                openModal("modal-user-info");
+                return;
+            }
+            if (STATE.currentRole === "admin") {
+                body.innerHTML = `
+                    <div><span class="text-slate-400">Role:</span> <b class="text-indigo-300">ADMIN</b></div>
+                    <div><span class="text-slate-400">Mobile:</span> <b>${esc(STATE.adminUser?.phone || DEFAULT_ADMIN.phone)}</b></div>
+                    <div><span class="text-slate-400">Institute:</span> <b>SHIKSHA Coaching Institute</b></div>
+                `;
+            } else if (STATE.currentRole === "teacher") {
+                const t = getUniqueTeachers().find((x) => cleanPhone(x.phone) === cleanPhone(STATE.currentUserPhone)) || {};
+                body.innerHTML = `
+                    <div><span class="text-slate-400">Role:</span> <b class="text-sky-300">TEACHER</b></div>
+                    <div><span class="text-slate-400">Name:</span> <b>${esc(getFacName(t))}</b></div>
+                    <div><span class="text-slate-400">Subjects:</span> <b>${esc(t.subjects || "-")}</b></div>
+                    <div><span class="text-slate-400">Mobile:</span> <b>${esc(t.phone || STATE.currentUserPhone || "-")}</b></div>
+                `;
+            } else {
+                const s = STATE.students.find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase()) || {};
+                body.innerHTML = `
+                    <div><span class="text-slate-400">Role:</span> <b class="text-emerald-300">STUDENT</b></div>
+                    <div><span class="text-slate-400">Name:</span> <b>${esc(getStuName(s))}</b></div>
+                    <div><span class="text-slate-400">Reg ID:</span> <b>${esc(getStuId(s))}</b></div>
+                    <div><span class="text-slate-400">Class:</span> <b>${esc(getStuClass(s))} (${esc(getStuBoard(s))})</b></div>
+                `;
+            }
+            openModal("modal-user-info");
+        }
+
+        function openChangePasswordModal() {
+            if (!STATE.currentRole) return openLoginGateway();
+            document.getElementById("chg-pwd-old").value = "";
+            document.getElementById("chg-pwd-new").value = "";
+            openModal("modal-change-password");
+        }
+
+        async function handleHeaderChangePassword(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const oldP = document.getElementById("chg-pwd-old").value.trim();
+            const newP = document.getElementById("chg-pwd-new").value.trim();
+            if (!newP) return;
+            if (STATE.currentRole === "admin") {
+                if (oldP !== String(STATE.adminUser.password || DEFAULT_ADMIN.password)) {
+                    return alert("Current password galat hai.");
+                }
+                STATE.adminUser.password = newP;
+                safeSaveLocal("edu_erp_iam27nw_admin_user", STATE.adminUser);
+            } else if (STATE.currentRole === "teacher") {
+                const idx = STATE.registeredTeachers.findIndex((x) => cleanPhone(x.phone) === cleanPhone(STATE.currentUserPhone));
+                if (idx === -1 || String(STATE.registeredTeachers[idx].password || "1234") !== oldP) {
+                    return alert("Current password galat hai.");
+                }
+                STATE.registeredTeachers[idx].password = newP;
+                safeSaveLocal("edu_erp_iam27nw_teachers", STATE.registeredTeachers);
+                await postToCloud({ action: "addTeacher", teacher: { ...STATE.registeredTeachers[idx], photo: "", photo_data: "" } });
+            } else if (STATE.currentRole === "parent") {
+                const idx = STATE.students.findIndex((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
+                if (idx === -1 || String(STATE.students[idx].password || "1234") !== oldP) {
+                    return alert("Current password galat hai.");
+                }
+                STATE.students[idx].password = newP;
+                safeSaveLocal("edu_erp_iam27nw_students", STATE.students);
+                await postToCloud({ action: "addStudent", student: { ...STATE.students[idx], photo: "", photo_data: "" } });
+            }
+            closeModal("modal-change-password");
+            alert("Password successfully update ho gaya!");
+        }
+
+        function quickOpenCallOrChat() {
+            if (!STATE.currentRole) return openLoginGateway();
+            openPortalView();
+            switchPortalTab("chat");
         }
 
         async function triggerBiometricQuickLogin() {
@@ -4347,7 +4472,8 @@
             STATE.currentRole = null; STATE.currentUserPhone = null; STATE.currentStudentId = null;
             document.getElementById("guest-subbar-actions")?.classList.remove("hidden");
             document.getElementById("btn-header-login")?.classList.remove("hidden");
-            document.getElementById("portal-user-badge")?.classList.add("hidden");
+            if (document.getElementById("header-role-pill")) document.getElementById("header-role-pill").innerText = "GUEST";
+            if (document.getElementById("header-logout-lbl")) document.getElementById("header-logout-lbl").innerText = "Login";
             showPublicSection("home");
         }
 
