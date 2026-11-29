@@ -8,6 +8,8 @@
     <meta name="theme-color" content="#080f24">
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./logo.png">
+        <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -198,7 +200,15 @@
                 <p id="call-timer-lbl" class="text-sm font-mono font-bold text-emerald-400 mt-1">00:00</p>
             </div>
             <audio id="remote-call-audio" autoplay playsinline class="hidden"></audio>
-            <div class="flex items-center justify-center gap-4 pt-2">
+            <div id="call-incoming-actions" class="hidden flex items-center justify-center gap-3 pt-1">
+                <button type="button" onclick="acceptIncomingWebRtcCall()" class="sharp-btn px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 border border-emerald-400 text-xs font-black text-white">
+                    <i class="fa-solid fa-phone mr-1"></i> Accept Call
+                </button>
+                <button type="button" onclick="declineIncomingWebRtcCall()" class="sharp-btn px-5 py-2.5 bg-rose-600 hover:bg-rose-500 border border-rose-400 text-xs font-black text-white">
+                    <i class="fa-solid fa-phone-slash mr-1"></i> Decline
+                </button>
+            </div>
+            <div id="call-active-controls" class="flex items-center justify-center gap-4 pt-2">
                 <button type="button" id="btn-call-mute" onclick="toggleCallMute()" class="sharp-btn px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">
                     <i class="fa-solid fa-microphone"></i> Mute
                 </button>
@@ -2595,14 +2605,57 @@
             doc.save(`SHIKSHA_Finance_${ym}.pdf`);
         }
 
-        /* ================= STRICT ROLE-BASED CALL & CHAT RULES =================
+        /* ================= FIREBASE REALTIME DB + WEBRTC CALL & CHAT =================
            - Admin -> can call ANY Teacher or Student
            - Nobody -> can call Admin
            - Student -> can call Teacher ONLY (not other Students, not Admin)
            - Teacher -> can call ANY Student ONLY (not Admin)
         */
+        const FIREBASE_ERP_CONFIG = {
+            apiKey: "AIzaSyCPeBj1DHXUlKCeWdFLXvNVw5F2LFhmfW0",
+            authDomain: "shiksha-erp-live.firebaseapp.com",
+            databaseURL: "https://shiksha-erp-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "shiksha-erp-live",
+            storageBucket: "shiksha-erp-live.firebasestorage.app",
+            messagingSenderId: "176472979811",
+            appId: "1:176472979811:web:eef4d66238e4be6bda3b56",
+            measurementId: "G-J80P58QBL2"
+        };
+
+        const RTDB_ROOT = "edu_erp_iam27nw_v1";
+        let rtdbInstance = null;
+        let rtdbChatRef = null;
+        let rtdbCallsRef = null;
         let localCallStream = null;
         let callAudioCtx = null;
+        let rtcPeerConn = null;
+        let activeCallRoomId = null;
+        let activeIncomingCallData = null;
+        let callWatcherAttached = false;
+        let handledCallIds = new Set();
+
+        const RTC_SERVERS = {
+            iceServers: [
+                { urls: "stun:stun.l.google.com:19302" },
+                { urls: "stun:stun1.l.google.com:19302" }
+            ]
+        };
+
+        function ensureFirebaseRtdb() {
+            if (rtdbInstance) return rtdbInstance;
+            try {
+                if (typeof firebase !== "undefined" && firebase.apps) {
+                    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_ERP_CONFIG);
+                    rtdbInstance = app.database();
+                    rtdbChatRef = rtdbInstance.ref(`${RTDB_ROOT}/chats`);
+                    rtdbCallsRef = rtdbInstance.ref(`${RTDB_ROOT}/calls`);
+                    return rtdbInstance;
+                }
+            } catch (err) {
+                console.warn("Firebase RTDB init warning:", err);
+            }
+            return null;
+        }
 
         function playCallTone(freq = 440, durationMs = 280) {
             try {
@@ -2622,157 +2675,15 @@
             } catch (_) {}
         }
 
-        async function startAppCall(peerName, peerRole) {
-            const targetRole = String(peerRole || "").toLowerCase();
-            if (targetRole === "admin") {
-                return alert("Admin ko call karna allowed nahi hai.");
-            }
-            if (STATE.currentRole === "parent" && targetRole !== "teacher") {
-                return alert("Student sirf Teacher ko call kar sakta hai.");
-            }
-            if (STATE.currentRole === "teacher" && targetRole !== "student") {
-                return alert("Teacher sirf Student ko call kar sakta hai.");
-            }
-
-            callSeconds = 0; callMuted = false;
-            document.getElementById("call-peer-name").innerText = peerName;
-            document.getElementById("call-peer-role").innerText = `${peerRole} • Direct App Audio (Number Hidden)`;
-            document.getElementById("call-timer-lbl").innerText = "Ringing...";
-            document.getElementById("call-mic-status").innerText = "Requesting Microphone & Encrypted Voice Channel...";
-            document.getElementById("btn-call-mute").innerHTML = `<i class="fa-solid fa-microphone"></i> Mute`;
-            openModal("modal-app-call");
-            playCallTone(480, 320);
-
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                try {
-                    localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-                    document.getElementById("call-mic-status").innerText = "Live Mic Active • Encrypted App Audio Channel";
-                } catch (_) {
-                    document.getElementById("call-mic-status").innerText = "App Voice Channel Active (Mic permission muted by browser)";
-                }
-            }
-
-            await postToCloud({
-                action: "sendChatMessage",
-                msg: {
-                    id: Date.now(),
-                    threadKey: STATE.activeChatTarget?.key ? getConversationThreadKey(STATE.activeChatTarget.key) : "CALL_LOG",
-                    peerKey: STATE.activeChatTarget?.key || "",
-                    senderKey: getCurrentUserThreadKey(),
-                    senderRole: STATE.currentRole,
-                    senderName: STATE.currentRole === "admin" ? "Admin" : (STATE.currentRole === "teacher" ? "Faculty" : "Student"),
-                    text: `[App Voice Call started with ${peerName}]`,
-                    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-                }
-            });
-
-            if (callInterval) clearInterval(callInterval);
-            callInterval = setInterval(() => {
-                callSeconds++;
-                const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
-                const s = String(callSeconds % 60).padStart(2, "0");
-                document.getElementById("call-timer-lbl").innerText = `Connected ${m}:${s}`;
-            }, 1000);
-        }
-
-        function toggleCallMute() {
-            callMuted = !callMuted;
-            if (localCallStream) {
-                localCallStream.getAudioTracks().forEach((tr) => { tr.enabled = !callMuted; });
-            }
-            document.getElementById("btn-call-mute").innerHTML = callMuted
-                ? `<i class="fa-solid fa-microphone-slash text-rose-400"></i> Unmute`
-                : `<i class="fa-solid fa-microphone"></i> Mute`;
-        }
-
-        function endAppCall() {
-            if (callInterval) clearInterval(callInterval);
-            if (localCallStream) {
-                localCallStream.getTracks().forEach((tr) => tr.stop());
-                localCallStream = null;
-            }
-            if (chatBroadcast) chatBroadcast.postMessage({ type: "END_CALL" });
-            playCallTone(320, 220);
-            closeModal("modal-app-call");
-        }
-
-        function callActiveChatContact() {
-            if (!STATE.activeChatTarget || !STATE.activeChatTarget.canCall) return;
-            startAppCall(STATE.activeChatTarget.name, STATE.activeChatTarget.role);
-        }
-
-        let chatPollTimer = null;
-        let seenIncomingCallIds = new Set();
-        let lastChatSignature = "";
-
-        const chatBroadcast = (typeof BroadcastChannel !== "undefined")
-            ? new BroadcastChannel("edu_erp_iam27nw_chat_channel")
-            : null;
-
-        if (chatBroadcast) {
-            chatBroadcast.onmessage = (ev) => {
-                const pkt = ev && ev.data;
-                if (!pkt) return;
-                if (pkt.type === "NEW_CHAT_MSG" && pkt.msg) {
-                    const exists = (STATE.chatMessages || []).some((m) => String(m.id) === String(pkt.msg.id));
-                    if (!exists) {
-                        STATE.chatMessages.push(pkt.msg);
-                        safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
-                        lastChatSignature = "";
-                        checkForIncomingAppCallSignal();
-                        if (STATE.activePortalTab === "chat") {
-                            renderChatList();
-                        }
-                    }
-                } else if (pkt.type === "END_CALL") {
-                    if (callInterval) clearInterval(callInterval);
-                    if (localCallStream) {
-                        localCallStream.getTracks().forEach((tr) => tr.stop());
-                        localCallStream = null;
-                    }
-                    closeModal("modal-app-call");
-                }
-            };
-        }
-
-        function startChatLivePolling() {
-            if (chatPollTimer) clearInterval(chatPollTimer);
-            // Fast 900ms poll for incoming cloud messages & call alerts without heavy full-page re-render
-            chatPollTimer = setInterval(async () => {
-                if (!STATE.currentRole) return;
-                await fetchCloudDatabase(false);
-                checkForIncomingAppCallSignal();
-            }, 900);
-        }
-
-        function checkForIncomingAppCallSignal() {
-            if (!STATE.currentRole || !Array.isArray(STATE.chatMessages)) return;
-            const myKey = getCurrentUserThreadKey();
-            if (!myKey) return;
-            const recentCalls = STATE.chatMessages.filter((m) => {
-                if (!m || String(m.senderRole || "") === String(STATE.currentRole || "")) return false;
-                const txt = String(m.text || "");
-                if (!txt.startsWith("[App Voice Call started")) return false;
-                const callId = String(m.id || txt);
-                if (seenIncomingCallIds.has(callId)) return false;
-                const tk = String(m.threadKey || "");
-                const pk = String(m.peerKey || "");
-                const sk = String(m.senderKey || "");
-                return tk.includes(myKey) || pk === myKey || sk === myKey;
-            });
-
-            if (recentCalls.length > 0) {
-                const latest = recentCalls[0];
-                const callId = String(latest.id || latest.text);
-                seenIncomingCallIds.add(callId);
-                const callerName = latest.senderName || (latest.senderRole === "teacher" ? "Teacher" : (latest.senderRole === "admin" ? "Admin" : "Student"));
-                const callerRole = latest.senderRole === "teacher" ? "Teacher" : (latest.senderRole === "admin" ? "Admin" : "Student");
-                document.getElementById("call-peer-name").innerText = `Incoming Call: ${callerName}`;
-                document.getElementById("call-peer-role").innerText = `${callerRole} • Live App Call Alert`;
-                document.getElementById("call-mic-status").innerText = "Incoming call received! Tap Mute/Unmute or End Call.";
-                document.getElementById("call-timer-lbl").innerText = "Incoming...";
-                openModal("modal-app-call");
-                playCallTone(587, 350);
+        function setCallModalMode(mode) {
+            const incBox = document.getElementById("call-incoming-actions");
+            const actBox = document.getElementById("call-active-controls");
+            if (mode === "incoming") {
+                incBox?.classList.remove("hidden");
+                actBox?.classList.add("hidden");
+            } else {
+                incBox?.classList.add("hidden");
+                actBox?.classList.remove("hidden");
             }
         }
 
@@ -2799,6 +2710,12 @@
             return [selfKey, cleanPeer].sort().join("__");
         }
 
+        function buildCallRoomId(keyA, keyB) {
+            const cleanA = String(keyA || "").replace(/[^a-zA-Z0-9_-]/g, "_");
+            const cleanB = String(keyB || "").replace(/[^a-zA-Z0-9_-]/g, "_");
+            return [cleanA, cleanB].filter(Boolean).sort().join("_vs_") || ("room_" + Date.now());
+        }
+
         function messageMatchesActiveThread(m, activeKey) {
             if (!m || !activeKey) return false;
             const mThread = String(m.threadKey || "").trim();
@@ -2815,6 +2732,333 @@
                 if (mThread.toLowerCase() === `s_${sid}` || String(m.studentId || "").toLowerCase() === sid) return true;
             }
             return false;
+        }
+
+        async function prepareLocalMicStream() {
+            if (localCallStream) return localCallStream;
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                    document.getElementById("call-mic-status").innerText = "Live Mic Active • WebRTC Audio Ready";
+                    return localCallStream;
+                } catch (_) {
+                    document.getElementById("call-mic-status").innerText = "Mic permission denied/unavailable — audio stream limited";
+                }
+            }
+            return null;
+        }
+
+        function createWebRtcPeer(roomId, roleSide) {
+            if (rtcPeerConn) {
+                try { rtcPeerConn.close(); } catch (_) {}
+                rtcPeerConn = null;
+            }
+            const pc = new RTCPeerConnection(RTC_SERVERS);
+            rtcPeerConn = pc;
+
+            if (localCallStream) {
+                localCallStream.getTracks().forEach((track) => {
+                    pc.addTrack(track, localCallStream);
+                });
+            }
+
+            pc.ontrack = (event) => {
+                const audioEl = document.getElementById("remote-call-audio");
+                if (audioEl && event.streams && event.streams[0]) {
+                    audioEl.srcObject = event.streams[0];
+                    audioEl.play().catch(() => {});
+                    document.getElementById("call-mic-status").innerText = "Connected • Live Two-Way Voice Stream Active";
+                }
+            };
+
+            const candidatePath = roleSide === "caller" ? "callerCandidates" : "calleeCandidates";
+            pc.onicecandidate = (event) => {
+                if (event.candidate && rtdbCallsRef && roomId) {
+                    rtdbCallsRef.child(`${roomId}/${candidatePath}`).push(event.candidate.toJSON());
+                }
+            };
+
+            pc.onconnectionstatechange = () => {
+                if (pc.connectionState === "connected") {
+                    document.getElementById("call-mic-status").innerText = "Live Voice Call Connected (WebRTC)";
+                } else if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
+                    document.getElementById("call-mic-status").innerText = "Connection interrupted (network/TURN check)";
+                }
+            };
+
+            return pc;
+        }
+
+        function listenForRoomCalleeAnswer(roomId) {
+            if (!rtdbCallsRef || !roomId || !rtcPeerConn) return;
+            rtdbCallsRef.child(`${roomId}/answer`).on("value", async (snap) => {
+                const ans = snap.val();
+                if (ans && rtcPeerConn && !rtcPeerConn.currentRemoteDescription) {
+                    try {
+                        await rtcPeerConn.setRemoteDescription(new RTCSessionDescription(ans));
+                        document.getElementById("call-timer-lbl").innerText = "00:01";
+                        startCallDurationTimer();
+                    } catch (err) {
+                        console.warn("Set remote answer failed:", err);
+                    }
+                }
+            });
+
+            rtdbCallsRef.child(`${roomId}/calleeCandidates`).on("child_added", async (snap) => {
+                const cand = snap.val();
+                if (cand && rtcPeerConn) {
+                    try {
+                        await rtcPeerConn.addIceCandidate(new RTCIceCandidate(cand));
+                    } catch (_) {}
+                }
+            });
+
+            rtdbCallsRef.child(`${roomId}/status`).on("value", (snap) => {
+                const st = snap.val();
+                if (st === "declined" || st === "ended") {
+                    cleanupCallResources(false);
+                    closeModal("modal-app-call");
+                }
+            });
+        }
+
+        function startCallDurationTimer() {
+            if (callInterval) clearInterval(callInterval);
+            callSeconds = 0;
+            callInterval = setInterval(() => {
+                callSeconds++;
+                const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+                const s = String(callSeconds % 60).padStart(2, "0");
+                const lbl = document.getElementById("call-timer-lbl");
+                if (lbl && !lbl.innerText.startsWith("Incoming")) {
+                    lbl.innerText = `${m}:${s}`;
+                }
+            }, 1000);
+        }
+
+        async function startAppCall(peerName, peerRole) {
+            const targetRole = String(peerRole || "").toLowerCase();
+            if (targetRole === "admin") {
+                return alert("Admin ko call karna allowed nahi hai.");
+            }
+            if (STATE.currentRole === "parent" && targetRole !== "teacher") {
+                return alert("Student sirf Teacher ko call kar sakta hai.");
+            }
+            if (STATE.currentRole === "teacher" && targetRole !== "student") {
+                return alert("Teacher sirf Student ko call kar sakta hai.");
+            }
+
+            ensureFirebaseRtdb();
+            const selfKey = getCurrentUserThreadKey() || ("USER_" + (STATE.currentRole || "guest"));
+            const peerKey = STATE.activeChatTarget?.key || peerName;
+            const roomId = buildCallRoomId(selfKey, peerKey);
+            activeCallRoomId = roomId;
+
+            callSeconds = 0;
+            callMuted = false;
+            setCallModalMode("active");
+            document.getElementById("call-peer-name").innerText = peerName;
+            document.getElementById("call-peer-role").innerText = `${peerRole} • Direct App Audio (Number Hidden)`;
+            document.getElementById("call-timer-lbl").innerText = "Calling...";
+            document.getElementById("call-mic-status").innerText = "Requesting Microphone & WebRTC Offer...";
+            document.getElementById("btn-call-mute").innerHTML = `<i class="fa-solid fa-microphone"></i> Mute`;
+            openModal("modal-app-call");
+            playCallTone(480, 320);
+
+            await prepareLocalMicStream();
+
+            const callerName = STATE.currentRole === "admin"
+                ? "Admin"
+                : (STATE.currentRole === "teacher"
+                    ? (getUniqueTeachers().find((x) => cleanPhone(x.phone) === cleanPhone(STATE.currentUserPhone))?.name || "Faculty")
+                    : (STATE.students.find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase())?.name || "Student"));
+
+            const callId = "CALL_" + Date.now();
+            handledCallIds.add(callId);
+
+            if (rtdbCallsRef) {
+                await rtdbCallsRef.child(roomId).remove();
+                const pc = createWebRtcPeer(roomId, "caller");
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+
+                await rtdbCallsRef.child(roomId).set({
+                    callId,
+                    roomId,
+                    callerKey: selfKey,
+                    callerName,
+                    callerRole: STATE.currentRole,
+                    calleeKey: peerKey,
+                    calleeName: peerName,
+                    calleeRole: targetRole,
+                    status: "ringing",
+                    offer: { type: offer.type, sdp: offer.sdp },
+                    createdAt: Date.now()
+                });
+                listenForRoomCalleeAnswer(roomId);
+            }
+
+            const callLogMsg = {
+                id: Date.now(),
+                threadKey: STATE.activeChatTarget?.key ? getConversationThreadKey(STATE.activeChatTarget.key) : "CALL_LOG",
+                peerKey,
+                senderKey: selfKey,
+                senderRole: STATE.currentRole,
+                senderName: callerName,
+                text: `[App Voice Call started with ${peerName}]`,
+                time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            };
+            STATE.chatMessages.push(callLogMsg);
+            safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
+            if (rtdbChatRef) {
+                rtdbChatRef.child(String(callLogMsg.id)).set(callLogMsg).catch(() => {});
+            }
+            postToCloud({ action: "sendChatMessage", msg: callLogMsg });
+            startCallDurationTimer();
+        }
+
+        async function acceptIncomingWebRtcCall() {
+            const callData = activeIncomingCallData;
+            if (!callData || !callData.roomId || !callData.offer) {
+                setCallModalMode("active");
+                startCallDurationTimer();
+                return;
+            }
+            ensureFirebaseRtdb();
+            activeCallRoomId = callData.roomId;
+            setCallModalMode("active");
+            document.getElementById("call-peer-name").innerText = callData.callerName || "Caller";
+            document.getElementById("call-timer-lbl").innerText = "Connecting...";
+            document.getElementById("call-mic-status").innerText = "Connecting mic & WebRTC answer...";
+
+            await prepareLocalMicStream();
+            const pc = createWebRtcPeer(callData.roomId, "callee");
+
+            await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+
+            if (rtdbCallsRef) {
+                await rtdbCallsRef.child(`${callData.roomId}/answer`).set({ type: answer.type, sdp: answer.sdp });
+                await rtdbCallsRef.child(`${callData.roomId}/status`).set("connected");
+                rtdbCallsRef.child(`${callData.roomId}/callerCandidates`).on("child_added", async (snap) => {
+                    const cand = snap.val();
+                    if (cand && rtcPeerConn) {
+                        try {
+                            await rtcPeerConn.addIceCandidate(new RTCIceCandidate(cand));
+                        } catch (_) {}
+                    }
+                });
+                rtdbCallsRef.child(`${callData.roomId}/status`).on("value", (snap) => {
+                    if (snap.val() === "ended") {
+                        cleanupCallResources(false);
+                        closeModal("modal-app-call");
+                    }
+                });
+            }
+            startCallDurationTimer();
+        }
+
+        async function declineIncomingWebRtcCall() {
+            const callData = activeIncomingCallData;
+            if (rtdbCallsRef && callData && callData.roomId) {
+                await rtdbCallsRef.child(`${callData.roomId}/status`).set("declined").catch(() => {});
+            }
+            activeIncomingCallData = null;
+            setCallModalMode("active");
+            cleanupCallResources(false);
+            closeModal("modal-app-call");
+        }
+
+        function toggleCallMute() {
+            callMuted = !callMuted;
+            if (localCallStream) {
+                localCallStream.getAudioTracks().forEach((tr) => { tr.enabled = !callMuted; });
+            }
+            document.getElementById("btn-call-mute").innerHTML = callMuted
+                ? `<i class="fa-solid fa-microphone-slash text-rose-400"></i> Unmute`
+                : `<i class="fa-solid fa-microphone"></i> Mute`;
+        }
+
+        function cleanupCallResources(notifyPeer = true) {
+            if (callInterval) { clearInterval(callInterval); callInterval = null; }
+            if (localCallStream) {
+                localCallStream.getTracks().forEach((tr) => tr.stop());
+                localCallStream = null;
+            }
+            if (rtcPeerConn) {
+                try { rtcPeerConn.close(); } catch (_) {}
+                rtcPeerConn = null;
+            }
+            const audioEl = document.getElementById("remote-call-audio");
+            if (audioEl) audioEl.srcObject = null;
+            if (notifyPeer && rtdbCallsRef && activeCallRoomId) {
+                rtdbCallsRef.child(`${activeCallRoomId}/status`).set("ended").catch(() => {});
+            }
+            activeCallRoomId = null;
+            activeIncomingCallData = null;
+            setCallModalMode("active");
+        }
+
+        function endAppCall() {
+            cleanupCallResources(true);
+            playCallTone(320, 220);
+            closeModal("modal-app-call");
+        }
+
+        function callActiveChatContact() {
+            if (!STATE.activeChatTarget || !STATE.activeChatTarget.canCall) return;
+            startAppCall(STATE.activeChatTarget.name, STATE.activeChatTarget.role);
+        }
+
+        let lastChatSignature = "";
+
+        function startChatLivePolling() {
+            ensureFirebaseRtdb();
+            const myKey = getCurrentUserThreadKey();
+
+            if (rtdbChatRef) {
+                rtdbChatRef.off();
+                rtdbChatRef.on("child_added", (snap) => {
+                    const m = snap.val();
+                    if (!m) return;
+                    const exists = (STATE.chatMessages || []).some((x) => String(x.id) === String(m.id));
+                    if (!exists) {
+                        STATE.chatMessages.push(m);
+                        safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
+                        lastChatSignature = "";
+                        if (STATE.activePortalTab === "chat") {
+                            renderChatList();
+                        }
+                    }
+                });
+            }
+
+            if (rtdbCallsRef && !callWatcherAttached && myKey) {
+                callWatcherAttached = true;
+                rtdbCallsRef.on("value", (snap) => {
+                    const rooms = snap.val() || {};
+                    Object.values(rooms).forEach((callObj) => {
+                        if (!callObj || callObj.status !== "ringing" || !callObj.offer) return;
+                        if (callObj.callerKey === myKey) return;
+                        const isTargetForMe =
+                            callObj.calleeKey === myKey ||
+                            (STATE.currentRole === "admin" && callObj.calleeKey === "ADMIN_CONSOLE");
+                        if (!isTargetForMe) return;
+                        if (handledCallIds.has(callObj.callId)) return;
+                        handledCallIds.add(callObj.callId);
+
+                        activeIncomingCallData = callObj;
+                        setCallModalMode("incoming");
+                        document.getElementById("call-peer-name").innerText = `Incoming Call: ${callObj.callerName || "User"}`;
+                        document.getElementById("call-peer-role").innerText = `${String(callObj.callerRole || "Peer").toUpperCase()} • WebRTC App Call`;
+                        document.getElementById("call-mic-status").innerText = "Tap Accept Call to connect two-way mic audio";
+                        document.getElementById("call-timer-lbl").innerText = "Incoming...";
+                        openModal("modal-app-call");
+                        playCallTone(587, 350);
+                    });
+                });
+            }
         }
 
         function renderChatList() {
@@ -2843,12 +3087,12 @@
                 const titleEl = document.getElementById("active-chat-title");
                 const subEl = document.getElementById("active-chat-subtitle");
                 if (titleEl) titleEl.innerText = contacts[0].name;
-                if (subEl) subEl.innerText = `${contacts[0].role} • App-to-App Direct Channel`;
+                if (subEl) subEl.innerText = `${contacts[0].role} • Firebase Realtime + WebRTC`;
             }
 
             box.innerHTML = contacts.map((c) => {
                 const active = STATE.activeChatTarget?.key === c.key;
-                const safeName = c.name.replace(/'/g, "\'");
+                const safeName = c.name.replace(/'/g, "'");
                 const roomKey = getConversationThreadKey(c.key);
                 const unreadCount = (STATE.chatMessages || []).filter(
                     (m) => (String(m.threadKey) === roomKey || String(m.threadKey) === c.key || String(m.threadKey) === getCurrentUserThreadKey())
@@ -2872,7 +3116,7 @@
         function selectChatTarget(key, name, role, canCall) {
             STATE.activeChatTarget = { key, name, role, canCall };
             document.getElementById("active-chat-title").innerText = name;
-            document.getElementById("active-chat-subtitle").innerText = `${role} • App-to-App Direct Channel`;
+            document.getElementById("active-chat-subtitle").innerText = `${role} • Firebase Realtime + WebRTC`;
             lastChatSignature = "";
             renderChatList();
         }
@@ -2885,7 +3129,10 @@
                 return;
             }
             const activeKey = STATE.activeChatTarget.key;
-            const list = (STATE.chatMessages || []).filter((m) => messageMatchesActiveThread(m, activeKey));
+            const list = (STATE.chatMessages || [])
+                .filter((m) => messageMatchesActiveThread(m, activeKey))
+                .sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+
             const sig = `${activeKey}::${list.length}::${list[list.length - 1]?.id || ""}`;
             if (sig === lastChatSignature) return;
             lastChatSignature = sig;
@@ -2906,6 +3153,7 @@
             if (!STATE.activeChatTarget) return alert("Select a contact first.");
             const inp = document.getElementById("chat-message-input");
             const txt = inp.value.trim(); if (!txt) return;
+            ensureFirebaseRtdb();
             const sharedKey = getConversationThreadKey(STATE.activeChatTarget.key);
             let senderLabel = "Admin";
             if (STATE.currentRole === "teacher") {
@@ -2928,11 +3176,13 @@
             };
             STATE.chatMessages.push(msg);
             safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
-            if (chatBroadcast) chatBroadcast.postMessage({ type: "NEW_CHAT_MSG", msg });
             inp.value = "";
             lastChatSignature = "";
             renderChatMessages();
-            // Send to cloud in background without blocking UI
+
+            if (rtdbChatRef) {
+                rtdbChatRef.child(String(msg.id)).set(msg).catch(() => {});
+            }
             postToCloud({ action: "sendChatMessage", msg });
         }
 
