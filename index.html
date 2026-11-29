@@ -23,7 +23,7 @@
         .sharp-btn { border-radius: 8px; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        /* White / Light Portal Mode: crisp dark black text & slightly enlarged readable scale */
+        /* White / Light Portal Mode: White/light surfaces get dark black text; Dark boxes get white text */
         body.light-portal { background: #f8fafc !important; color: #050811 !important; font-size: 1.02rem; }
         body.light-portal .portal-card { background: #ffffff !important; border-color: #cbd5e1 !important; color: #050811 !important; }
         body.light-portal .portal-card h1,
@@ -45,6 +45,52 @@
         body.light-portal .portal-card .text-rose-400 { color: #be123c !important; }
         body.light-portal .portal-card .text-amber-300,
         body.light-portal .portal-card .text-amber-400 { color: #b45309 !important; }
+
+        /* Dark inner blocks inside light-portal (like ACTIVE STUDENTS / PRESENT TODAY dark cards & social dark pills) */
+        body.light-portal .portal-card [class*="bg-[#070d1d]"],
+        body.light-portal .portal-card [class*="bg-[#080f24]"],
+        body.light-portal .portal-card [class*="bg-[#0b1329]"],
+        body.light-portal .portal-card [class*="bg-[#1c0c14]"],
+        body.light-portal .portal-card [class*="bg-[#0d1930]"],
+        body.light-portal .portal-card [class*="bg-[#0b2019]"],
+        body.light-portal .portal-card [class*="bg-slate-900"],
+        body.light-portal .portal-card [class*="bg-slate-800"],
+        body.light-portal .portal-card [class*="bg-indigo-600"],
+        body.light-portal .portal-card [class*="bg-blue-600"],
+        body.light-portal .portal-card [class*="bg-emerald-600"],
+        body.light-portal .portal-card [class*="bg-rose-600"] {
+            color: #ffffff !important;
+        }
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] h1,
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] h2,
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] h3,
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] h4,
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] p,
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] span,
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] b,
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] strong,
+        body.light-portal .portal-card [class*="bg-[#080f24]"] h1,
+        body.light-portal .portal-card [class*="bg-[#080f24]"] h2,
+        body.light-portal .portal-card [class*="bg-[#080f24]"] h3,
+        body.light-portal .portal-card [class*="bg-[#080f24]"] h4,
+        body.light-portal .portal-card [class*="bg-[#080f24]"] p,
+        body.light-portal .portal-card [class*="bg-[#080f24]"] span,
+        body.light-portal .portal-card [class*="bg-[#080f24]"] b,
+        body.light-portal .portal-card [class*="bg-[#080f24]"] strong,
+        body.light-portal .portal-card [class*="bg-[#1c0c14]"] span,
+        body.light-portal .portal-card [class*="bg-[#0d1930]"] span,
+        body.light-portal .portal-card [class*="bg-[#0b2019]"] span,
+        body.light-portal .portal-card [class*="bg-indigo-600"] span,
+        body.light-portal .portal-card [class*="bg-blue-600"] span,
+        body.light-portal .portal-card [class*="bg-emerald-600"] span,
+        body.light-portal .portal-card [class*="bg-rose-600"] span {
+            color: #ffffff !important;
+        }
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] .text-emerald-400 { color: #34d399 !important; }
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] .text-rose-400 { color: #fb7185 !important; }
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] .text-sky-400 { color: #38bdf8 !important; }
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] .text-amber-300,
+        body.light-portal .portal-card [class*="bg-[#070d1d]"] .text-amber-400 { color: #fcd34d !important; }
         @media print {
             body * { visibility: hidden !important; }
             #web-id-card-box, #web-id-card-box * { visibility: visible !important; }
@@ -1716,7 +1762,9 @@
                     if (Array.isArray(data.leaveRequests) && data.leaveRequests.length > 0) { STATE.leaveRequests = data.leaveRequests; safeSaveLocal("edu_erp_iam27nw_leave_requests", STATE.leaveRequests); }
                     if (Array.isArray(data.aiTests) && data.aiTests.length > 0) { STATE.aiTests = data.aiTests; safeSaveLocal("edu_erp_iam27nw_ai_tests", STATE.aiTests); }
                     if (Array.isArray(data.testResults) && data.testResults.length > 0) { STATE.testResults = data.testResults; safeSaveLocal("edu_erp_iam27nw_test_results", STATE.testResults); }
+                    let chatChanged = false;
                     if (Array.isArray(data.chatMessages) && data.chatMessages.length > 0) {
+                        const prevLen = (STATE.chatMessages || []).length;
                         const mergedMap = new Map();
                         [...(STATE.chatMessages || []), ...data.chatMessages].forEach((m) => {
                             if (!m) return;
@@ -1725,6 +1773,7 @@
                         });
                         STATE.chatMessages = Array.from(mergedMap.values());
                         safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
+                        if (STATE.chatMessages.length !== prevLen) chatChanged = true;
                     }
                     if (Array.isArray(data.feePayments) && data.feePayments.length > 0) { STATE.feePayments = data.feePayments; safeSaveLocal("edu_erp_iam27nw_fee_payments", STATE.feePayments); }
                     if (data.attendanceLogs && typeof data.attendanceLogs === "object" && Object.keys(data.attendanceLogs).length > 0) {
@@ -1733,8 +1782,12 @@
                     }
                 }
                 if (badge) badge.innerHTML = `<i class="fa-solid fa-circle-check text-[10px]"></i> <span>Synced</span>`;
-                renderAllViews();
-                if (manual) alert("Synced with Cloud!");
+                if (manual) {
+                    renderAllViews();
+                    alert("Synced with Cloud!");
+                } else if (chatChanged && STATE.activePortalTab === "chat") {
+                    renderChatList();
+                }
             } catch (_) {
                 if (badge) badge.innerHTML = `<i class="fa-solid fa-rotate text-[10px] text-amber-400"></i> <span>Synced</span>`;
                 renderAllViews();
@@ -2603,7 +2656,9 @@
                 action: "sendChatMessage",
                 msg: {
                     id: Date.now(),
-                    threadKey: STATE.activeChatTarget?.key || "CALL_LOG",
+                    threadKey: STATE.activeChatTarget?.key ? getConversationThreadKey(STATE.activeChatTarget.key) : "CALL_LOG",
+                    peerKey: STATE.activeChatTarget?.key || "",
+                    senderKey: getCurrentUserThreadKey(),
                     senderRole: STATE.currentRole,
                     senderName: STATE.currentRole === "admin" ? "Admin" : (STATE.currentRole === "teacher" ? "Faculty" : "Student"),
                     text: `[App Voice Call started with ${peerName}]`,
@@ -2636,6 +2691,7 @@
                 localCallStream.getTracks().forEach((tr) => tr.stop());
                 localCallStream = null;
             }
+            if (chatBroadcast) chatBroadcast.postMessage({ type: "END_CALL" });
             playCallTone(320, 220);
             closeModal("modal-app-call");
         }
@@ -2646,16 +2702,78 @@
         }
 
         let chatPollTimer = null;
+        let seenIncomingCallIds = new Set();
+        let lastChatSignature = "";
+
+        const chatBroadcast = (typeof BroadcastChannel !== "undefined")
+            ? new BroadcastChannel("edu_erp_iam27nw_chat_channel")
+            : null;
+
+        if (chatBroadcast) {
+            chatBroadcast.onmessage = (ev) => {
+                const pkt = ev && ev.data;
+                if (!pkt) return;
+                if (pkt.type === "NEW_CHAT_MSG" && pkt.msg) {
+                    const exists = (STATE.chatMessages || []).some((m) => String(m.id) === String(pkt.msg.id));
+                    if (!exists) {
+                        STATE.chatMessages.push(pkt.msg);
+                        safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
+                        lastChatSignature = "";
+                        checkForIncomingAppCallSignal();
+                        if (STATE.activePortalTab === "chat") {
+                            renderChatList();
+                        }
+                    }
+                } else if (pkt.type === "END_CALL") {
+                    if (callInterval) clearInterval(callInterval);
+                    if (localCallStream) {
+                        localCallStream.getTracks().forEach((tr) => tr.stop());
+                        localCallStream = null;
+                    }
+                    closeModal("modal-app-call");
+                }
+            };
+        }
 
         function startChatLivePolling() {
             if (chatPollTimer) clearInterval(chatPollTimer);
+            // Fast 900ms poll for incoming cloud messages & call alerts without heavy full-page re-render
             chatPollTimer = setInterval(async () => {
                 if (!STATE.currentRole) return;
                 await fetchCloudDatabase(false);
-                if (STATE.activePortalTab === "chat" && STATE.activeChatTarget) {
-                    renderChatMessages();
-                }
-            }, 3500);
+                checkForIncomingAppCallSignal();
+            }, 900);
+        }
+
+        function checkForIncomingAppCallSignal() {
+            if (!STATE.currentRole || !Array.isArray(STATE.chatMessages)) return;
+            const myKey = getCurrentUserThreadKey();
+            if (!myKey) return;
+            const recentCalls = STATE.chatMessages.filter((m) => {
+                if (!m || String(m.senderRole || "") === String(STATE.currentRole || "")) return false;
+                const txt = String(m.text || "");
+                if (!txt.startsWith("[App Voice Call started")) return false;
+                const callId = String(m.id || txt);
+                if (seenIncomingCallIds.has(callId)) return false;
+                const tk = String(m.threadKey || "");
+                const pk = String(m.peerKey || "");
+                const sk = String(m.senderKey || "");
+                return tk.includes(myKey) || pk === myKey || sk === myKey;
+            });
+
+            if (recentCalls.length > 0) {
+                const latest = recentCalls[0];
+                const callId = String(latest.id || latest.text);
+                seenIncomingCallIds.add(callId);
+                const callerName = latest.senderName || (latest.senderRole === "teacher" ? "Teacher" : (latest.senderRole === "admin" ? "Admin" : "Student"));
+                const callerRole = latest.senderRole === "teacher" ? "Teacher" : (latest.senderRole === "admin" ? "Admin" : "Student");
+                document.getElementById("call-peer-name").innerText = `Incoming Call: ${callerName}`;
+                document.getElementById("call-peer-role").innerText = `${callerRole} • Live App Call Alert`;
+                document.getElementById("call-mic-status").innerText = "Incoming call received! Tap Mute/Unmute or End Call.";
+                document.getElementById("call-timer-lbl").innerText = "Incoming...";
+                openModal("modal-app-call");
+                playCallTone(587, 350);
+            }
         }
 
         function getCurrentUserThreadKey() {
@@ -2678,7 +2796,6 @@
             const cleanPeer = String(peerKey || "").trim();
             if (!selfKey || !cleanPeer) return cleanPeer;
             if (STATE.currentRole === "admin") return cleanPeer;
-            // Deterministic shared room key so sender and receiver always read/write the exact same thread!
             return [selfKey, cleanPeer].sort().join("__");
         }
 
@@ -2692,7 +2809,6 @@
             if (mThread === sharedKey) return true;
 
             const selfKey = getCurrentUserThreadKey();
-            // Also match legacy messages stored under either party's direct key or senderRole/senderId
             if (selfKey && mThread === selfKey) return true;
             if (STATE.currentRole === "parent" && STATE.currentStudentId) {
                 const sid = String(STATE.currentStudentId).trim().toLowerCase();
@@ -2757,6 +2873,7 @@
             STATE.activeChatTarget = { key, name, role, canCall };
             document.getElementById("active-chat-title").innerText = name;
             document.getElementById("active-chat-subtitle").innerText = `${role} • App-to-App Direct Channel`;
+            lastChatSignature = "";
             renderChatList();
         }
 
@@ -2769,6 +2886,10 @@
             }
             const activeKey = STATE.activeChatTarget.key;
             const list = (STATE.chatMessages || []).filter((m) => messageMatchesActiveThread(m, activeKey));
+            const sig = `${activeKey}::${list.length}::${list[list.length - 1]?.id || ""}`;
+            if (sig === lastChatSignature) return;
+            lastChatSignature = sig;
+
             box.innerHTML = list.map((m) => {
                 const isMine = String(m.senderRole || "") === String(STATE.currentRole || "");
                 return `
@@ -2807,10 +2928,12 @@
             };
             STATE.chatMessages.push(msg);
             safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
+            if (chatBroadcast) chatBroadcast.postMessage({ type: "NEW_CHAT_MSG", msg });
             inp.value = "";
+            lastChatSignature = "";
             renderChatMessages();
-            await postToCloud({ action: "sendChatMessage", msg });
-            await fetchCloudDatabase(false);
+            // Send to cloud in background without blocking UI
+            postToCloud({ action: "sendChatMessage", msg });
         }
 
         /* ================= HOMEWORK, TIMETABLE, LEAVES (ADMIN ONLY APPROVAL), NOTES, GALLERY ================= */
