@@ -1143,24 +1143,24 @@
         }
 
         const STATE = {
-            adminUser: safeJsonParse("shiksha_admin_user", DEFAULT_ADMIN),
-            registeredTeachers: safeJsonParse("shiksha_teachers", []),
-            students: safeJsonParse("shiksha_students", []),
-            holidays: safeJsonParse("shiksha_holidays", []),
-            attendanceLogs: safeJsonParse("shiksha_att_logs", {}),
-            facultyAttendanceLogs: safeJsonParse("shiksha_fac_att_logs", {}),
-            behaviorLogs: safeJsonParse("shiksha_behavior_logs", []),
-            notices: safeJsonParse("shiksha_notices", []),
-            materials: safeJsonParse("shiksha_materials", []),
-            gallery: safeJsonParse("shiksha_gallery", []),
-            chatMessages: safeJsonParse("shiksha_chat_messages", []),
-            feePayments: safeJsonParse("shiksha_fee_payments", []),
-            monthlyExpenses: safeJsonParse("shiksha_monthly_expenses", {}),
-            timetable: safeJsonParse("shiksha_timetable", []),
-            aiTests: safeJsonParse("shiksha_ai_tests", []),
-            testResults: safeJsonParse("shiksha_test_results", []),
-            homeworkDiary: safeJsonParse("shiksha_homework", []),
-            leaveRequests: safeJsonParse("shiksha_leave_requests", []),
+            adminUser: safeJsonParse("edu_erp_iam27nw_admin_user", DEFAULT_ADMIN),
+            registeredTeachers: safeJsonParse("edu_erp_iam27nw_teachers", []),
+            students: safeJsonParse("edu_erp_iam27nw_students", []),
+            holidays: safeJsonParse("edu_erp_iam27nw_holidays", []),
+            attendanceLogs: safeJsonParse("edu_erp_iam27nw_att_logs", {}),
+            facultyAttendanceLogs: safeJsonParse("edu_erp_iam27nw_fac_att_logs", {}),
+            behaviorLogs: safeJsonParse("edu_erp_iam27nw_behavior_logs", []),
+            notices: safeJsonParse("edu_erp_iam27nw_notices", []),
+            materials: safeJsonParse("edu_erp_iam27nw_materials", []),
+            gallery: safeJsonParse("edu_erp_iam27nw_gallery", []),
+            chatMessages: safeJsonParse("edu_erp_iam27nw_chat_messages", []),
+            feePayments: safeJsonParse("edu_erp_iam27nw_fee_payments", []),
+            monthlyExpenses: safeJsonParse("edu_erp_iam27nw_monthly_expenses", {}),
+            timetable: safeJsonParse("edu_erp_iam27nw_timetable", []),
+            aiTests: safeJsonParse("edu_erp_iam27nw_ai_tests", []),
+            testResults: safeJsonParse("edu_erp_iam27nw_test_results", []),
+            homeworkDiary: safeJsonParse("edu_erp_iam27nw_homework", []),
+            leaveRequests: safeJsonParse("edu_erp_iam27nw_leave_requests", []),
             currentRole: null,
             currentUserPhone: null,
             currentStudentId: null,
@@ -1603,7 +1603,7 @@
                 await fetch(SCRIPT_URL, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({ namespace: "edu_erp_iam27nw_v1", ...payload })
                 });
             } catch (err) {
                 console.warn("Cloud sync push skipped:", err);
@@ -1617,6 +1617,7 @@
             try {
                 await postToCloud({
                     action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1",
                     students: (STATE.students || []).map((s) => ({ ...s, photo: "", photo_data: "" })),
                     faculty: (STATE.registeredTeachers || []).map((t) => ({ ...t, photo: "", photo_data: "" })),
                     teachers: (STATE.registeredTeachers || []).map((t) => ({ ...t, photo: "", photo_data: "" })),
@@ -1643,7 +1644,7 @@
             const badge = document.getElementById("global-sync-badge");
             if (badge && manual) badge.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i> <span>Syncing</span>`;
             try {
-                const url = `${SCRIPT_URL}${SCRIPT_URL.includes("?") ? "&" : "?"}action=eduGetAll&namespace=edu_erp_v1&_t=${Date.now()}`;
+                const url = `${SCRIPT_URL}${SCRIPT_URL.includes("?") ? "&" : "?"}action=eduGetAll&namespace=edu_erp_iam27nw_v1&_t=${Date.now()}`;
                 const res = await fetch(url);
                 const data = await res.json();
                 if (data) {
@@ -1667,7 +1668,7 @@
                             cloudMap.set(norm.id, norm);
                         });
                         STATE.students = Array.from(cloudMap.values());
-                        safeSaveLocal("shiksha_students", STATE.students);
+                        safeSaveLocal("edu_erp_iam27nw_students", STATE.students);
                     }
                     const rawTeachers = Array.isArray(data.teachers) ? data.teachers : (Array.isArray(data.faculty) ? data.faculty : null);
                     if (rawTeachers && rawTeachers.length > 0) {
@@ -1678,22 +1679,22 @@
                             subjects: t.subjects || t.qualification || "Faculty",
                             photo: t.photo || t.photo_data || ""
                         }));
-                        safeSaveLocal("shiksha_teachers", STATE.registeredTeachers);
+                        safeSaveLocal("edu_erp_iam27nw_teachers", STATE.registeredTeachers);
                     }
-                    if (Array.isArray(data.notices) && data.notices.length > 0) { STATE.notices = data.notices; safeSaveLocal("shiksha_notices", STATE.notices); }
-                    if (Array.isArray(data.materials) && data.materials.length > 0) { STATE.materials = data.materials; safeSaveLocal("shiksha_materials", STATE.materials); }
-                    if (Array.isArray(data.gallery) && data.gallery.length > 0) { STATE.gallery = data.gallery; safeSaveLocal("shiksha_gallery", STATE.gallery); }
-                    if (Array.isArray(data.behaviorLogs) && data.behaviorLogs.length > 0) { STATE.behaviorLogs = data.behaviorLogs; safeSaveLocal("shiksha_behavior_logs", STATE.behaviorLogs); }
-                    if (Array.isArray(data.homeworkDiary) && data.homeworkDiary.length > 0) { STATE.homeworkDiary = data.homeworkDiary; safeSaveLocal("shiksha_homework", STATE.homeworkDiary); }
-                    if (Array.isArray(data.timetable) && data.timetable.length > 0) { STATE.timetable = data.timetable; safeSaveLocal("shiksha_timetable", STATE.timetable); }
-                    if (Array.isArray(data.leaveRequests) && data.leaveRequests.length > 0) { STATE.leaveRequests = data.leaveRequests; safeSaveLocal("shiksha_leave_requests", STATE.leaveRequests); }
-                    if (Array.isArray(data.aiTests) && data.aiTests.length > 0) { STATE.aiTests = data.aiTests; safeSaveLocal("shiksha_ai_tests", STATE.aiTests); }
-                    if (Array.isArray(data.testResults) && data.testResults.length > 0) { STATE.testResults = data.testResults; safeSaveLocal("shiksha_test_results", STATE.testResults); }
-                    if (Array.isArray(data.chatMessages) && data.chatMessages.length > 0) { STATE.chatMessages = data.chatMessages; safeSaveLocal("shiksha_chat_messages", STATE.chatMessages); }
-                    if (Array.isArray(data.feePayments) && data.feePayments.length > 0) { STATE.feePayments = data.feePayments; safeSaveLocal("shiksha_fee_payments", STATE.feePayments); }
+                    if (Array.isArray(data.notices) && data.notices.length > 0) { STATE.notices = data.notices; safeSaveLocal("edu_erp_iam27nw_notices", STATE.notices); }
+                    if (Array.isArray(data.materials) && data.materials.length > 0) { STATE.materials = data.materials; safeSaveLocal("edu_erp_iam27nw_materials", STATE.materials); }
+                    if (Array.isArray(data.gallery) && data.gallery.length > 0) { STATE.gallery = data.gallery; safeSaveLocal("edu_erp_iam27nw_gallery", STATE.gallery); }
+                    if (Array.isArray(data.behaviorLogs) && data.behaviorLogs.length > 0) { STATE.behaviorLogs = data.behaviorLogs; safeSaveLocal("edu_erp_iam27nw_behavior_logs", STATE.behaviorLogs); }
+                    if (Array.isArray(data.homeworkDiary) && data.homeworkDiary.length > 0) { STATE.homeworkDiary = data.homeworkDiary; safeSaveLocal("edu_erp_iam27nw_homework", STATE.homeworkDiary); }
+                    if (Array.isArray(data.timetable) && data.timetable.length > 0) { STATE.timetable = data.timetable; safeSaveLocal("edu_erp_iam27nw_timetable", STATE.timetable); }
+                    if (Array.isArray(data.leaveRequests) && data.leaveRequests.length > 0) { STATE.leaveRequests = data.leaveRequests; safeSaveLocal("edu_erp_iam27nw_leave_requests", STATE.leaveRequests); }
+                    if (Array.isArray(data.aiTests) && data.aiTests.length > 0) { STATE.aiTests = data.aiTests; safeSaveLocal("edu_erp_iam27nw_ai_tests", STATE.aiTests); }
+                    if (Array.isArray(data.testResults) && data.testResults.length > 0) { STATE.testResults = data.testResults; safeSaveLocal("edu_erp_iam27nw_test_results", STATE.testResults); }
+                    if (Array.isArray(data.chatMessages) && data.chatMessages.length > 0) { STATE.chatMessages = data.chatMessages; safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages); }
+                    if (Array.isArray(data.feePayments) && data.feePayments.length > 0) { STATE.feePayments = data.feePayments; safeSaveLocal("edu_erp_iam27nw_fee_payments", STATE.feePayments); }
                     if (data.attendanceLogs && typeof data.attendanceLogs === "object" && Object.keys(data.attendanceLogs).length > 0) {
                         STATE.attendanceLogs = data.attendanceLogs;
-                        safeSaveLocal("shiksha_att_logs", STATE.attendanceLogs);
+                        safeSaveLocal("edu_erp_iam27nw_att_logs", STATE.attendanceLogs);
                     }
                 }
                 if (badge) badge.innerHTML = `<i class="fa-solid fa-circle-check text-[10px]"></i> <span>Synced</span>`;
@@ -1868,7 +1869,7 @@
             if (idx > -1) STATE.students[idx] = obj;
             else STATE.students.unshift(obj);
 
-            safeSaveLocal("shiksha_students", STATE.students);
+            safeSaveLocal("edu_erp_iam27nw_students", STATE.students);
             closeModal("modal-student");
             renderWebIdCard(obj);
             renderAllViews();
@@ -1879,7 +1880,7 @@
         async function deleteStudentPermanent(id) {
             if (STATE.currentRole !== "admin" || !confirm("Permanently delete this student?")) return;
             STATE.students = STATE.students.filter((x) => getStuId(x) !== String(id));
-            safeSaveLocal("shiksha_students", STATE.students);
+            safeSaveLocal("edu_erp_iam27nw_students", STATE.students);
             closeModal("modal-student");
             renderAllViews();
             await postToCloud({ action: "deleteStudent", studentId: id });
@@ -1917,7 +1918,7 @@
                 dateKey: getTodayKey()
             };
             STATE.behaviorLogs.unshift(entry);
-            safeSaveLocal("shiksha_behavior_logs", STATE.behaviorLogs);
+            safeSaveLocal("edu_erp_iam27nw_behavior_logs", STATE.behaviorLogs);
             closeModal("modal-behavior-remark");
             renderAllViews();
             await postToCloud({ action: "addBehaviorLog", log: entry });
@@ -2003,7 +2004,7 @@
             }
             if (!STATE.facultyAttendanceLogs[facKey]) STATE.facultyAttendanceLogs[facKey] = {};
             STATE.facultyAttendanceLogs[facKey][dt] = { status, inTime: "", outTime: "", remark: "" };
-            safeSaveLocal("shiksha_fac_att_logs", STATE.facultyAttendanceLogs);
+            safeSaveLocal("edu_erp_iam27nw_fac_att_logs", STATE.facultyAttendanceLogs);
             renderTeachers();
         }
 
@@ -2018,7 +2019,7 @@
                 outTime: document.getElementById("fac-late-out").value,
                 remark: document.getElementById("fac-late-remark").value.trim()
             };
-            safeSaveLocal("shiksha_fac_att_logs", STATE.facultyAttendanceLogs);
+            safeSaveLocal("edu_erp_iam27nw_fac_att_logs", STATE.facultyAttendanceLogs);
             closeModal("modal-faculty-late");
             renderTeachers();
         }
@@ -2107,7 +2108,7 @@
             const idx = STATE.registeredTeachers.findIndex((x) => (phone && cleanPhone(x.phone) === phone) || getFacName(x).toLowerCase() === fName.toLowerCase());
             if (idx > -1) STATE.registeredTeachers[idx] = { ...STATE.registeredTeachers[idx], ...obj };
             else STATE.registeredTeachers.push(obj);
-            safeSaveLocal("shiksha_teachers", STATE.registeredTeachers);
+            safeSaveLocal("edu_erp_iam27nw_teachers", STATE.registeredTeachers);
             closeModal("modal-teacher");
             renderAllViews();
             await postToCloud({ action: "addTeacher", teacher: { ...obj, photo: "", photo_data: "" } });
@@ -2118,7 +2119,7 @@
             if (STATE.currentRole !== "admin" || !confirm("Permanently delete this faculty member?")) return;
             const p = cleanPhone(phoneOrName);
             STATE.registeredTeachers = STATE.registeredTeachers.filter((x) => (p ? cleanPhone(x.phone) !== p : true) && getFacName(x).toLowerCase() !== String(phoneOrName || "").toLowerCase());
-            safeSaveLocal("shiksha_teachers", STATE.registeredTeachers);
+            safeSaveLocal("edu_erp_iam27nw_teachers", STATE.registeredTeachers);
             closeModal("modal-teacher");
             renderAllViews();
             await postToCloud({ action: "deleteTeacher", phone: p });
@@ -2210,7 +2211,7 @@
             if (!STATE.attendanceLogs[sid]) STATE.attendanceLogs[sid] = { daily: {} };
             if (!STATE.attendanceLogs[sid].daily) STATE.attendanceLogs[sid].daily = {};
             STATE.attendanceLogs[sid].daily[dt] = status;
-            safeSaveLocal("shiksha_att_logs", STATE.attendanceLogs);
+            safeSaveLocal("edu_erp_iam27nw_att_logs", STATE.attendanceLogs);
             ["P", "A", "L"].forEach((o) => {
                 const dot = document.getElementById(`att-dot-${sid}-${o}`);
                 if (dot) { dot.classList.toggle("scale-100", o === status); dot.classList.toggle("scale-0", o !== status); }
@@ -2225,7 +2226,7 @@
             const hol = isHoliday(dt);
             if (hol) return alert(`Cannot submit on ${dt} (${hol}).`);
             STATE.attendanceLogs._activeMonth = dt.slice(0, 7);
-            safeSaveLocal("shiksha_att_logs", STATE.attendanceLogs);
+            safeSaveLocal("edu_erp_iam27nw_att_logs", STATE.attendanceLogs);
             await postToCloud({ action: "saveAttendance", logs: STATE.attendanceLogs });
 
             const abs = STATE.students
@@ -2359,7 +2360,7 @@
         async function handleSaveHoliday(e) {
             if (e && e.preventDefault) e.preventDefault();
             const h = { date: document.getElementById("inp-holiday-date").value, title: document.getElementById("inp-holiday-title").value.trim() };
-            STATE.holidays.push(h); safeSaveLocal("shiksha_holidays", STATE.holidays);
+            STATE.holidays.push(h); safeSaveLocal("edu_erp_iam27nw_holidays", STATE.holidays);
             closeModal("modal-holiday"); renderAttendanceList();
             await postToCloud({ action: "addHoliday", holiday: h });
         }
@@ -2404,8 +2405,8 @@
             s.feePending = Math.max(0, Number(s.feePending || 0) - amt);
             const rec = { id: "RCP-" + Date.now(), studentId: sid, studentName: getStuName(s), months: months.join(", ") || getMonthKey(), amount: amt, mode, date: getTodayKey() };
             STATE.feePayments.unshift(rec);
-            safeSaveLocal("shiksha_fee_payments", STATE.feePayments);
-            safeSaveLocal("shiksha_students", STATE.students);
+            safeSaveLocal("edu_erp_iam27nw_fee_payments", STATE.feePayments);
+            safeSaveLocal("edu_erp_iam27nw_students", STATE.students);
             closeModal("modal-collect-fee");
             renderAllViews();
             await postToCloud({ action: "recordFeePayment", payment: rec });
@@ -2489,7 +2490,7 @@
                 electricity: Number(document.getElementById("fin-electricity").value || 0),
                 misc: Number(document.getElementById("fin-misc").value || 0)
             };
-            safeSaveLocal("shiksha_monthly_expenses", STATE.monthlyExpenses);
+            safeSaveLocal("edu_erp_iam27nw_monthly_expenses", STATE.monthlyExpenses);
             renderIncomeExpenseModule();
             alert(`Monthly Income & Expense report saved for ${ym}!`);
         }
@@ -2678,7 +2679,7 @@
                 text: txt, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             };
             STATE.chatMessages.push(msg);
-            safeSaveLocal("shiksha_chat_messages", STATE.chatMessages);
+            safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
             inp.value = "";
             renderChatMessages();
             await postToCloud({ action: "sendChatMessage", msg });
@@ -2692,7 +2693,7 @@
             const fileData = file ? await fileToBase64(file) : "";
             const h = { id: "HW-" + Date.now(), class: document.getElementById("hw-class").value, subject: document.getElementById("hw-subject").value.trim(), dueDate: document.getElementById("hw-due").value, title: document.getElementById("hw-title").value.trim(), desc: document.getElementById("hw-desc").value.trim(), fileName: file ? file.name : "", fileData };
             STATE.homeworkDiary.unshift(h);
-            safeSaveLocal("shiksha_homework", STATE.homeworkDiary);
+            safeSaveLocal("edu_erp_iam27nw_homework", STATE.homeworkDiary);
             e.target.reset();
             renderHomeworkDiary();
             await postToCloud({ action: "addHomework", homework: h });
@@ -2729,7 +2730,7 @@
             if (!["admin", "teacher"].includes(STATE.currentRole)) return;
             const t = { id: "TT-" + Date.now(), class: document.getElementById("tt-class").value, day: document.getElementById("tt-day").value, subject: document.getElementById("tt-subject").value.trim(), startTime: document.getElementById("tt-start").value, endTime: document.getElementById("tt-end").value, teacher: document.getElementById("tt-teacher").value || "Faculty" };
             STATE.timetable.push(t);
-            safeSaveLocal("shiksha_timetable", STATE.timetable);
+            safeSaveLocal("edu_erp_iam27nw_timetable", STATE.timetable);
             e.target.reset();
             renderTimetable();
             await postToCloud({ action: "saveTimetableEntry", entry: t });
@@ -2752,7 +2753,7 @@
 
         async function deleteTimetableSlot(id) {
             STATE.timetable = STATE.timetable.filter((x) => x.id !== id);
-            safeSaveLocal("shiksha_timetable", STATE.timetable);
+            safeSaveLocal("edu_erp_iam27nw_timetable", STATE.timetable);
             renderTimetable();
             await postToCloud({ action: "deleteTimetableEntry", id });
         }
@@ -2776,7 +2777,7 @@
                 status: "Pending"
             };
             STATE.leaveRequests.unshift(reqObj);
-            safeSaveLocal("shiksha_leave_requests", STATE.leaveRequests);
+            safeSaveLocal("edu_erp_iam27nw_leave_requests", STATE.leaveRequests);
             e.target.reset();
             renderLeaveRequests();
             await postToCloud({ action: "addLeaveRequest", leave: reqObj });
@@ -2803,10 +2804,10 @@
                     }
                     cur.setDate(cur.getDate() + 1);
                 }
-                safeSaveLocal("shiksha_att_logs", STATE.attendanceLogs);
-                safeSaveLocal("shiksha_fac_att_logs", STATE.facultyAttendanceLogs);
+                safeSaveLocal("edu_erp_iam27nw_att_logs", STATE.attendanceLogs);
+                safeSaveLocal("edu_erp_iam27nw_fac_att_logs", STATE.facultyAttendanceLogs);
             }
-            safeSaveLocal("shiksha_leave_requests", STATE.leaveRequests);
+            safeSaveLocal("edu_erp_iam27nw_leave_requests", STATE.leaveRequests);
             renderAllViews();
             await postToCloud({ action: "updateLeaveRequest", leave: lv });
         }
@@ -2856,7 +2857,7 @@
             if (!link) return alert("Attach a file or paste a link.");
             const note = { id: Date.now(), title: document.getElementById("inp-note-title").value.trim(), class: document.getElementById("inp-note-class").value, subject: document.getElementById("inp-note-subject").value.trim(), link, fileName, date: new Date().toLocaleDateString("en-IN") };
             STATE.materials.unshift(note);
-            safeSaveLocal("shiksha_materials", STATE.materials);
+            safeSaveLocal("edu_erp_iam27nw_materials", STATE.materials);
             e.target.reset();
             closeModal("modal-add-note");
             renderNotes();
@@ -3072,7 +3073,7 @@
         async function confirmPublishGeneratedAiTest() {
             if (!pendingGeneratedTestDraft) return alert("Pehle Step 1 par click karke AI Test generate karein.");
             STATE.aiTests.unshift(pendingGeneratedTestDraft);
-            safeSaveLocal("shiksha_ai_tests", STATE.aiTests);
+            safeSaveLocal("edu_erp_iam27nw_ai_tests", STATE.aiTests);
             const publishedTitle = pendingGeneratedTestDraft.title;
             const publishedClass = pendingGeneratedTestDraft.class;
             pendingGeneratedTestDraft = null;
@@ -3081,7 +3082,8 @@
             closeModal("modal-ai-test-gen");
             renderAiTests();
             renderNotes();
-            await postToCloud({ action: "syncAll", aiTests: STATE.aiTests });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", aiTests: STATE.aiTests });
             alert(`AI Test "${publishedTitle}" published for selected students of Class ${publishedClass}!`);
         }
 
@@ -3098,10 +3100,11 @@
                 date: new Date().toLocaleDateString("en-IN")
             };
             STATE.aiTests.unshift(republished);
-            safeSaveLocal("shiksha_ai_tests", STATE.aiTests);
+            safeSaveLocal("edu_erp_iam27nw_ai_tests", STATE.aiTests);
             renderAiTests();
             renderNotes();
-            await postToCloud({ action: "syncAll", aiTests: STATE.aiTests });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", aiTests: STATE.aiTests });
             alert(`Test "${republished.title}" republished for Class ${republished.class}!`);
         }
 
@@ -3109,10 +3112,11 @@
             if (STATE.currentRole !== "admin") return alert("Sirf Admin published test delete kar sakta hai.");
             if (!confirm("Permanently remove this published AI test?")) return;
             STATE.aiTests = STATE.aiTests.filter((x) => String(x.id) !== String(testId));
-            safeSaveLocal("shiksha_ai_tests", STATE.aiTests);
+            safeSaveLocal("edu_erp_iam27nw_ai_tests", STATE.aiTests);
             renderAiTests();
             renderNotes();
-            await postToCloud({ action: "syncAll", aiTests: STATE.aiTests });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", aiTests: STATE.aiTests });
         }
 
         function openTakeAiTestModal(testId) {
@@ -3186,12 +3190,12 @@
             };
 
             STATE.testResults.unshift(resultRecord);
-            safeSaveLocal("shiksha_test_results", STATE.testResults);
+            safeSaveLocal("edu_erp_iam27nw_test_results", STATE.testResults);
 
             if (stu) {
                 stu.latestTestScore = pct;
                 stu.totalTestsAttempted = (Number(stu.totalTestsAttempted || 0) + 1);
-                safeSaveLocal("shiksha_students", STATE.students);
+                safeSaveLocal("edu_erp_iam27nw_students", STATE.students);
             }
 
             const resBox = document.getElementById("take-ait-result");
@@ -3203,7 +3207,8 @@
             document.getElementById("btn-retest-ait-attempt").classList.remove("hidden");
 
             renderAllViews();
-            await postToCloud({ action: "syncAll", testResults: STATE.testResults, students: (STATE.students || []).map((x) => ({ ...x, photo: "", photo_data: "" })) });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", testResults: STATE.testResults, students: (STATE.students || []).map((x) => ({ ...x, photo: "", photo_data: "" })) });
         }
 
         function renderAiTests() {
@@ -3304,7 +3309,7 @@
             if (!url) return alert("Choose a file or enter a URL.");
             const item = { id: Date.now(), folder: document.getElementById("gal-folder-name").value.trim() || "Campus", title: document.getElementById("gal-item-title").value.trim(), type: document.getElementById("gal-media-type").value, privacy: document.getElementById("gal-privacy").value, url, date: new Date().toLocaleDateString("en-IN") };
             STATE.gallery.unshift(item);
-            safeSaveLocal("shiksha_gallery", STATE.gallery);
+            safeSaveLocal("edu_erp_iam27nw_gallery", STATE.gallery);
             e.target.reset();
             closeModal("modal-upload-gallery");
             renderGallery();
@@ -3365,50 +3370,56 @@
             } else {
                 STATE.notices.unshift({ id: Date.now(), title, tag, desc, date: new Date().toLocaleDateString("en-IN") });
             }
-            safeSaveLocal("shiksha_notices", STATE.notices);
+            safeSaveLocal("edu_erp_iam27nw_notices", STATE.notices);
             closeModal("modal-add-notice");
             renderNotices();
-            await postToCloud({ action: "syncAll", notices: STATE.notices });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", notices: STATE.notices });
         }
 
         async function deleteNoticePermanent(id) {
             if (STATE.currentRole !== "admin" || !confirm("Remove this notice?")) return;
             STATE.notices = STATE.notices.filter((x) => String(x.id) !== String(id));
-            safeSaveLocal("shiksha_notices", STATE.notices);
+            safeSaveLocal("edu_erp_iam27nw_notices", STATE.notices);
             renderNotices();
-            await postToCloud({ action: "syncAll", notices: STATE.notices });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", notices: STATE.notices });
         }
 
         async function deleteHomeworkPermanent(id) {
             if (STATE.currentRole !== "admin" || !confirm("Remove this homework?")) return;
             STATE.homeworkDiary = STATE.homeworkDiary.filter((x) => String(x.id) !== String(id));
-            safeSaveLocal("shiksha_homework", STATE.homeworkDiary);
+            safeSaveLocal("edu_erp_iam27nw_homework", STATE.homeworkDiary);
             renderHomeworkDiary();
-            await postToCloud({ action: "syncAll", homeworkDiary: STATE.homeworkDiary });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", homeworkDiary: STATE.homeworkDiary });
         }
 
         async function deleteNotePermanent(id) {
             if (STATE.currentRole !== "admin" || !confirm("Remove this study note?")) return;
             STATE.materials = STATE.materials.filter((x) => String(x.id) !== String(id));
-            safeSaveLocal("shiksha_materials", STATE.materials);
+            safeSaveLocal("edu_erp_iam27nw_materials", STATE.materials);
             renderNotes();
-            await postToCloud({ action: "syncAll", materials: STATE.materials });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", materials: STATE.materials });
         }
 
         async function deleteGalleryItemPermanent(id) {
             if (STATE.currentRole !== "admin" || !confirm("Remove this gallery item?")) return;
             STATE.gallery = STATE.gallery.filter((x) => String(x.id) !== String(id));
-            safeSaveLocal("shiksha_gallery", STATE.gallery);
+            safeSaveLocal("edu_erp_iam27nw_gallery", STATE.gallery);
             renderGallery();
-            await postToCloud({ action: "syncAll", gallery: STATE.gallery });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", gallery: STATE.gallery });
         }
 
         async function deleteLeavePermanent(id) {
             if (STATE.currentRole !== "admin" || !confirm("Remove this leave entry?")) return;
             STATE.leaveRequests = STATE.leaveRequests.filter((x) => String(x.id) !== String(id));
-            safeSaveLocal("shiksha_leave_requests", STATE.leaveRequests);
+            safeSaveLocal("edu_erp_iam27nw_leave_requests", STATE.leaveRequests);
             renderLeaveRequests();
-            await postToCloud({ action: "syncAll", leaveRequests: STATE.leaveRequests });
+            await postToCloud({ action: "syncAll",
+                    namespace: "edu_erp_iam27nw_v1", leaveRequests: STATE.leaveRequests });
         }
 
         function renderNotices() {
@@ -3509,11 +3520,11 @@
         function authorizeRole(role, phone = null, studentId = null) {
             STATE.currentRole = role;
             STATE.currentUserPhone = phone;
-            STATE.currentStudentId = studentId || localStorage.getItem("shiksha_auth_student_id");
+            STATE.currentStudentId = studentId || localStorage.getItem("edu_erp_iam27nw_auth_student_id");
             try {
-                localStorage.setItem("shiksha_auth_role", role);
-                if (phone) localStorage.setItem("shiksha_auth_phone", phone);
-                if (studentId) localStorage.setItem("shiksha_auth_student_id", studentId);
+                localStorage.setItem("edu_erp_iam27nw_auth_role", role);
+                if (phone) localStorage.setItem("edu_erp_iam27nw_auth_phone", phone);
+                if (studentId) localStorage.setItem("edu_erp_iam27nw_auth_student_id", studentId);
             } catch (_) {}
 
             document.getElementById("btn-header-login")?.classList.add("hidden");
@@ -3545,9 +3556,9 @@
 
         function logout() {
             try {
-                localStorage.removeItem("shiksha_auth_role");
-                localStorage.removeItem("shiksha_auth_phone");
-                localStorage.removeItem("shiksha_auth_student_id");
+                localStorage.removeItem("edu_erp_iam27nw_auth_role");
+                localStorage.removeItem("edu_erp_iam27nw_auth_phone");
+                localStorage.removeItem("edu_erp_iam27nw_auth_student_id");
             } catch (_) {}
             STATE.currentRole = null; STATE.currentUserPhone = null; STATE.currentStudentId = null;
             document.getElementById("btn-header-login")?.classList.remove("hidden");
@@ -3635,9 +3646,9 @@
 
             let role = null, phone = null, sid = null;
             try {
-                role = localStorage.getItem("shiksha_auth_role");
-                phone = localStorage.getItem("shiksha_auth_phone");
-                sid = localStorage.getItem("shiksha_auth_student_id");
+                role = localStorage.getItem("edu_erp_iam27nw_auth_role");
+                phone = localStorage.getItem("edu_erp_iam27nw_auth_phone");
+                sid = localStorage.getItem("edu_erp_iam27nw_auth_student_id");
             } catch (_) {}
 
             if (role === "admin") authorizeRole("admin", phone);
