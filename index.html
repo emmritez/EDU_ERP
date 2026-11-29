@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SHIKSHA APS</title>
-    <link rel="icon" type="image/png" href="./icons/icon-192.png">
+    <link rel="icon" type="image/png" href="./logo.png">
     <meta name="theme-color" content="#080f24">
     <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -15,14 +15,36 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow-x: hidden; }
-        .sharp-panel { border-radius: 10px; border-width: 1.5px; }
+        html { font-size: 16.5px; }
+        body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overflow-x: hidden; font-size: 0.96rem; line-height: 1.5; }
+        .sharp-panel { border-radius: 12px; border-width: 1.5px; }
         .sharp-btn { border-radius: 8px; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        body.light-portal { background: #eef2f6 !important; color: #0f172a !important; }
-        body.light-portal .portal-card { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+        /* White / Light Portal Mode: crisp dark black text & slightly enlarged readable scale */
+        body.light-portal { background: #f8fafc !important; color: #050811 !important; font-size: 1.02rem; }
+        body.light-portal .portal-card { background: #ffffff !important; border-color: #cbd5e1 !important; color: #050811 !important; }
+        body.light-portal .portal-card h1,
+        body.light-portal .portal-card h2,
+        body.light-portal .portal-card h3,
+        body.light-portal .portal-card h4,
+        body.light-portal .portal-card b,
+        body.light-portal .portal-card strong { color: #050811 !important; }
+        body.light-portal .portal-card p,
+        body.light-portal .portal-card span,
+        body.light-portal .portal-card label,
+        body.light-portal .portal-card td,
+        body.light-portal .portal-card th,
+        body.light-portal .portal-card li { color: #090d16 !important; }
+        body.light-portal .portal-card .text-slate-300,
+        body.light-portal .portal-card .text-slate-400 { color: #111827 !important; }
+        body.light-portal .portal-card .text-sky-400 { color: #1d4ed8 !important; }
+        body.light-portal .portal-card .text-emerald-400 { color: #047857 !important; }
+        body.light-portal .portal-card .text-rose-400 { color: #be123c !important; }
+        body.light-portal .portal-card .text-amber-300,
+        body.light-portal .portal-card .text-amber-400 { color: #b45309 !important; }
         @media print {
             body * { visibility: hidden !important; }
             #web-id-card-box, #web-id-card-box * { visibility: visible !important; }
@@ -300,15 +322,15 @@
                                     <i class="fa-solid fa-file-pdf"></i> <span>PDF Report</span>
                                 </button>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-bold">
-                                <a href="https://youtube.com/@shikshajhs" target="_blank" rel="noopener" class="sharp-btn py-2.5 px-4 bg-[#1c0c14] hover:bg-[#2a101d] border border-rose-900/60 text-rose-300 flex items-center justify-center gap-2">
-                                    <i class="fa-brands fa-youtube text-rose-500 text-sm"></i> <span>YouTube</span>
+                            <div class="grid grid-cols-3 gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
+                                <a href="https://youtube.com/@shikshajhs" target="_blank" rel="noopener" class="sharp-btn py-2.5 px-2.5 sm:px-4 bg-[#1c0c14] hover:bg-[#2a101d] border border-rose-900/60 text-rose-300 flex items-center justify-center gap-1.5 truncate">
+                                    <i class="fa-brands fa-youtube text-rose-500 text-sm shrink-0"></i> <span class="truncate">YouTube</span>
                                 </a>
-                                <a href="https://facebook.com/shikshajhs" target="_blank" rel="noopener" class="sharp-btn py-2.5 px-4 bg-[#0d1930] hover:bg-[#142547] border border-blue-900/60 text-sky-300 flex items-center justify-center gap-2">
-                                    <i class="fa-brands fa-facebook text-blue-400 text-sm"></i> <span>Facebook</span>
+                                <a href="https://facebook.com/shikshajhs" target="_blank" rel="noopener" class="sharp-btn py-2.5 px-2.5 sm:px-4 bg-[#0d1930] hover:bg-[#142547] border border-blue-900/60 text-sky-300 flex items-center justify-center gap-1.5 truncate">
+                                    <i class="fa-brands fa-facebook text-sky-400 text-sm shrink-0"></i> <span class="truncate">Facebook</span>
                                 </a>
-                                <a href="https://whatsapp.com" target="_blank" rel="noopener" class="sharp-btn py-2.5 px-4 bg-[#0b2019] hover:bg-[#103025] border border-emerald-900/60 text-emerald-300 flex items-center justify-center gap-2">
-                                    <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> <span>WhatsApp</span>
+                                <a href="https://whatsapp.com" target="_blank" rel="noopener" class="sharp-btn py-2.5 px-2.5 sm:px-4 bg-[#0b2019] hover:bg-[#103025] border border-emerald-900/60 text-emerald-300 flex items-center justify-center gap-1.5 truncate">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400 text-sm shrink-0"></i> <span class="truncate">WhatsApp</span>
                                 </a>
                             </div>
                         </div>
@@ -1428,10 +1450,14 @@
             }).join("");
         }
 
-        function togglePortalTheme() {
-            const light = document.body.classList.toggle("light-portal");
+        function applyPortalThemeState(light) {
+            document.body.classList.toggle("light-portal", !!light);
             const ico = document.getElementById("portal-theme-icon");
             if (ico) ico.className = light ? "fa-solid fa-sun text-xs text-amber-400" : "fa-solid fa-moon text-xs";
+        }
+        function togglePortalTheme() {
+            const light = !document.body.classList.contains("light-portal");
+            applyPortalThemeState(light);
         }
 
         function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
@@ -1690,7 +1716,16 @@
                     if (Array.isArray(data.leaveRequests) && data.leaveRequests.length > 0) { STATE.leaveRequests = data.leaveRequests; safeSaveLocal("edu_erp_iam27nw_leave_requests", STATE.leaveRequests); }
                     if (Array.isArray(data.aiTests) && data.aiTests.length > 0) { STATE.aiTests = data.aiTests; safeSaveLocal("edu_erp_iam27nw_ai_tests", STATE.aiTests); }
                     if (Array.isArray(data.testResults) && data.testResults.length > 0) { STATE.testResults = data.testResults; safeSaveLocal("edu_erp_iam27nw_test_results", STATE.testResults); }
-                    if (Array.isArray(data.chatMessages) && data.chatMessages.length > 0) { STATE.chatMessages = data.chatMessages; safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages); }
+                    if (Array.isArray(data.chatMessages) && data.chatMessages.length > 0) {
+                        const mergedMap = new Map();
+                        [...(STATE.chatMessages || []), ...data.chatMessages].forEach((m) => {
+                            if (!m) return;
+                            const k = String(m.id || `${m.threadKey}_${m.time}_${m.text}`);
+                            mergedMap.set(k, m);
+                        });
+                        STATE.chatMessages = Array.from(mergedMap.values());
+                        safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
+                    }
                     if (Array.isArray(data.feePayments) && data.feePayments.length > 0) { STATE.feePayments = data.feePayments; safeSaveLocal("edu_erp_iam27nw_fee_payments", STATE.feePayments); }
                     if (data.attendanceLogs && typeof data.attendanceLogs === "object" && Object.keys(data.attendanceLogs).length > 0) {
                         STATE.attendanceLogs = data.attendanceLogs;
@@ -2610,6 +2645,62 @@
             startAppCall(STATE.activeChatTarget.name, STATE.activeChatTarget.role);
         }
 
+        let chatPollTimer = null;
+
+        function startChatLivePolling() {
+            if (chatPollTimer) clearInterval(chatPollTimer);
+            chatPollTimer = setInterval(async () => {
+                if (!STATE.currentRole) return;
+                await fetchCloudDatabase(false);
+                if (STATE.activePortalTab === "chat" && STATE.activeChatTarget) {
+                    renderChatMessages();
+                }
+            }, 3500);
+        }
+
+        function getCurrentUserThreadKey() {
+            if (STATE.currentRole === "parent" && STATE.currentStudentId) {
+                return `S_${String(STATE.currentStudentId).trim()}`;
+            }
+            if (STATE.currentRole === "teacher") {
+                const t = getUniqueTeachers().find((x) => cleanPhone(x.phone) === cleanPhone(STATE.currentUserPhone));
+                if (t) return `T_${getFacKey(t)}`;
+                if (STATE.currentUserPhone) return `T_${cleanPhone(STATE.currentUserPhone)}`;
+            }
+            if (STATE.currentRole === "admin") {
+                return "ADMIN_CONSOLE";
+            }
+            return "";
+        }
+
+        function getConversationThreadKey(peerKey) {
+            const selfKey = getCurrentUserThreadKey();
+            const cleanPeer = String(peerKey || "").trim();
+            if (!selfKey || !cleanPeer) return cleanPeer;
+            if (STATE.currentRole === "admin") return cleanPeer;
+            // Deterministic shared room key so sender and receiver always read/write the exact same thread!
+            return [selfKey, cleanPeer].sort().join("__");
+        }
+
+        function messageMatchesActiveThread(m, activeKey) {
+            if (!m || !activeKey) return false;
+            const mThread = String(m.threadKey || "").trim();
+            if (!mThread) return false;
+            if (mThread === activeKey) return true;
+
+            const sharedKey = getConversationThreadKey(activeKey);
+            if (mThread === sharedKey) return true;
+
+            const selfKey = getCurrentUserThreadKey();
+            // Also match legacy messages stored under either party's direct key or senderRole/senderId
+            if (selfKey && mThread === selfKey) return true;
+            if (STATE.currentRole === "parent" && STATE.currentStudentId) {
+                const sid = String(STATE.currentStudentId).trim().toLowerCase();
+                if (mThread.toLowerCase() === `s_${sid}` || String(m.studentId || "").toLowerCase() === sid) return true;
+            }
+            return false;
+        }
+
         function renderChatList() {
             const box = document.getElementById("chat-threads-list");
             const callBtn = document.getElementById("btn-header-app-call");
@@ -2631,13 +2722,26 @@
                 ];
             }
 
+            if (!STATE.activeChatTarget && contacts.length > 0) {
+                STATE.activeChatTarget = contacts[0];
+                const titleEl = document.getElementById("active-chat-title");
+                const subEl = document.getElementById("active-chat-subtitle");
+                if (titleEl) titleEl.innerText = contacts[0].name;
+                if (subEl) subEl.innerText = `${contacts[0].role} • App-to-App Direct Channel`;
+            }
+
             box.innerHTML = contacts.map((c) => {
                 const active = STATE.activeChatTarget?.key === c.key;
                 const safeName = c.name.replace(/'/g, "\'");
+                const roomKey = getConversationThreadKey(c.key);
+                const unreadCount = (STATE.chatMessages || []).filter(
+                    (m) => (String(m.threadKey) === roomKey || String(m.threadKey) === c.key || String(m.threadKey) === getCurrentUserThreadKey())
+                        && String(m.senderRole || "") !== String(STATE.currentRole || "")
+                ).length;
                 return `
                     <div class="sharp-btn p-2.5 border ${active ? "bg-indigo-600 text-white border-indigo-400" : "bg-[#070d1d] text-slate-200 border-slate-800"} flex items-center justify-between gap-2">
                         <button type="button" onclick="selectChatTarget('${c.key}', '${safeName}', '${c.role}', ${c.canCall})" class="text-left flex-1 min-w-0">
-                            <div class="text-xs font-black truncate">${esc(c.name)}</div>
+                            <div class="text-xs font-black truncate">${esc(c.name)} ${unreadCount > 0 ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-emerald-500 text-slate-950 font-black">${unreadCount}</span>` : ""}</div>
                             <div class="text-[10px] ${active ? "text-indigo-200" : "text-slate-400"}">${c.role}</div>
                         </button>
                         ${c.canCall ? `<button type="button" onclick="startAppCall('${safeName}', '${c.role}')" class="sharp-btn px-2.5 py-1 bg-emerald-600 text-white text-[11px] font-bold shrink-0"><i class="fa-solid fa-phone"></i> Call</button>` : ""}
@@ -2658,13 +2762,22 @@
 
         function renderChatMessages() {
             const box = document.getElementById("chat-messages-box");
-            if (!box || !STATE.activeChatTarget) return;
-            const list = STATE.chatMessages.filter((m) => m.threadKey === STATE.activeChatTarget.key);
-            box.innerHTML = list.map((m) => `
-                <div class="sharp-btn p-2.5 bg-[#0b1329] border border-slate-800 text-xs text-slate-200">
-                    <b class="text-white">${esc(m.senderName)}</b>: ${esc(m.text)} <span class="text-[10px] text-slate-400 float-right">${esc(m.time || "")}</span>
-                </div>
-            `).join("") || `<p class="text-center text-xs text-slate-400 mt-8">Start conversation with ${esc(STATE.activeChatTarget.name)}.</p>`;
+            if (!box) return;
+            if (!STATE.activeChatTarget) {
+                box.innerHTML = `<p class="text-center text-xs font-bold text-slate-400 mt-10">Select an allowed contact from the left to call or chat.</p>`;
+                return;
+            }
+            const activeKey = STATE.activeChatTarget.key;
+            const list = (STATE.chatMessages || []).filter((m) => messageMatchesActiveThread(m, activeKey));
+            box.innerHTML = list.map((m) => {
+                const isMine = String(m.senderRole || "") === String(STATE.currentRole || "");
+                return `
+                    <div class="sharp-btn p-2.5 ${isMine ? "bg-indigo-950/70 border border-indigo-700/70 text-white ml-6" : "bg-[#0b1329] border border-slate-800 text-slate-200 mr-6"} text-xs">
+                        <b class="${isMine ? "text-sky-300" : "text-emerald-400"}">${esc(m.senderName || "User")}</b>: ${esc(m.text)} <span class="text-[10px] text-slate-400 float-right">${esc(m.time || "")}</span>
+                    </div>
+                `;
+            }).join("") || `<p class="text-center text-xs text-slate-400 mt-8">Start conversation with ${esc(STATE.activeChatTarget.name)}.</p>`;
+            box.scrollTop = box.scrollHeight;
         }
 
         async function handleSendChatMessage(e) {
@@ -2672,17 +2785,32 @@
             if (!STATE.activeChatTarget) return alert("Select a contact first.");
             const inp = document.getElementById("chat-message-input");
             const txt = inp.value.trim(); if (!txt) return;
+            const sharedKey = getConversationThreadKey(STATE.activeChatTarget.key);
+            let senderLabel = "Admin";
+            if (STATE.currentRole === "teacher") {
+                const t = getUniqueTeachers().find((x) => cleanPhone(x.phone) === cleanPhone(STATE.currentUserPhone));
+                senderLabel = t ? getFacName(t) : "Faculty";
+            } else if (STATE.currentRole === "parent") {
+                const s = STATE.students.find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
+                senderLabel = s ? `${getStuName(s)} (${getStuId(s)})` : "Student";
+            }
             const msg = {
-                id: Date.now(), threadKey: STATE.activeChatTarget.key,
+                id: Date.now(),
+                threadKey: sharedKey,
+                peerKey: STATE.activeChatTarget.key,
+                senderKey: getCurrentUserThreadKey(),
+                studentId: STATE.currentStudentId || "",
                 senderRole: STATE.currentRole,
-                senderName: STATE.currentRole === "admin" ? "Admin" : (STATE.currentRole === "teacher" ? "Faculty" : "Student"),
-                text: txt, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                senderName: senderLabel,
+                text: txt,
+                time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             };
             STATE.chatMessages.push(msg);
             safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
             inp.value = "";
             renderChatMessages();
             await postToCloud({ action: "sendChatMessage", msg });
+            await fetchCloudDatabase(false);
         }
 
         /* ================= HOMEWORK, TIMETABLE, LEAVES (ADMIN ONLY APPROVAL), NOTES, GALLERY ================= */
@@ -3552,6 +3680,7 @@
             openPortalView();
             switchPortalTab("home");
             renderAllViews();
+            startChatLivePolling();
         }
 
         function logout() {
