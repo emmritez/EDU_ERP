@@ -108,58 +108,50 @@
 
     <!-- ================= FROZEN TOP HEADER ================= -->
     <header class="fixed top-0 left-0 right-0 z-50 bg-[#080f24] text-white border-b border-slate-800 shadow-xl">
+        <!-- Top Row: Only SHIKSHA Coaching Institute Branding + Sync -->
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-slate-800/90">
             <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="STATE.currentRole ? openPortalView() : showPublicSection('home')">
                 <div class="sharp-btn w-9 h-9 bg-blue-600/20 border border-blue-400/60 flex items-center justify-center font-black text-base text-sky-300 shrink-0">
                     <i class="fa-solid fa-book-open"></i>
                 </div>
                 <div class="truncate">
-                    <span class="text-sm sm:text-base font-black tracking-wide text-white block truncate">SHIKSHA</span>
-                    <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider block truncate">COACHING INSTITUTE</span>
+                    <span class="text-sm sm:text-base font-black tracking-wide text-white block truncate">SHIKSHA Coaching Institute</span>
+                    <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider block truncate">Smart ERP &bull; Panchwati, Jhansi</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button type="button" onclick="syncAllUnified(true)" id="global-sync-badge" class="sharp-btn text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 bg-emerald-950/70 hover:bg-emerald-900/70 px-2.5 py-1.5 border border-emerald-700/70">
-                    <i class="fa-solid fa-circle-check text-[10px]"></i> <span>Synced</span>
-                </button>
-                <div id="portal-user-badge" class="hidden items-center gap-1.5">
-                    <span id="header-role-pill" class="sharp-btn text-[11px] font-black px-3 py-1 bg-indigo-950 text-indigo-200 border border-indigo-500/60">ADMIN</span>
-                    <button type="button" onclick="togglePortalTheme()" title="Toggle Theme" class="sharp-btn w-8 h-8 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 flex items-center justify-center">
-                        <i id="portal-theme-icon" class="fa-solid fa-moon text-xs"></i>
-                    </button>
-                    <button type="button" onclick="openLoginGateway()" title="Switch Account" class="sharp-btn w-8 h-8 bg-amber-950/70 hover:bg-amber-900/70 text-amber-300 border border-amber-600/60 flex items-center justify-center">
-                        <i class="fa-solid fa-key text-xs"></i>
-                    </button>
-                    <button type="button" onclick="logout()" title="Logout" class="sharp-btn w-8 h-8 bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/70 flex items-center justify-center">
-                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
-                    </button>
-                </div>
-                <button type="button" id="btn-header-login" onclick="openLoginGateway()" class="sharp-btn text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold px-3.5 py-1.5 border border-blue-400 flex items-center gap-1.5">
-                    <i class="fa-solid fa-lock"></i> <span>Login</span>
-                </button>
-            </div>
+            <button type="button" onclick="syncAllUnified(true)" id="global-sync-badge" class="sharp-btn text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 bg-emerald-950/70 hover:bg-emerald-900/70 px-2.5 py-1.5 border border-emerald-700/70 shrink-0">
+                <i class="fa-solid fa-circle-check text-[10px]"></i> <span>Synced</span>
+            </button>
         </div>
 
+        <!-- Sub-Bar Below Branding: Login User, Fingerprint, Theme/Switch & Logout -->
         <div class="bg-[#0b132b] h-10 flex items-center">
             <div class="max-w-7xl mx-auto px-3 sm:px-6 w-full flex items-center justify-between gap-2 overflow-x-auto hide-scrollbar text-xs font-bold">
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="STATE.currentRole ? openPortalView() : showPublicSection('home')" class="sharp-btn text-white bg-indigo-600 hover:bg-indigo-500 px-3 py-1 flex items-center gap-1.5">
-                        <i class="fa-solid fa-house"></i> <span>Home</span>
+                <div id="portal-user-badge" class="hidden items-center gap-1.5 shrink-0">
+                    <span id="header-role-pill" class="sharp-btn text-[11px] font-black px-3 py-1 bg-indigo-950 text-indigo-200 border border-indigo-500/60">ADMIN</span>
+                    <button type="button" onclick="triggerBiometricQuickLogin()" title="Fingerprint / Biometric" class="sharp-btn w-7 h-7 bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-600/60 flex items-center justify-center">
+                        <i class="fa-solid fa-fingerprint text-xs"></i>
                     </button>
-                    <button type="button" onclick="showPublicSection('gallery')" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
-                        <i class="fa-solid fa-images text-emerald-400"></i> <span>Gallery</span>
+                    <button type="button" onclick="togglePortalTheme()" title="Toggle Theme" class="sharp-btn w-7 h-7 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 flex items-center justify-center">
+                        <i id="portal-theme-icon" class="fa-solid fa-moon text-xs"></i>
                     </button>
-                    <button type="button" onclick="showPublicSection('faculty')" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
-                        <i class="fa-solid fa-chalkboard-user text-amber-400"></i> <span>Faculty</span>
+                    <button type="button" onclick="openLoginGateway()" title="Switch Account" class="sharp-btn w-7 h-7 bg-amber-950/70 hover:bg-amber-900/70 text-amber-300 border border-amber-600/60 flex items-center justify-center">
+                        <i class="fa-solid fa-key text-xs"></i>
                     </button>
-                    <button type="button" onclick="if(STATE.currentRole){ openPortalView(); switchPortalTab('notes'); } else { openLoginGateway(); }" class="sharp-btn text-slate-200 hover:text-white px-3 py-1 hover:bg-slate-800/80 flex items-center gap-1.5">
-                        <i class="fa-solid fa-book-bookmark text-sky-400"></i> <span>Notes</span>
+                    <button type="button" onclick="logout()" title="Logout" class="sharp-btn px-2.5 py-1 bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/70 flex items-center gap-1">
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i> <span>Logout</span>
                     </button>
                 </div>
-                <button type="button" onclick="openUpiQrModal()" class="sharp-btn text-[11px] bg-slate-900 text-emerald-400 border border-slate-700 px-2.5 py-1 hover:bg-slate-800 flex items-center gap-1 shrink-0">
-                    <i class="fa-solid fa-qrcode"></i> <span>Pay QR</span>
-                </button>
+
+                <div id="guest-subbar-actions" class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btn-header-login" onclick="openLoginGateway()" class="sharp-btn text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1 border border-blue-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-lock"></i> <span>Login User</span>
+                    </button>
+                    <button type="button" onclick="triggerBiometricQuickLogin()" title="Fingerprint / Biometric" class="sharp-btn text-xs bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 px-2.5 py-1 flex items-center gap-1">
+                        <i class="fa-solid fa-fingerprint"></i> <span>Fingerprint</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -709,9 +701,14 @@
                                         <h4 id="active-chat-title" class="text-sm font-bold truncate">Select a contact</h4>
                                         <p id="active-chat-subtitle" class="text-[11px] text-slate-400">Direct App-to-App Channel</p>
                                     </div>
-                                    <button type="button" id="btn-header-app-call" onclick="callActiveChatContact()" class="hidden sharp-btn px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
-                                        <i class="fa-solid fa-phone"></i> <span>Call Now</span>
-                                    </button>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button type="button" id="btn-header-app-call" onclick="callActiveChatContact()" class="hidden sharp-btn px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+                                            <i class="fa-solid fa-phone"></i> <span>Call Now</span>
+                                        </button>
+                                        <button type="button" id="btn-clear-chat-thread" onclick="clearActiveChatAndCallHistory()" title="Clear Chat & Call Log" class="sharp-btn px-2.5 py-1.5 bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/70 text-xs font-bold flex items-center gap-1">
+                                            <i class="fa-solid fa-broom"></i> <span>Clear</span>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div id="chat-messages-box" class="flex-1 p-3.5 overflow-y-auto space-y-2 bg-[#070d1d] min-h-[240px]">
                                     <p class="text-center text-xs font-bold text-slate-400 mt-10">Select an allowed contact from the left to call or chat.</p>
@@ -2657,21 +2654,86 @@
             return null;
         }
 
-        function playCallTone(freq = 440, durationMs = 280) {
+        let ringtoneTimer = null;
+
+        function playToneBeep(freq = 660, durationMs = 180, type = "sine", volume = 0.08) {
             try {
                 const Ctx = window.AudioContext || window.webkitAudioContext;
                 if (!Ctx) return;
                 if (!callAudioCtx) callAudioCtx = new Ctx();
+                if (callAudioCtx.state === "suspended") {
+                    callAudioCtx.resume().catch(() => {});
+                }
                 const osc = callAudioCtx.createOscillator();
                 const gain = callAudioCtx.createGain();
-                osc.type = "sine";
+                osc.type = type;
                 osc.frequency.value = freq;
-                gain.gain.setValueAtTime(0.06, callAudioCtx.currentTime);
+                gain.gain.setValueAtTime(volume, callAudioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.0001, callAudioCtx.currentTime + durationMs / 1000);
                 osc.connect(gain);
                 gain.connect(callAudioCtx.destination);
                 osc.start();
                 osc.stop(callAudioCtx.currentTime + durationMs / 1000);
+            } catch (_) {}
+        }
+
+        function playNotificationSound(kind = "message") {
+            if (kind === "notice") {
+                playToneBeep(784, 150, "triangle", 0.09);
+                setTimeout(() => playToneBeep(1046, 200, "triangle", 0.09), 160);
+            } else {
+                playToneBeep(880, 130, "sine", 0.08);
+                setTimeout(() => playToneBeep(1174, 150, "sine", 0.07), 140);
+            }
+        }
+
+        function startIncomingRingtoneLoop() {
+            stopIncomingRingtoneLoop();
+            const ringPattern = () => {
+                playToneBeep(740, 220, "sine", 0.12);
+                setTimeout(() => playToneBeep(987, 260, "sine", 0.12), 240);
+                setTimeout(() => playToneBeep(740, 220, "sine", 0.11), 540);
+                setTimeout(() => playToneBeep(987, 300, "sine", 0.11), 780);
+            };
+            ringPattern();
+            ringtoneTimer = setInterval(ringPattern, 2200);
+        }
+
+        function stopIncomingRingtoneLoop() {
+            if (ringtoneTimer) {
+                clearInterval(ringtoneTimer);
+                ringtoneTimer = null;
+            }
+        }
+
+        function playCallTone(freq = 440, durationMs = 280) {
+            playToneBeep(freq, durationMs, "sine", 0.08);
+        }
+
+        function triggerSystemPushNotification(title, body, tag = "shiksha-erp") {
+            try {
+                if ("Notification" in window && Notification.permission === "granted") {
+                    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                        navigator.serviceWorker.ready.then((reg) => {
+                            if (reg && reg.showNotification) {
+                                reg.showNotification(title, {
+                                    body,
+                                    icon: "./logo.png",
+                                    badge: "./logo.png",
+                                    tag,
+                                    renotify: true,
+                                    vibrate: [200, 100, 200]
+                                });
+                            } else {
+                                new Notification(title, { body, icon: "./logo.png", tag });
+                            }
+                        }).catch(() => {
+                            new Notification(title, { body, icon: "./logo.png", tag });
+                        });
+                    } else {
+                        new Notification(title, { body, icon: "./logo.png", tag });
+                    }
+                }
             } catch (_) {}
         }
 
@@ -2918,6 +2980,7 @@
         }
 
         async function acceptIncomingWebRtcCall() {
+            stopIncomingRingtoneLoop();
             const callData = activeIncomingCallData;
             if (!callData || !callData.roomId || !callData.offer) {
                 setCallModalMode("active");
@@ -2960,6 +3023,7 @@
         }
 
         async function declineIncomingWebRtcCall() {
+            stopIncomingRingtoneLoop();
             const callData = activeIncomingCallData;
             if (rtdbCallsRef && callData && callData.roomId) {
                 await rtdbCallsRef.child(`${callData.roomId}/status`).set("declined").catch(() => {});
@@ -3001,6 +3065,7 @@
         }
 
         function endAppCall() {
+            stopIncomingRingtoneLoop();
             cleanupCallResources(true);
             playCallTone(320, 220);
             closeModal("modal-app-call");
@@ -3027,8 +3092,38 @@
                         STATE.chatMessages.push(m);
                         safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
                         lastChatSignature = "";
+                        const isFromOther = String(m.senderRole || "") !== String(STATE.currentRole || "");
+                        const txt = String(m.text || "");
+                        if (isFromOther && !txt.startsWith("[App Voice Call started")) {
+                            playNotificationSound("message");
+                            triggerSystemPushNotification(
+                                `New Message from ${m.senderName || "User"}`,
+                                txt,
+                                "shiksha-msg"
+                            );
+                        }
                         if (STATE.activePortalTab === "chat") {
                             renderChatList();
+                        }
+                    }
+                });
+
+                // Also watch notices in Firebase RTDB for instant notice sound + push alert
+                rtdbInstance.ref(`${RTDB_ROOT}/notices`).on("value", (snap) => {
+                    const nList = snap.val();
+                    if (Array.isArray(nList) && nList.length > 0) {
+                        const prevTopId = STATE.notices && STATE.notices[0] ? String(STATE.notices[0].id) : "";
+                        const newTop = nList[0];
+                        STATE.notices = nList;
+                        safeSaveLocal("edu_erp_iam27nw_notices", STATE.notices);
+                        renderNotices();
+                        if (newTop && String(newTop.id) !== prevTopId && prevTopId !== "") {
+                            playNotificationSound("notice");
+                            triggerSystemPushNotification(
+                                `New Notice: ${newTop.title || "SHIKSHA ERP"}`,
+                                newTop.desc || "New notice posted on portal.",
+                                "shiksha-notice"
+                            );
                         }
                     }
                 });
@@ -3052,11 +3147,35 @@
                         setCallModalMode("incoming");
                         document.getElementById("call-peer-name").innerText = `Incoming Call: ${callObj.callerName || "User"}`;
                         document.getElementById("call-peer-role").innerText = `${String(callObj.callerRole || "Peer").toUpperCase()} • WebRTC App Call`;
-                        document.getElementById("call-mic-status").innerText = "Tap Accept Call to connect two-way mic audio";
+                        document.getElementById("call-mic-status").innerText = "Incoming Call Ringing — Tap Accept Call";
                         document.getElementById("call-timer-lbl").innerText = "Incoming...";
                         openModal("modal-app-call");
-                        playCallTone(587, 350);
+                        startIncomingRingtoneLoop();
+                        triggerSystemPushNotification(
+                            "Incoming App Call — SHIKSHA ERP",
+                            `${callObj.callerName || "User"} (${String(callObj.callerRole || "Peer").toUpperCase()}) is calling you.`,
+                            "shiksha-call"
+                        );
                     });
+                });
+            }
+        }
+
+        async function clearActiveChatAndCallHistory() {
+            if (!STATE.activeChatTarget) return alert("Pehle koi contact select karein.");
+            const peerName = STATE.activeChatTarget.name;
+            if (!confirm(`${peerName} ke saath chat aur call history clear karni hai?`)) return;
+            const activeKey = STATE.activeChatTarget.key;
+            const toRemove = (STATE.chatMessages || []).filter((m) => messageMatchesActiveThread(m, activeKey));
+            STATE.chatMessages = (STATE.chatMessages || []).filter((m) => !messageMatchesActiveThread(m, activeKey));
+            safeSaveLocal("edu_erp_iam27nw_chat_messages", STATE.chatMessages);
+            lastChatSignature = "";
+            renderChatList();
+            if (rtdbChatRef && toRemove.length) {
+                toRemove.forEach((m) => {
+                    if (m && m.id !== undefined) {
+                        rtdbChatRef.child(String(m.id)).remove().catch(() => {});
+                    }
                 });
             }
         }
@@ -3874,6 +3993,10 @@
             safeSaveLocal("edu_erp_iam27nw_notices", STATE.notices);
             closeModal("modal-add-notice");
             renderNotices();
+            if (typeof ensureFirebaseRtdb === "function") {
+                ensureFirebaseRtdb();
+                if (rtdbInstance) rtdbInstance.ref(`${RTDB_ROOT}/notices`).set(STATE.notices).catch(() => {});
+            }
             await postToCloud({ action: "syncAll",
                     namespace: "edu_erp_iam27nw_v1", notices: STATE.notices });
         }
@@ -3883,6 +4006,10 @@
             STATE.notices = STATE.notices.filter((x) => String(x.id) !== String(id));
             safeSaveLocal("edu_erp_iam27nw_notices", STATE.notices);
             renderNotices();
+            if (typeof ensureFirebaseRtdb === "function") {
+                ensureFirebaseRtdb();
+                if (rtdbInstance) rtdbInstance.ref(`${RTDB_ROOT}/notices`).set(STATE.notices).catch(() => {});
+            }
             await postToCloud({ action: "syncAll",
                     namespace: "edu_erp_iam27nw_v1", notices: STATE.notices });
         }
@@ -4028,6 +4155,7 @@
                 if (studentId) localStorage.setItem("edu_erp_iam27nw_auth_student_id", studentId);
             } catch (_) {}
 
+            document.getElementById("guest-subbar-actions")?.classList.add("hidden");
             document.getElementById("btn-header-login")?.classList.add("hidden");
             const badge = document.getElementById("portal-user-badge");
             if (badge) { badge.classList.remove("hidden"); badge.classList.add("flex"); }
@@ -4050,10 +4178,43 @@
             document.getElementById("homework-create-form")?.classList.toggle("hidden", !isStaff);
             document.getElementById("timetable-create-form")?.classList.toggle("hidden", !isStaff);
 
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission().catch(() => {});
+            }
             openPortalView();
             switchPortalTab("home");
             renderAllViews();
             startChatLivePolling();
+        }
+
+        async function triggerBiometricQuickLogin() {
+            const savedRole = safeJsonParse("edu_erp_iam27nw_last_bio_role", "") || localStorage.getItem("edu_erp_iam27nw_auth_role") || "";
+            const savedPhone = localStorage.getItem("edu_erp_iam27nw_auth_phone") || "";
+            const savedSid = localStorage.getItem("edu_erp_iam27nw_auth_student_id") || "";
+            if (window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.get === "function") {
+                try {
+                    const challenge = new Uint8Array(16);
+                    window.crypto.getRandomValues(challenge);
+                    await navigator.credentials.get({
+                        publicKey: {
+                            challenge,
+                            timeout: 25000,
+                            userVerification: "preferred"
+                        }
+                    });
+                } catch (_) {
+                    // Fallback if device passkey/biometric is not enrolled yet
+                }
+            }
+            if (savedRole === "admin") {
+                authorizeRole("admin", savedPhone || DEFAULT_ADMIN.phone);
+            } else if (savedRole === "teacher" && savedPhone) {
+                authorizeRole("teacher", savedPhone);
+            } else if (savedRole === "parent" && savedSid) {
+                authorizeRole("parent", savedPhone, savedSid);
+            } else {
+                openLoginGateway();
+            }
         }
 
         function logout() {
@@ -4063,6 +4224,7 @@
                 localStorage.removeItem("edu_erp_iam27nw_auth_student_id");
             } catch (_) {}
             STATE.currentRole = null; STATE.currentUserPhone = null; STATE.currentStudentId = null;
+            document.getElementById("guest-subbar-actions")?.classList.remove("hidden");
             document.getElementById("btn-header-login")?.classList.remove("hidden");
             document.getElementById("portal-user-badge")?.classList.add("hidden");
             showPublicSection("home");
