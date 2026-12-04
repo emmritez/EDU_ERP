@@ -21,8 +21,16 @@
     <style>
         html { font-size: 16.5px; }
         body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overflow-x: hidden; font-size: 0.96rem; line-height: 1.5; }
-        .sharp-panel { border-radius: 12px; border-width: 1.5px; }
-        .sharp-btn { border-radius: 8px; }
+        .sharp-panel { border-radius: 12px; border-width: 1.5px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+        .sharp-btn { border-radius: 8px; transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease; }
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 2px solid #60a5fa; outline-offset: 2px;
+        }
+        .portal-card { box-shadow: 0 5px 18px rgba(0,0,0,.10); }
+        .portal-card table thead th { letter-spacing: .045em; }
+        @media (max-width: 640px) {
+            .portal-card { border-radius: 10px; }
+        }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         @keyframes callScreenFlashAnim {
             0%, 100% { opacity: 0; }
@@ -2452,6 +2460,12 @@
         function renderAttendanceClassChips() {
             const box = document.getElementById("att-class-chips");
             if (!box) return;
+            if (STATE.currentRole === "parent") {
+                box.innerHTML = "";
+                box.classList.add("hidden");
+                return;
+            }
+            box.classList.remove("hidden");
             box.innerHTML = ALL_CLASSES.map((c) => `
                 <button type="button" onclick="STATE.selectedAttClass='${c}'; renderAttendanceClassChips(); renderAttendanceList();" class="sharp-btn px-3 py-1.5 font-bold whitespace-nowrap ${c === STATE.selectedAttClass ? "bg-indigo-600 text-white" : "bg-[#0b1329] text-slate-300 border border-slate-800"}">Class ${c}</button>
             `).join("");
@@ -2500,7 +2514,11 @@
             if (!box) return;
             const dt = document.getElementById("att-target-date")?.value || getTodayKey();
             const disp = document.getElementById("att-date-display");
-            if (disp) disp.innerText = `Selected Date: ${dt} (Back-date edit supported)`;
+            if (disp) disp.innerText = STATE.currentRole === "parent"
+                ? `My attendance • ${dt}`
+                : `Selected Date: ${dt} (Back-date edit supported)`;
+            const attendanceHeading = document.querySelector("#portal-tab-attendance h3");
+            if (attendanceHeading) attendanceHeading.innerText = STATE.currentRole === "parent" ? "My Attendance" : "Student Attendance (Back-Date & Custom Reports)";
 
             const hol = isHoliday(dt);
             if (hol) {
@@ -2573,9 +2591,22 @@
         }
 
         function renderAttendanceReportTable() {
+            const isStudent = STATE.currentRole === "parent";
             const stuSel = document.getElementById("att-rep-stu");
-            if (stuSel && stuSel.options.length <= 1) {
-                stuSel.innerHTML = `<option value="ALL">All Students</option>` + (STATE.students || []).map((s) => `<option value="${esc(getStuId(s))}">${esc(getStuName(s))} (${esc(getStuId(s))})</option>`).join("");
+            const classSel = document.getElementById("att-rep-class");
+            stuSel?.classList.toggle("hidden", isStudent);
+            classSel?.classList.toggle("hidden", isStudent);
+            if (isStudent) {
+                if (stuSel) stuSel.innerHTML = "";
+                if (classSel) classSel.innerHTML = "";
+            } else {
+                if (classSel && !classSel.options.length) {
+                    classSel.innerHTML = `<option value="all">All Classes (1st–12th)</option>` +
+                        ALL_CLASSES.map((c) => `<option value="${c}">${c}</option>`).join("");
+                }
+                if (stuSel && stuSel.options.length <= 1) {
+                    stuSel.innerHTML = `<option value="ALL">All Students</option>` + (STATE.students || []).map((s) => `<option value="${esc(getStuId(s))}">${esc(getStuName(s))} (${esc(getStuId(s))})</option>`).join("");
+                }
             }
             const body = document.getElementById("att-report-screen-body");
             if (!body) return;
@@ -4455,6 +4486,13 @@
             document.getElementById("btn-add-teacher-top")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-add-student-top")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-mark-holiday")?.classList.toggle("hidden", !isAdmin);
+            document.getElementById("att-class-chips")?.classList.toggle("hidden", role === "parent");
+            if (role === "parent") {
+                const reportClass = document.getElementById("att-rep-class");
+                const reportStudent = document.getElementById("att-rep-stu");
+                if (reportClass) reportClass.innerHTML = "";
+                if (reportStudent) reportStudent.innerHTML = "";
+            }
             document.getElementById("btn-portal-add-notice")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-upload-notes-portal")?.classList.toggle("hidden", !isStaff);
             document.getElementById("btn-ai-test-from-notes")?.classList.toggle("hidden", !isStaff);
